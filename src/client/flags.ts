@@ -1,5 +1,7 @@
 /** Unique full-color vector flags. Clip IDs never collide. Coalition seats never steal a member flag. */
 
+import { recipeFlag } from "./flagRecipes.ts";
+
 let flagSeq = 0;
 
 const NATION_ISO: Record<string, string> = {
@@ -7,6 +9,7 @@ const NATION_ISO: Record<string, string> = {
   eu: "EUU", uk: "GBR", crown: "GBR", gbr: "GBR", ussr: "SUN",
   ger: "DEU", deu: "DEU", france: "FRA", fra: "FRA", spain: "ESP",
   dutch: "NLD", nld: "NLD", native: "NAT", jpn: "JPN", japan: "JPN",
+  ita: "ITA", china: "CHN", turkey: "TUR", sweden: "SWE", swiss: "CHE",
   can: "CAN", aus: "AUS", isr: "ISR", irn: "IRN", sau: "SAU", egy: "EGY",
   tur: "TUR", syr: "SYR", lbn: "LBN", jor: "JOR", irq: "IRQ", yem: "YEM",
   are: "ARE", qat: "QAT", kwt: "KWT", omn: "OMN", pse: "PSE",
@@ -165,28 +168,9 @@ export function flagInner(id: string, era = "modern"): string {
   };
 
   if (HAND[key]) return HAND[key];
-
-  const h = hashIso(iso || raw || "UNK");
-  const palettes: [string, string, string][] = [
-    ["#1d4ed8", "#f8fafc", "#e11d48"], ["#0f766e", "#facc15", "#111827"],
-    ["#7c2d12", "#fef3c7", "#166534"], ["#4c1d95", "#e9d5ff", "#f59e0b"],
-    ["#0e7490", "#fff", "#be123c"], ["#14532d", "#86efac", "#1e3a8a"],
-    ["#9a3412", "#ffedd5", "#0f766e"], ["#1e3a8a", "#fde68a", "#9f1239"],
-    ["#365314", "#ecfccb", "#b45309"], ["#3f3f46", "#e4e4e7", "#2563eb"],
-    ["#831843", "#fce7f3", "#115e59"], ["#1e40af", "#bfdbfe", "#b45309"],
-  ];
-  const [a, b, c] = palettes[h % palettes.length];
-  const pattern = h % 8;
-  const mark = (iso || "XX").slice(0, 3);
-  const letter = `<text x="30" y="24" text-anchor="middle" font-size="11" font-weight="800" font-family="Arial,sans-serif" fill="${pattern % 2 ? a : "#111"}">${mark}</text>`;
-  if (pattern === 0) return `<rect width="60" height="40" fill="${a}"/><rect y="13" width="60" height="14" fill="${b}"/>${letter}`;
-  if (pattern === 1) return `<rect width="20" height="40" fill="${a}"/><rect x="20" width="20" height="40" fill="${b}"/><rect x="40" width="20" height="40" fill="${c}"/>${letter}`;
-  if (pattern === 2) return `<rect width="60" height="40" fill="${a}"/><circle cx="30" cy="20" r="11" fill="${b}"/>${letter}`;
-  if (pattern === 3) return `<rect width="60" height="40" fill="${b}"/><path d="M0,0 L26,20 L0,40Z" fill="${a}"/><rect y="26" width="60" height="14" fill="${c}"/>${letter}`;
-  if (pattern === 4) return `<rect width="60" height="40" fill="${a}"/><rect x="0" y="0" width="60" height="8" fill="${c}"/><rect y="32" width="60" height="8" fill="${c}"/><rect x="8" y="8" width="44" height="24" fill="${b}"/>${letter}`;
-  if (pattern === 5) return `<rect width="60" height="40" fill="${c}"/><path d="M0 40 L30 0 L60 40Z" fill="${a}"/>${letter}`;
-  if (pattern === 6) return `<rect width="60" height="13.4" fill="${a}"/><rect y="13.3" width="60" height="13.4" fill="${b}"/><rect y="26.6" width="60" height="13.4" fill="${c}"/>${letter}`;
-  return `<rect width="60" height="40" fill="${a}"/><rect x="30" width="30" height="40" fill="${c}"/><circle cx="30" cy="20" r="8" fill="${b}"/>${letter}`;
+  const recipe = recipeFlag(iso);
+  if (recipe) return recipe;
+  return `<rect width="60" height="40" fill="#111827"/><rect y="18" width="60" height="4" fill="#f8fafc"/>`;
 }
 
 export function flagSvg(id: string, w = 72, h = 48, era = "modern"): string {

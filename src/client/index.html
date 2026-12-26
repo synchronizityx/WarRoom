@@ -14,9 +14,11 @@
         <div id="cursor" aria-hidden="true"></div>
       </div>
       <div id="pad">
-        <div class="pad-modes">
-          <button type="button" id="mapHelp" class="lightbtn active">LIGHT MAP</button>
-          <button type="button" id="mapPressure" class="darkbtn">DARK MAP</button>
+        <div class="pad-modes verbbar">
+          <button type="button" data-verb="attack" class="darkbtn">ATTACK</button>
+          <button type="button" data-verb="build">BUILD</button>
+          <button type="button" data-verb="deal" class="lightbtn">DEAL</button>
+          <button type="button" data-verb="covert">COVERT</button>
         </div>
         <div class="mini-wrap" id="miniWrap"></div>
         <div id="padStand" class="pad-stand"></div>
@@ -28,7 +30,7 @@
         <div class="pad-keys">
           <button type="button" id="keyEnd">END TURN</button>
         </div>
-        <div class="pad-hint">Tap a country, tap a move. Tap an order to undo.</div>
+        <div class="pad-hint">Tap a country. Then ATTACK, BUILD, DEAL, or COVERT.</div>
       </div>
     </div>
     <script type="module" src="./main.ts"></script>

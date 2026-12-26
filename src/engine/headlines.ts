@@ -21,7 +21,7 @@ function orderLine(state: MatchState, power: PowerId, order: Order): string {
       intel: `${self} OPENS HANGAR 18. THE NIGHT SHIFT ASKS FOR HAZARD PAY.`,
       defend: `${self} DEPLOYS TIN-FOIL JAMMERS. FASHION AND AIR DEFENSE, SOMEHOW.`,
       air: `${self} SENDS INTERCEPT JETS AFTER ${foe}. THE SKY FILES A COMPLAINT.`,
-      meat: `SOVIET SCIENTISTS CONFUSED WHY COWS ARE FLOATING.`,
+      meat: `${foe} REPORTS MISSING RANCHERS. THE SHERIFF CALLS IT WEATHER. THE COWS ARE GONE TOO.`,
       strike: `${self} RECOVERS THE WRECK. THE RANCHERS KEEP THE PHOTO.`,
       blockade: `${self} LOCKS THE COUNTY. RUMORS DO NOT NEED ROADS.`,
       space: `${self} LISTENS TO THE SKY. THE SKY LISTENS BACK.`,
@@ -74,10 +74,14 @@ export function buildHeadlines(state: MatchState, seats: { power: PowerId; order
   };
 
   if (state.battle) {
-    push(`${tag(state, state.battle.attacker)} STRIKES ${tag(state, state.battle.defender)}. ${state.battle.verdict.toUpperCase()}`);
+    const lost = state.battle.defenderTroopsLost ? ` ${tag(state, state.battle.defender)} LOSES ${state.battle.defenderTroopsLost}K TROOPS.` : "";
+    push(`${tag(state, state.battle.attacker)} STRIKES ${tag(state, state.battle.defender)}. ${state.battle.verdict.toUpperCase()}.${lost}`);
   } else if (state.crisis) {
-    push(`${state.crisis.title.toUpperCase()} SHAKES THE BOARD.`);
+    push(`${state.crisis.title.toUpperCase()} HITS THE BOARD AFTER THIS TURN'S MOVES.`);
   }
+  const actor = state.players[0] ? state.nations[state.players[0].power] : null;
+  if (actor && actor.oil < 35) push(`${tag(state, actor.id)} OIL SITS AT ${Math.round(actor.oil)}. FACTORIES AND FLEETS FEEL THE BARREL.`);
+  if (actor && actor.food < 35) push(`${tag(state, actor.id)} FOOD SITS AT ${Math.round(actor.food)}. SHELVES AND STREETS NOTICE FIRST.`);
 
   const ranked = state.log
     .filter((e) => e.turn === state.turn && e.visibility === "public" && e.deltas[0])

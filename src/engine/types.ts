@@ -179,6 +179,8 @@ export interface Order {
   choiceId?: string;
   cardId?: string;
   label?: string;
+  stance?: "standard" | "allout";
+  boost?: number;
 }
 
 export interface CrisisChoice {
@@ -212,6 +214,18 @@ export interface BattleReport {
   verdict: string;
   callout: string;
   skin: string;
+  attackerTroopsLost?: number;
+  defenderTroopsLost?: number;
+  attackerTroops?: number;
+  defenderTroops?: number;
+  attackerUnit?: number;
+  defenderUnit?: number;
+  attackerUnitEnd?: number;
+  defenderUnitEnd?: number;
+  unitField?: "army" | "air" | "navy";
+  odds?: "FAVORED" | "EVEN" | "RISKY";
+  stance?: "standard" | "allout";
+  boost?: number;
 }
 
 export interface PlayerSeat {

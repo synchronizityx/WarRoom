@@ -50,13 +50,13 @@ describe("unique vector flags", () => {
       const board = ERAS[era].nations();
       for (const n of Object.values(board)) {
         const art = flagInner(n.id, era);
-        const generic = art.includes("#245c3a") && art.includes("#d4b45a");
+        const generic = (art.includes("#245c3a") && art.includes("#d4b45a")) || (art.includes("#111827") && art.includes("y=\"18\""));
         expect(generic, `${n.id} in ${era} rendered the generic fallback flag`).toBe(false);
       }
       for (const place of ISO_CATALOG) {
         if (place.iso === "ATA") continue;
         const art = flagInner(place.iso, era);
-        const generic = art.includes("#245c3a") && art.includes("#d4b45a");
+        const generic = (art.includes("#245c3a") && art.includes("#d4b45a")) || (art.includes("#111827") && art.includes("y=\"18\""));
         expect(generic, `${place.iso} in ${era} rendered the generic fallback flag`).toBe(false);
       }
     }

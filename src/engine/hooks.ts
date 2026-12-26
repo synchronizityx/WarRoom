@@ -22,8 +22,8 @@ export const MP_HOOKS: HookDef[] = [
   },
   {
     id: "hook-invoice",
-    title: "Dublin Sends The Bill",
-    body: "The mediator praises both sides and invoices both sides.",
+    title: "Irish Neutrality Invoice",
+    body: "Dublin offers mediation, then prices the room, the guards, and the silence.",
     choices: [
       { id: "pay", label: "Pay Quietly", hint: "-Treasury, +Ireland lean" },
       { id: "audit", label: "Demand An Audit", hint: "Risk a leak" },
@@ -44,8 +44,8 @@ export const MP_HOOKS: HookDef[] = [
   },
   {
     id: "hook-clam",
-    title: "The Clam Standard",
-    body: "Sel Harbor's arcade token is suddenly a refuge. Soldiers ask to be paid in it.",
+    title: "Dollar Confidence Crack",
+    body: "A reserve currency wobbles. Payrolls, pegs, and allied treasuries start asking what still settles.",
     choices: [
       { id: "ban", label: "Ban The Token", hint: "Defend the old money" },
       { id: "peg", label: "Quietly Peg", hint: "Stability with a smirk" },
@@ -88,8 +88,8 @@ export const MP_HOOKS: HookDef[] = [
   },
   {
     id: "hook-magnet",
-    title: "Parade Magnet",
-    body: "A superweapon demo hits the reviewing stand. The lab wants a new site. The public wants an answer.",
+    title: "Failed Weapons Demonstration",
+    body: "A public test of a new strike system fails on the reviewing stand. The lab wants another site. The public wants an answer.",
     choices: [
       { id: "recruit", label: "Recruit Kindly", hint: "Compute up, treasury down" },
       { id: "bluff", label: "Double The Bluff", hint: "Prestige, later embarrassment" },
@@ -99,8 +99,8 @@ export const MP_HOOKS: HookDef[] = [
   },
   {
     id: "hook-repo",
-    title: "Zurich Declines Layaway",
-    body: "The cantons want a tank, a port, or a public apology. Interest is extra.",
+    title: "Swiss Creditors Call The Loan",
+    body: "Zurich wants collateral, a port concession, or a public restructuring. Interest is extra.",
     choices: [
       { id: "pay", label: "Pay Something", hint: "-Treasury, +time" },
       { id: "default", label: "Default Together", hint: "Need a rival's nerve" },
@@ -187,11 +187,11 @@ export const MP_HOOKS: HookDef[] = [
   },
   {
     id: "hook-summitshrimp",
-    title: "Summit Shrimp",
-    body: "A catering scandal becomes a casus belli in three languages.",
+    title: "Summit Walkout",
+    body: "A closed-door slight becomes a public rupture. Capitals start counting who left first.",
     choices: [
       { id: "laugh", label: "Laugh It Off", hint: "Tension down" },
-      { id: "probe", label: "Trace The Shrimp", hint: "Intel theater" },
+      { id: "probe", label: "Find Who Walked First", hint: "Intel theater" },
       { id: "walk", label: "Walk Out", hint: "Prestige, colder peace" },
     ],
     when: (s) => s.tension > 50 && s.turn >= 2,
@@ -225,7 +225,7 @@ export const MP_HOOKS: HookDef[] = [
     choices: [
       { id: "call", label: "Make The Call", hint: "Tension down" },
       { id: "mobilize", label: "Keep Mobilizing", hint: "Readiness, fear" },
-      { id: "neutral", label: "Ask A Neutral To Hold The Line", hint: "Dublin smiles" },
+      { id: "neutral", label: "Ask A Neutral To Hold The Line", hint: "A third capital takes the call" },
     ],
     when: (s) => s.tension > 75,
   },

@@ -61,6 +61,12 @@ export function makeNation(partial: Partial<Nation> & Pick<Nation, "id" | "name"
     gov: "republic",
     bornGov: "republic",
     ...partial,
+    factions: (partial.factions || []).map((f) => ({ ...f })),
+    sanctions: [...(partial.sanctions || [])],
+    allies: [...(partial.allies || [])],
+    tariffs: { ...(partial.tariffs || {}) },
+    lean: { ...(partial.lean || {}) },
+    hidden: [...(partial.hidden || [])],
   };
 }
 
@@ -200,7 +206,7 @@ export function createNations(): Record<string, Nation> {
       financeShare: 80,
       lean: { usa: 48, prc: 40, eu: 62, rus: 44 },
       factions: [
-        fac("bank", "Dublin Finance", 60, "invoice everyone"),
+        fac("bank", "Dublin Finance", 60, "price the mediation"),
         fac("harbor", "Harbor Guild", 50, "keep both fleets happy"),
         fac("fm", "Foreign Desk", 55, "Ireland first"),
       ],

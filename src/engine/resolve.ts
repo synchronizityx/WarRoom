@@ -1,6 +1,6 @@
 import { chooseAiOrders } from "./ai.ts";
 import { campaignById } from "./campaigns.ts";
-import { CRISIS_DECK, pickCrisis } from "./crises.ts";
+import { CRISIS_DECK, cloneCrisis, pickCrisis } from "./crises.ts";
 import { applyDossierChoice, DOSSIERS, isDossier } from "./dossiers.ts";
 import { applyEraOpening, eraPack, oppositePower } from "./eras.ts";
 import { MP_HOOKS, hookToCrisis } from "./hooks.ts";
@@ -10,11 +10,12 @@ import { RARE_EVENTS, rareChance, toCrisis } from "./rare.ts";
 import { clamp, nextRng } from "./rng.ts";
 import { SCENARIOS, scenarioById, toScenarioCrisis } from "./scenarios.ts";
 import { maybeUndercurrent } from "./undercurrent.ts";
-import { WAR_TYPES, combatPower } from "./wars.ts";
+import { WAR_TYPES, clampClashBoost, combatPower, forecastBattle, type BattleStance } from "./wars.ts";
 import { applyBalanceFriction, applyInertia, applyShark, rareUnlocked, SHARK_BANNER, wildChance, worldMood } from "./inertia.ts";
 import { fireGrudge, maybeDefuseFromOrders, noteBullyOrders } from "./grudge.ts";
 import { applyRegimeOrder, stampGovernments, tickRegime } from "./government.ts";
 import { maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard } from "./wildcards.ts";
+import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
 import { buildHeadlines } from "./headlines.ts";
 import type {
   BattleReport,
@@ -122,7 +123,7 @@ export function createMatch(opts: {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
   }
-  state.crisis = pickCrisis(state);
+  state.crisis = cloneCrisis(pickCrisis(state));
   emit(state, {
     kind: "open",
     title: "Match Open",
@@ -240,14 +241,16 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
     applyDelta(state, self, "compute", 4, cause, titleFor("Research"), "A lab stays late.");
     applyDelta(state, self, "techDep", -3, cause, titleFor("Less dependence"), "A local substitute appears.");
     if (state.era === "ufo1947") {
-      applyDelta(state, self, "air", 8, cause, titleFor("SAUCER DRIVE"), "The hangar coffee is now a weapons program.");
-      applyDelta(state, self, "space", 10, cause, titleFor("REVERSE ENGINEER"), "Faster than a weather balloon. Barely legal.");
+      const gifted = target.id !== self.id ? target : self;
+      applyDelta(state, gifted, "compute", 8, cause, `${gifted.short} GIFT TECH`, "A crate of glowing parts arrives with no return address.");
+      applyDelta(state, gifted, "space", 10, cause, `${gifted.short} SAUCER AGE`, "1947 just skipped a decade.");
+      applyDelta(state, gifted, "air", 6, cause, `${gifted.short} NEW WINGS`, "The interceptors look suddenly old.");
     }
   } else if (order.type === "mediate") {
     state.tension = clamp(state.tension - 6);
     applyDelta(state, self, "legitimacy", 2, cause, titleFor("Mediation"), "Someone has to hold the coats.");
   } else if (order.type === "strike" || order.type === "blockade" || order.type === "airstrike" || order.type === "missile") {
-    resolveBattle(state, power, target.id, order.type === "blockade" ? "blockade" : order.type === "airstrike" || order.type === "missile" ? "airstrike" : "clash", cause);
+    resolveBattle(state, power, target.id, order.type === "blockade" ? "blockade" : order.type === "airstrike" || order.type === "missile" ? "airstrike" : "clash", cause, order.stance, order.boost);
   } else if (order.type === "fortify") {
     applyWarAbility(state, power, target.id, "defend", cause);
   } else if (order.type === "oil") {
@@ -286,7 +289,9 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
     applyDelta(state, target, "legitimacy", -3, cause, `${target.short} KITCHEN VOTE`, "The public notices the plate.");
     if (state.era === "ufo1947") {
       applyDelta(state, target, "meat", -10, cause, `${target.short} CATTLE GONE`, "The prize herd is now a beam of light.");
+      applyDelta(state, target, "troops", -90, cause, `${target.short} MISSING PERSONS`, "The population counter drops. The sheriff calls it weather.");
       applyDelta(state, target, "unrest", 8, cause, `${target.short} FLOATING COWS`, "Farmers do not find this funny.");
+      applyDelta(state, target, "legitimacy", -6, cause, `${target.short} COVER STORY CRACKS`, "Too many empty porches for a balloon.");
     }
   } else if (order.type === "vaccines") {
     applyDelta(state, self, "vaccines", 8, cause, titleFor("VACCINES"), "Cold chain, then calm.");
@@ -318,17 +323,17 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
     if (target.id !== self.id) {
       applyDelta(state, target, "trade", -6, cause, `${target.short} SEA LANES`, "Their cargo starts taking the long way.");
       applyDelta(state, target, "oil", -3, cause, `${target.short} TANKER RISK`, "Insurance writes the headline.");
-      resolveBattle(state, power, target.id, "blockade", cause);
+      resolveBattle(state, power, target.id, "blockade", cause, order.stance, order.boost);
     }
   } else if (order.type === "air") {
     applyDelta(state, self, "air", 8, cause, titleFor("JET LINE"), "Wings roll off the line tonight.");
     if (target.id !== self.id) {
       applyDelta(state, target, "air", -4, cause, `${target.short} SKY PRESSURE`, "Their runways go on alert.");
       applyDelta(state, target, "gdp", -3, cause, `${target.short} MARKET FLINCH`, "Air raid sirens are bad for shops.");
-      resolveBattle(state, power, target.id, "airstrike", cause);
+      resolveBattle(state, power, target.id, "airstrike", cause, order.stance, order.boost);
     }
   } else if (WAR_TYPES.has(order.type) && order.type !== "mobilize" && order.type !== "strike" && order.type !== "blockade" && order.type !== "airstrike" && order.type !== "air") {
-    applyWarAbility(state, power, target.id, order.type, cause);
+    applyWarAbility(state, power, target.id, order.type, cause, order.stance, order.boost);
     if (state.era === "ufo1947" && order.type === "defend") {
       applyDelta(state, self, "intel", 4, cause, titleFor("TIN-FOIL JAMMER"), "The saucers hate the fashion. It works.");
     }
@@ -398,6 +403,7 @@ function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choice
   }
   applyEraChoice(state, power, card.id, choiceId, cause);
   applyScenarioChoice(state, power, card.id, choiceId, cause);
+  applyOpenWorldChoice(state, power, card.id, choiceId);
   if (card.source === "rare" && !state.rareFired.includes(card.id)) {
     state.rareFired.push(card.id);
     state.lastRareTurn = state.turn;
@@ -583,7 +589,7 @@ function applyScenarioChoice(state: MatchState, power: PowerId, cardId: string, 
   state.headlines = [good ? def.headlines[1] : def.headlines[0], def.title, good ? def.best : def.disaster].slice(0, 3);
 }
 
-function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, type: Order["type"], cause: string) {
+function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, type: Order["type"], cause: string, stance?: BattleStance, boost?: number) {
   const self = state.nations[power];
   const target = state.nations[targetId] || self;
   const titleFor = (t: string) => `${self.short}: ${t}`;
@@ -671,7 +677,7 @@ function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, 
   } else if (type === "amphibious") {
     applyDelta(state, self, "navy", -3, cause, titleFor("LANDING FLEET"), "The beach takes a toll.");
     applyDelta(state, self, "oil", -4, cause, titleFor("LANDING FUEL"), "The boats drink diesel.");
-    resolveBattle(state, power, target.id, "clash", cause);
+    resolveBattle(state, power, target.id, "clash", cause, stance, boost);
   } else if (type === "drones") {
     if (target.id === self.id) {
       applyDelta(state, self, "air", 6, cause, titleFor("DRONE LINE"), "The swarm rolls off tonight.");
@@ -680,32 +686,57 @@ function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, 
     }
     applyDelta(state, target, "army", -4, cause, `${target.short} DRONE PRESSURE`, "The cheap sky is crowded.");
     applyDelta(state, self, "chips", -3, cause, titleFor("DRONE BILL"), "The swarm ate silicon.");
-    state.tension = clamp(state.tension + 6);
+    resolveBattle(state, power, target.id, "airstrike", cause, stance, boost);
   } else if (type === "cyberwar") {
     applyDelta(state, target, "energy", -6, cause, `${target.short} GRID BLACKOUT`, "The lights take a vote.");
     applyDelta(state, target, "gdp", -4, cause, `${target.short} GDP DIP`, "Factories blink.");
     applyDelta(state, self, "chips", -3, cause, titleFor("ZERO DAY"), "The exploit is spent.");
+    resolveBattle(state, power, target.id, "airstrike", cause, stance, boost);
   } else if (type === "sof") {
     applyDelta(state, self, "intel", -2, cause, titleFor("MOLE"), "Quiet teams are not free.");
     applyDelta(state, target, "intel", -4, cause, `${target.short} BLIND SPOT`, "Someone in the building is listening.");
     if (!target.hidden.includes("INFILTRATED")) target.hidden.push("INFILTRATED");
+    resolveBattle(state, power, target.id, "clash", cause, stance, boost);
   } else if (type === "artillery") {
     applyDelta(state, target, "unrest", 6, cause, `${target.short} PROXY UNREST`, "The streets get a new sponsor.");
     applyDelta(state, self, "gold", -3, cause, titleFor("PROXY BILL"), "Deniability has a receipt.");
     if (!target.hidden.includes("INSURGENT")) target.hidden.push("INSURGENT");
+    resolveBattle(state, power, target.id, "clash", cause, stance, boost);
   }
 }
 
-function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationId, kind: BattleReport["kind"], cause: string) {
+function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationId, kind: BattleReport["kind"], cause: string, stance: BattleStance = "standard", boost = 1) {
   const a = state.nations[attacker];
   const d = state.nations[defenderId] || state.nations[state.players.find((p) => p.power !== attacker)?.power || defenderId];
-  const aHp = clamp(combatPower(a));
-  const dHp = clamp(combatPower(d));
+  const forecast = forecastBattle(a, d, kind, stance === "allout" ? "allout" : "standard");
+  const clashBoost = clampClashBoost(state.era, boost);
+  const aHp = clamp(forecast.attackerHp * clashBoost);
+  const dHp = forecast.defenderHp;
   const swing = (nextRng(state) - 0.45) * 16;
-  const aEnd = clamp(aHp - 6 - Math.max(0, dHp - aHp) * 0.2 + swing);
-  const dEnd = clamp(dHp - 8 - Math.max(0, aHp - dHp) * 0.25 - swing);
+  const push = forecast.stance === "allout" ? 8 : 0;
+  const aEnd = clamp(aHp - 6 - Math.max(0, dHp - aHp) * 0.2 + swing + push);
+  const dEnd = clamp(dHp - 8 - Math.max(0, aHp + push - dHp) * 0.25 - swing);
   a.readiness = aEnd;
   d.readiness = dEnd;
+  const atkTroops = a.troops;
+  const defTroops = d.troops;
+  const unitField = forecast.unitField;
+  const atkUnit = a[unitField];
+  const defUnit = d[unitField];
+  const atkLoss = Math.round(forecast.attackerTroopsLost / clashBoost);
+  const defLoss = Math.round(forecast.defenderTroopsLost * clashBoost);
+  applyDelta(state, a, "troops", -atkLoss, cause, `${a.short} TROOPS SPENT`, "The order costs bodies, not just readiness.");
+  applyDelta(state, d, "troops", -defLoss, cause, `${d.short} TROOPS HIT`, "The line pays for the clash.");
+  if (kind === "airstrike") {
+    applyDelta(state, a, "air", -forecast.attackerUnitLost, cause, `${a.short} WINGS SPENT`, "Sorties burn airframes.");
+    applyDelta(state, d, "air", -forecast.defenderUnitLost, cause, `${d.short} RUNWAYS HIT`, "The sky is no longer theirs.");
+  } else if (kind === "blockade") {
+    applyDelta(state, a, "navy", -forecast.attackerUnitLost, cause, `${a.short} HULLS SPENT`, "The blockade eats ships.");
+    applyDelta(state, d, "navy", -forecast.defenderUnitLost, cause, `${d.short} FLEET PINNED`, "Harbor math turns ugly.");
+  } else {
+    applyDelta(state, a, "army", -forecast.attackerUnitLost, cause, `${a.short} DIVISIONS SPENT`, "Armor does not come home clean.");
+    applyDelta(state, d, "army", -forecast.defenderUnitLost, cause, `${d.short} LINE BROKEN`, "The field takes the divisions.");
+  }
   state.tension = clamp(state.tension + 12);
   state.hostility = clamp(state.hostility + 10);
   const friendly = a.allies.includes(d.id) || d.allies.includes(a.id);
@@ -732,6 +763,18 @@ function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationI
     verdict,
     callout,
     skin: eraPack(state.era).battleSkin,
+    attackerTroopsLost: atkLoss,
+    defenderTroopsLost: defLoss,
+    attackerTroops: atkTroops,
+    defenderTroops: defTroops,
+    attackerUnit: atkUnit,
+    defenderUnit: defUnit,
+    attackerUnitEnd: a[unitField],
+    defenderUnitEnd: d[unitField],
+    unitField,
+    odds: forecast.odds,
+    stance: forecast.stance,
+    boost: clashBoost,
   };
   emit(state, {
     kind: "battle",
@@ -817,7 +860,7 @@ function applyDelayed(state: MatchState) {
 function maybeRareOrHook(state: MatchState, power: PowerId): CrisisCard | null {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
     const deck = eraPack(state.era).crises;
-    if (deck.length && nextRng(state) < (state.shark ? 0.82 : 0.55)) return deck[Math.floor(nextRng(state) * deck.length)];
+    if (deck.length) return pickCrisis(state);
     return null;
   }
   const open = state.era === "openworld" || state.shark;
@@ -952,6 +995,7 @@ export function resolveTurn(state: MatchState) {
     state.headlines = [SHARK_BANNER, ...state.headlines.filter((h) => h !== SHARK_BANNER)].slice(0, 3);
   }
   maybeUndercurrent(state);
+  maybeSpinOpenWorld(state);
   state.bulletin = [
     ...state.headlines,
     state.battle ? state.battle.verdict : "No open clash this turn.",
@@ -959,7 +1003,7 @@ export function resolveTurn(state: MatchState) {
   ];
 
   const actor = state.players[0].power;
-  state.crisis = maybeRareOrHook(state, actor) || pickCrisis(state);
+  state.crisis = cloneCrisis(maybeRareOrHook(state, actor) || pickCrisis(state));
   state.turn += 1;
   maybeTimeoutWildcard(state);
   spawnWildcardAfterTurn(state);
@@ -1020,27 +1064,27 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
 export function forceCard(state: MatchState, id: string): boolean {
   const scenario = scenarioById(id);
   if (scenario) {
-    state.crisis = toScenarioCrisis(scenario);
+    state.crisis = cloneCrisis(toScenarioCrisis(scenario));
     return true;
   }
   const crisis = CRISIS_DECK.find((c) => c.id === id) || DOSSIERS.find((c) => c.id === id);
   if (crisis) {
-    state.crisis = crisis;
+    state.crisis = cloneCrisis(crisis);
     return true;
   }
   const rare = RARE_EVENTS.find((c) => c.id === id);
   if (rare) {
-    state.crisis = toCrisis(rare);
+    state.crisis = cloneCrisis(toCrisis(rare));
     return true;
   }
   const hook = MP_HOOKS.find((c) => c.id === id);
   if (hook) {
-    state.crisis = hookToCrisis(hook);
+    state.crisis = cloneCrisis(hookToCrisis(hook));
     return true;
   }
-  const era = [...eraPack("ww2").crises, ...eraPack("revwar").crises].find((c) => c.id === id);
+  const era = [...eraPack("ww2").crises, ...eraPack("revwar").crises, ...eraPack("ufo1947").crises].find((c) => c.id === id);
   if (era) {
-    state.crisis = era;
+    state.crisis = cloneCrisis(era);
     return true;
   }
   return false;

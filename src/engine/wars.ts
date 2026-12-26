@@ -50,3 +50,70 @@ export function combatPower(n: { readiness: number; troops: number; reserves: nu
   const coalition = n.id === "eu" ? Math.max(0.45, n.cohesion / 140) : 1;
   return Math.round((n.readiness * 0.22 + heads + bench + kit + plant + tech + sustain + friends) * coalition);
 }
+
+export type BattleStance = "standard" | "allout";
+export type BattleOdds = "FAVORED" | "EVEN" | "RISKY";
+export type BattleKind = "clash" | "blockade" | "airstrike" | "showdown";
+
+export function battleKindFor(type: string): BattleKind {
+  if (type === "blockade" || type === "navy") return "blockade";
+  if (type === "airstrike" || type === "missile" || type === "air" || type === "drones" || type === "cyberwar") return "airstrike";
+  return "clash";
+}
+
+export function battleUnitField(kind: BattleKind): "army" | "air" | "navy" {
+  if (kind === "airstrike") return "air";
+  if (kind === "blockade") return "navy";
+  return "army";
+}
+
+export function isBattleOrder(type: string, target?: string, selfId?: string): boolean {
+  if (selfId && target === selfId) return false;
+  return ["strike", "blockade", "airstrike", "missile", "air", "navy", "amphibious", "drones", "cyberwar", "sof", "artillery"].includes(type);
+}
+
+export function forecastBattle(
+  attacker: Parameters<typeof combatPower>[0],
+  defender: Parameters<typeof combatPower>[0],
+  kind: BattleKind,
+  stance: BattleStance = "standard",
+) {
+  const attackerHp = Math.max(0, Math.min(100, combatPower(attacker)));
+  const defenderHp = Math.max(0, Math.min(100, combatPower(defender)));
+  const push = stance === "allout" ? 8 : 0;
+  const edge = attackerHp + push - defenderHp;
+  const odds: BattleOdds = edge >= 8 ? "FAVORED" : edge <= -8 ? "RISKY" : "EVEN";
+  const baseHit = kind === "airstrike" ? 55 : kind === "blockade" ? 28 : 95;
+  const troopHit = Math.round(baseHit * (stance === "allout" ? 1.45 : 1));
+  const attackerTroopsLost = Math.round(troopHit * (stance === "allout" ? 0.55 : 0.45));
+  const defenderTroopsLost = troopHit;
+  const unitHit = kind === "airstrike" ? 5 : kind === "blockade" ? 4 : 6;
+  const attackerUnitLost = kind === "airstrike" ? 3 : kind === "blockade" ? 2 : 4;
+  return {
+    kind,
+    stance,
+    odds,
+    edge,
+    attackerHp,
+    defenderHp,
+    attackerTroopsLost,
+    defenderTroopsLost,
+    attackerUnitLost: stance === "allout" ? attackerUnitLost + 2 : attackerUnitLost,
+    defenderUnitLost: stance === "allout" ? unitHit + 2 : unitHit,
+    unitField: battleUnitField(kind),
+  };
+}
+
+export function clashBoostFromTaps(taps: number): number {
+  if (taps <= 0) return 1;
+  if (taps < 3) return 1.1;
+  if (taps < 6) return 1.2;
+  return 1.3;
+}
+
+export function clampClashBoost(era: string | undefined, boost?: number): number {
+  if (era !== "openworld") return 1;
+  const n = Number(boost);
+  if (!Number.isFinite(n) || n <= 1) return 1;
+  return Math.min(1.3, Math.round(n * 10) / 10);
+}

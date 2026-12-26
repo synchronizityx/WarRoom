@@ -10,6 +10,9 @@ import {
   WAR_ABILITIES,
   chooseAiOrders,
   createMatch,
+  forecastBattle,
+  maybeSpinOpenWorld,
+  OPEN_WORLD_DECK,
   publicView,
   runQaBatches,
   submitOrders,
@@ -37,6 +40,15 @@ describe("WarRoom engine", () => {
     expect(a.nations.usa.industry).toBe(b.nations.usa.industry);
     expect(a.log.map((e) => e.title)).toEqual(b.log.map((e) => e.title));
     expect(a.headlines).toEqual(b.headlines);
+  });
+
+  it("gives each match its own nation lean tables", () => {
+    const a = createMatch({ mode: "sp", playerPower: "rus", opponentPower: "usa", seed: 1111, vsAi: true });
+    const b = createMatch({ mode: "sp", playerPower: "rus", opponentPower: "usa", seed: 1111, vsAi: true });
+    expect(a.nations.can.lean).not.toBe(b.nations.can.lean);
+    const before = b.nations.can.lean.usa;
+    a.nations.can.lean.usa = (before || 40) - 9;
+    expect(b.nations.can.lean.usa).toBe(before);
   });
 
   it("writes WHY? chains for currency moves", () => {
@@ -116,6 +128,36 @@ describe("WarRoom engine", () => {
     const open = play(99, "openworld");
     expect(open.era).toBe("openworld");
     expect(open.maxTurns).toBe(14);
+  });
+
+  it("starts Open World grounded, then can spin a regional power without touching WWIII", () => {
+    const open = createMatch({ mode: "sp", era: "openworld", playerPower: "bra", opponentPower: "arg", seed: 21, vsAi: true });
+    expect(OPEN_WORLD_DECK.length).toBeGreaterThanOrEqual(4);
+    expect(open.crisis?.id.startsWith("ow-")).toBeFalsy();
+
+    open.turn = 5;
+    open.nations.tur.kind = "neutral";
+    open.nations.tur.industry = 78;
+    open.nations.tur.army = 74;
+    open.nations.tur.legitimacy = 72;
+    open.nations.tur.prosperity = 70;
+    let rose = false;
+    for (let i = 0; i < 12; i++) {
+      open.rng = 1000 + i * 97;
+      open.nations.tur.kind = "neutral";
+      maybeSpinOpenWorld(open);
+      if (open.nations.tur.kind === "power") rose = true;
+    }
+    expect(rose).toBe(true);
+
+    const ww3 = createMatch({ mode: "sp", era: "modern", playerPower: "usa", opponentPower: "prc", seed: 21, vsAi: true });
+    ww3.turn = 6;
+    ww3.nations.can.kind = "neutral";
+    ww3.nations.can.industry = 80;
+    ww3.nations.can.army = 80;
+    ww3.nations.can.legitimacy = 80;
+    maybeSpinOpenWorld(ww3);
+    expect(ww3.nations.can.kind).toBe("neutral");
   });
 
   it("keeps unnamed undercurrents out of public text and can erase debt", () => {
@@ -288,6 +330,44 @@ describe("WarRoom engine", () => {
     expect(s.battle).toBeTruthy();
     expect(s.battle?.attacker).toBe("usa");
     expect(s.battle?.defender).toBe("prc");
+    expect(s.battle?.attackerTroopsLost).toBeGreaterThan(0);
+    expect(s.battle?.defenderTroopsLost).toBeGreaterThan(0);
+  });
+
+  it("forecasts a strike and spends more troops on an all-out push", () => {
+    const board = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 41, vsAi: true });
+    const forecast = forecastBattle(board.nations.usa, board.nations.prc, "clash", "standard");
+    expect(["FAVORED", "EVEN", "RISKY"]).toContain(forecast.odds);
+    expect(forecast.attackerTroopsLost).toBeGreaterThan(0);
+    expect(forecast.defenderTroopsLost).toBeGreaterThan(forecast.attackerTroopsLost);
+
+    const standard = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 41, vsAi: true });
+    standard.crisis = null;
+    const before = standard.nations.usa.troops;
+    expect(submitOrders(standard, "p1", [{ type: "strike", target: "prc", stance: "standard" }]).ok).toBe(true);
+    const standardLoss = before - standard.nations.usa.troops;
+
+    const allout = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 41, vsAi: true });
+    allout.crisis = null;
+    expect(submitOrders(allout, "p1", [{ type: "strike", target: "prc", stance: "allout" }]).ok).toBe(true);
+    expect(before - allout.nations.usa.troops).toBeGreaterThan(standardLoss);
+    expect(allout.battle?.stance).toBe("allout");
+  });
+
+  it("lets Open World clash taps boost attack power and ignores that boost in WWIII", () => {
+    const ww3 = createMatch({ mode: "mp", era: "modern", playerPower: "usa", opponentPower: "prc", seed: 51, vsAi: false });
+    ww3.crisis = null;
+    expect(submitOrders(ww3, "p1", [{ type: "strike", target: "prc", boost: 1.3 }]).ok).toBe(true);
+    expect(submitOrders(ww3, "p2", [{ type: "negotiate", target: "usa" }]).ok).toBe(true);
+    expect(ww3.battle?.boost || 1).toBe(1);
+
+    const open = createMatch({ mode: "mp", era: "openworld", playerPower: "usa", opponentPower: "prc", seed: 51, vsAi: false });
+    open.crisis = null;
+    const before = open.nations.prc.troops;
+    expect(submitOrders(open, "p1", [{ type: "strike", target: "prc", boost: 1.3 }]).ok).toBe(true);
+    expect(submitOrders(open, "p2", [{ type: "negotiate", target: "usa" }]).ok).toBe(true);
+    expect(open.battle?.boost).toBe(1.3);
+    expect(before - open.nations.prc.troops).toBeGreaterThan(90);
   });
 
   it("lets you bully a weaker nation, then they resent and revenge unless you outsmart them", () => {

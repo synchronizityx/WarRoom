@@ -2,6 +2,7 @@ import type { CrisisCard, MatchState } from "./types.ts";
 import { nextRng } from "./rng.ts";
 import { eraPack } from "./eras.ts";
 import { DOSSIERS } from "./dossiers.ts";
+import { OPEN_WORLD_DECK } from "./openworld.ts";
 
 export const CRISIS_DECK: CrisisCard[] = [
   {
@@ -138,34 +139,205 @@ export const CRISIS_DECK: CrisisCard[] = [
   },
 ];
 
+export const WWIII_DECK: CrisisCard[] = [
+  {
+    id: "taiwan-strait",
+    title: "Taiwan Strait Insurance Shock",
+    body: "War-risk premiums jump after live-fire drills close a shipping lane. Carriers, chip fabs, and grain haulers all wait on the same water. Escort the lane, talk the drill down, or quietly reroute and eat the delay.",
+    source: "crisis",
+    choices: [
+      { id: "escort", label: "Escort The Lane", hint: "Navy out. Tension up. Trade holds." },
+      { id: "talk", label: "Press For A Pause", hint: "Hotline first. Allies watch your nerve." },
+      { id: "reroute", label: "Reroute And Pay", hint: "Safer water. Slower cargo. Higher prices." },
+    ],
+  },
+  {
+    id: "black-sea-grain",
+    title: "Black Sea Grain Corridor",
+    body: "A corridor that feeds importers is mined, inspected, or politically frozen. Bakeries in three continents do the math before the communique lands. Reopen it, buy replacement cargo, or let the shortage become leverage.",
+    source: "crisis",
+    choices: [
+      { id: "reopen", label: "Force The Corridor Open", hint: "Escorts and inspectors. Risk a clash." },
+      { id: "buy", label: "Buy Replacement Cargo", hint: "Treasury down. Shelves steady." },
+      { id: "leverage", label: "Hold The Shortage", hint: "Pressure the other capital. Hunger rises." },
+    ],
+  },
+  {
+    id: "arctic-cable",
+    title: "Arctic Cable Cut",
+    body: "A seabed cable goes silent. Banks, radar feeds, and embassy lines fail in the same hour. Repair ships need a quiet sea. Someone already has a suspect and a camera crew.",
+    source: "crisis",
+    choices: [
+      { id: "repair", label: "Guard The Repair Ships", hint: "Restore the line. Spend hulls." },
+      { id: "blame", label: "Name A Suspect Now", hint: "Public case. Thin proof. Tension jumps." },
+      { id: "quiet", label: "Patch Around It Quietly", hint: "Slower restore. Less theater." },
+    ],
+  },
+  {
+    id: "gulf-tanker",
+    title: "Gulf Tanker Seizure",
+    body: "A loaded tanker is boarded in a choke point. Insurers freeze sailings. Oil desks reprice the week before any navy arrives. Escort, swap crews through a third flag, or answer with a seizure of your own.",
+    source: "crisis",
+    choices: [
+      { id: "escort", label: "Flood The Strait With Escorts", hint: "Deterrence. Costly. Loud." },
+      { id: "swap", label: "Broker A Quiet Release", hint: "Pay face. Keep the oil moving." },
+      { id: "answer", label: "Seize A Hull In Return", hint: "Tit for tat. The lane gets meaner." },
+    ],
+  },
+  {
+    id: "korea-alert",
+    title: "Peninsula High Alert",
+    body: "Artillery units uncover, markets in Seoul and Tokyo gap down, and both alliances ask whether this is a drill with teeth. Reinforce, open a military hotline, or match the posture and dare the next shot.",
+    source: "crisis",
+    choices: [
+      { id: "reinforce", label: "Reinforce The Line", hint: "Readiness up. The other side notices." },
+      { id: "hotline", label: "Open The Military Hotline", hint: "Cool the hour. Look careful, not weak." },
+      { id: "match", label: "Match The Posture", hint: "No climb-down. Accident risk rises." },
+    ],
+  },
+  {
+    id: "nato-consult",
+    title: "Emergency Alliance Consultations",
+    body: "An ally invokes emergency talks after a border incident and a cyber hit on a rail hub. Capitals want a joint line by morning. Lead the statement, stall for facts, or keep your powder dry and let someone else own the podium.",
+    source: "crisis",
+    choices: [
+      { id: "lead", label: "Lead The Joint Line", hint: "Alliance cohesion. You own the risk." },
+      { id: "facts", label: "Stall For Facts", hint: "Time. Partners get impatient." },
+      { id: "dry", label: "Keep Powder Dry", hint: "Freedom of action. Trust slips." },
+    ],
+  },
+  {
+    id: "sahel-base",
+    title: "Host Nation Base Demand",
+    body: "A partner government orders foreign troops off a desert airfield after a coup rumor and a street vote. The runway still matters for drones, medevac, and watching a rival's contractors. Leave clean, renegotiate the lease, or stay and dare the eviction.",
+    source: "crisis",
+    choices: [
+      { id: "leave", label: "Leave Clean", hint: "Legitimacy. Lose the field." },
+      { id: "lease", label: "Renegotiate The Lease", hint: "Pay more. Keep a thinner footprint." },
+      { id: "stay", label: "Stay And Dare Eviction", hint: "Hold the runway. Burn the partnership." },
+    ],
+  },
+  {
+    id: "tool-embargo",
+    title: "Chip Tool Embargo Tightens",
+    body: "Export licenses for advanced lithography tools stall. Fabs that feed phones, cars, and missiles all share the same bottleneck. Comply and eat the lag, license a narrower set, or race a domestic substitute that is not ready.",
+    source: "crisis",
+    choices: [
+      { id: "comply", label: "Comply And Absorb The Lag", hint: "Alliance discipline. Industry waits." },
+      { id: "narrow", label: "License A Narrower Set", hint: "Keep some tools moving. Loophole risk." },
+      { id: "race", label: "Race A Domestic Substitute", hint: "Spend now. Yield later." },
+    ],
+  },
+];
+
+function eraFit(state: MatchState, card: CrisisCard): boolean {
+  const t = state.turn;
+  const seat = state.players[0]?.power || "";
+  if (state.era === "ww2") {
+    if (card.id === "fall-of-france" || card.id === "battle-of-britain") return t <= 4;
+    if (card.id === "pearl-harbor") return t >= 2 && t <= 7;
+    if (card.id === "barbarossa-winter") return t >= 2 && t <= 8;
+    if (card.id === "stalingrad") return t >= 4;
+    if (card.id === "d-day" || card.id === "juno-scheldt") return t >= 6;
+    if (card.id === "manhattan") return t >= 5;
+    if (card.id === "carrier-gambit") return t >= 3 && ["usa", "jpn", "aus", "uk"].includes(seat);
+    if (card.id === "camps-file" || card.id === "katyn-file") return t >= 3;
+    return true;
+  }
+  if (state.era === "revwar") {
+    if (card.id === "delaware" || card.id === "franklin" || card.id === "press-war") return t <= 6;
+    if (card.id === "arnold") return t >= 3;
+    if (card.id === "yorktown") return t >= 6;
+    return true;
+  }
+  if (state.era === "ufo1947") {
+    if (card.id === "weather-balloon") return t <= 3;
+    if (card.id === "first-contact") return t >= 3;
+    return true;
+  }
+  return true;
+}
+
+function crisisScore(state: MatchState, card: CrisisCard): number {
+  const actor = state.players[0] ? state.nations[state.players[0].power] : null;
+  let score = 1;
+  if (!actor) return score;
+  if (card.id === "winter" && (actor.energy < 45 || actor.oil < 40)) score += 8;
+  if (card.id === "chips" && actor.chips < 45) score += 8;
+  if (card.id === "bond" && actor.debt > 70) score += 7;
+  if (card.id === "currency" && actor.currency < 45) score += 7;
+  if (card.id === "port" && actor.trade < 45) score += 6;
+  if (card.id === "factory" && actor.industry < 45) score += 6;
+  if (card.id === "refinery" && actor.importDep > 60) score += 5;
+  if (card.id === "border" && state.tension >= 62) score += 8;
+  if (card.id === "summit" && state.tension >= 48 && state.tension < 78) score += 5;
+  if (card.id === "breakthrough" && actor.compute > 60) score += 5;
+  if (card.id === "loophole" && actor.techDep > 55) score += 4;
+  if (card.id === "coalition" && (state.nations.eu?.cohesion ?? 50) < 45) score += 6;
+  if (card.id.startsWith("dossier-") && (actor.intel >= 50 || actor.hidden.length > 0)) score += 4;
+  if (card.id === "taiwan-strait" && (state.tension >= 42 || actor.chips < 50 || actor.trade < 50)) score += 7;
+  if (card.id === "black-sea-grain" && (actor.food < 50 || actor.grain < 45 || state.globalTrade < 55)) score += 7;
+  if (card.id === "arctic-cable" && (actor.intel < 50 || actor.compute > 55)) score += 6;
+  if (card.id === "gulf-tanker" && (actor.oil < 50 || state.tension >= 40)) score += 7;
+  if (card.id === "korea-alert" && state.tension >= 48) score += 7;
+  if (card.id === "nato-consult" && (state.nations.eu?.cohesion ?? 50) < 55) score += 6;
+  if (card.id === "sahel-base" && (actor.intel >= 45 || actor.air >= 50)) score += 5;
+  if (card.id === "tool-embargo" && (actor.chips < 50 || actor.techDep > 50)) score += 7;
+  if (state.era === "modern" && WWIII_DECK.some((c) => c.id === card.id)) score += 3;
+  if (state.era === "openworld") {
+    if (card.id === "port" && actor.trade < 52) score += 4;
+    if (card.id === "winter" && actor.energy < 50) score += 4;
+    if (card.id === "factory" && actor.industry < 52) score += 4;
+    if (card.id === "refinery" && actor.oil < 50) score += 4;
+    if (OPEN_WORLD_DECK.some((c) => c.id === card.id) && state.turn >= 4) score += 3;
+    if (card.id === "ow-regional-boom" && Object.values(state.nations).some((n) => n.kind === "neutral" && n.industry >= 64)) score += 5;
+    if (card.id === "ow-domino" && (state.tension >= 55 || !!state.battle)) score += 5;
+    if (card.id === "ow-cartel" && (actor.oil < 50 || actor.food < 50 || actor.chips < 50)) score += 4;
+  }
+  const lean = state.campaignId || "";
+  if ((lean.includes("dollar") || lean.includes("banker") || lean.includes("money")) && ["bond", "currency", "factory"].includes(card.id)) score += 6;
+  if ((lean.includes("blackout") || lean.includes("barrel") || lean.includes("silicon")) && ["winter", "chips", "refinery"].includes(card.id)) score += 6;
+  if ((lean.includes("war") || lean.includes("dead") || lean.includes("summit")) && ["border", "summit", "loophole"].includes(card.id)) score += 6;
+  if (state.lastOrders?.some((seat) => seat.orders.some((o) => ["strike", "air", "navy", "blockade", "missile"].includes(o.type))) && ["border", "summit"].includes(card.id)) score += 5;
+  if (state.lastOrders?.some((seat) => seat.orders.some((o) => o.type === "sanction" || o.type === "tariff")) && ["currency", "port", "bond"].includes(card.id)) score += 5;
+  return score;
+}
+
 export function pickCrisis(state: MatchState): CrisisCard {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
     const deck = eraPack(state.era).crises;
-    if (deck.length) return deck[Math.floor(nextRng(state) * deck.length)];
+    const fit = deck.filter((c) => eraFit(state, c));
+    const pool = fit.length ? fit : deck;
+    if (pool.length) return cloneCrisis(pool[Math.floor(nextRng(state) * pool.length)]);
   }
-  const lean = state.campaignId || "";
-  let pool = CRISIS_DECK;
-  if (lean.includes("dollar") || lean.includes("banker") || lean.includes("money")) {
-    pool = CRISIS_DECK.filter((c) => ["bond", "currency", "factory"].includes(c.id)).concat(CRISIS_DECK);
-  } else if (lean.includes("blackout") || lean.includes("barrel") || lean.includes("silicon")) {
-    pool = CRISIS_DECK.filter((c) => ["winter", "chips", "refinery"].includes(c.id)).concat(CRISIS_DECK);
-  } else if (lean.includes("war") || lean.includes("dead") || lean.includes("summit")) {
-    pool = CRISIS_DECK.filter((c) => ["border", "summit", "loophole"].includes(c.id)).concat(CRISIS_DECK);
+  let pool = [...CRISIS_DECK];
+  if (state.era === "modern") pool = pool.concat(WWIII_DECK);
+  if (state.era === "openworld") {
+    pool = pool.concat(WWIII_DECK);
+    if (state.turn >= 4) pool = pool.concat(OPEN_WORLD_DECK);
   }
   const actor = state.players[0]?.power;
   const intel = actor ? state.nations[actor]?.intel ?? 50 : 50;
   const hiddenHeat = Object.values(state.nations).some((n) => n.hidden.length > 0);
-  if (intel >= 42 || hiddenHeat || (state.heat ?? 18) >= 36) {
-    pool = pool.concat(DOSSIERS);
-  }
-  if (state.shark || state.flashpoint) {
-    const wild = pool.filter((c) => ["border", "breakthrough", "summit", "coalition", "loophole"].includes(c.id) || c.id.startsWith("dossier-"));
-    if (wild.length) pool = wild.concat(state.shark ? pool : wild);
+  if (intel >= 42 || hiddenHeat || (state.heat ?? 18) >= 36) pool = pool.concat(DOSSIERS);
+  const flash = !!state.flashpoint;
+  const openSpin = state.era === "openworld" && state.turn >= 4;
+  if (state.shark || flash) {
+    const wild = pool.filter((c) => ["border", "breakthrough", "summit", "coalition", "loophole", "taiwan-strait", "korea-alert", "gulf-tanker"].includes(c.id) || c.id.startsWith("dossier-") || (openSpin && c.id.startsWith("ow-")));
+    if (wild.length) pool = wild;
     state.flashpoint = false;
   } else if ((state.heat ?? 18) < 40) {
-    const calm = pool.filter((c) => ["bond", "port", "chips", "currency", "winter", "factory", "loophole"].includes(c.id) || c.id.startsWith("dossier-"));
-    if (calm.length) pool = calm.concat(DOSSIERS);
+    const calm = pool.filter((c) => ["bond", "port", "chips", "currency", "winter", "factory", "loophole", "tool-embargo", "black-sea-grain"].includes(c.id) || c.id.startsWith("dossier-") || (openSpin && c.id.startsWith("ow-")));
+    if (calm.length) pool = calm;
   }
-  const i = Math.floor(nextRng(state) * pool.length);
-  return pool[i];
+  const ranked = pool.map((card) => ({ card, score: crisisScore(state, card) })).sort((a, b) => b.score - a.score);
+  const top = ranked[0]?.score ?? 1;
+  const band = state.era === "openworld" && state.turn >= 4 ? 4 : 2;
+  const fit = ranked.filter((row) => row.score >= Math.max(1, top - band)).map((row) => row.card);
+  const pick = (fit.length ? fit : pool)[Math.floor(nextRng(state) * (fit.length ? fit.length : pool.length))];
+  return cloneCrisis(pick);
+}
+
+export function cloneCrisis(card: CrisisCard): CrisisCard {
+  return { ...card, choices: card.choices.map((c) => ({ ...c })) };
 }

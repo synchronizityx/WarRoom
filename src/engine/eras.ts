@@ -328,7 +328,7 @@ const UFO_CRISES: CrisisCard[] = [
 export const ERAS: Record<EraId, EraPack> = {
   modern: {
     id: "modern",
-    title: "WarRoom",
+    title: "WWIII Mode",
     maxTurns: 12,
     battleSkin: "TANKS · JETS · SHIPS",
     defaultPlayer: "usa",
@@ -345,7 +345,7 @@ export const ERAS: Record<EraId, EraPack> = {
     orderLabels: MODERN_ORDERS,
     nations: () => attachRoster(createNations()),
     crises: [],
-    opening: "WAR ROOM ONLINE. THE MAP IS LISTENING.",
+    opening: "WWIII MODE. PLAYER VS AI. THE MAP IS LISTENING.",
   },
   openworld: {
     id: "openworld",
@@ -366,7 +366,7 @@ export const ERAS: Record<EraId, EraPack> = {
     orderLabels: MODERN_ORDERS,
     nations: () => worldNations(createNations()),
     crises: [],
-    opening: "OPEN WORLD. ANY FLAG. ANY NEIGHBOR.",
+    opening: "OPEN WORLD. START GROUNDED. THE MAP CAN WANDER.",
   },
   ww2: {
     id: "ww2",

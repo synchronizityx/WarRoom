@@ -11,7 +11,7 @@ async function watchErrors(page: Page) {
 
 async function startSp(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: /SINGLE-PLAYER VS AI/ }).click();
+  await page.getByRole("button", { name: /^WWIII/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await page.getByRole("button", { name: /USA/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
@@ -23,13 +23,31 @@ async function pickCrisis(page: Page) {
   if (await choice.count()) await choice.click();
 }
 
+async function confirmStrike(page: Page) {
+  await page.locator(".command").getByRole("button", { name: "SEND TROOPS" }).click();
+  await expect(page.getByText("BATTLE FORECAST")).toBeVisible();
+  await expect(page.getByText(/FAVORED|EVEN|RISKY/)).toBeVisible();
+  await page.getByRole("button", { name: /STANDARD STRIKE/ }).click();
+}
+
+async function waveBattleAway(page: Page) {
+  const battle = page.locator(".battle");
+  await expect(battle).toBeVisible({ timeout: 4000 });
+  await battle.click();
+  await expect(battle).toHaveCount(0);
+}
+
 test("title never dumps into a board", async ({ page }) => {
   const errors = await watchErrors(page);
   const res = await page.goto("/");
   expect(res?.ok()).toBeTruthy();
   await expect(page.getByRole("heading", { name: "WarRoom" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /SINGLE-PLAYER VS AI/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /2-PLAYER MULTIPLAYER/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^WWIII/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^WWII/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Revolution \(1776\)/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Open World/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /2-PLAYER MULTIPLAYER|ONLINE/ })).toHaveCount(0);
   await expect(page.locator(".globe-map")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("WHY?");
   await expect(page.locator("body")).not.toContainText("v0.");
@@ -44,10 +62,13 @@ test("turn 1 military attack is 1-2 clicks", async ({ page }) => {
   const errors = await watchErrors(page);
   await startSp(page);
   await pickCrisis(page);
-  await page.getByRole("button", { name: /DECLARE WAR & STRIKE/ }).first().click();
-  await expect(page.getByRole("button", { name: /STRIKE|OFFENSIVE|WAR/i }).first()).toBeVisible();
+  await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
+  await confirmStrike(page);
+  await expect(page.getByRole("button", { name: /SEND TROOPS · UNDO/ })).toBeVisible();
   await page.getByRole("button", { name: "END TURN" }).click();
-  await expect(page.getByText("BREAKING NEWS")).toBeVisible();
+  await waveBattleAway(page);
+  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(page.locator("#mapBox")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -56,8 +77,9 @@ test("single player asks country then shows turn guide", async ({ page }) => {
   await startSp(page);
   await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
   await pickCrisis(page);
-  await page.locator(".command").getByRole("button", { name: "TRADE", exact: false }).click();
-  await expect(page.getByRole("button", { name: /TRADE · UNDO/ })).toBeVisible();
+  await page.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await page.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
+  await expect(page.getByRole("button", { name: /MAKE DEAL · UNDO/ })).toBeVisible();
   await page.getByRole("button", { name: "END TURN" }).click();
   await expect(page.getByText("BREAKING NEWS")).toBeVisible();
   await page.getByRole("button", { name: "NEXT TURN" }).click();
@@ -136,39 +158,41 @@ test.skip("two players create, persist, auto-update, multi-turn", async ({ brows
 test("WWII and 1776 load from the mode picker with period flags", async ({ page }) => {
   const errors = await watchErrors(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /WORLD WAR 2/ }).click();
+  await page.getByRole("button", { name: /^WWII/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await expect(page.getByRole("button", { name: /United States/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Soviet Union/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /British Empire/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /United Kingdom/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Germany/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Japan/ })).toBeVisible();
   await page.getByRole("button", { name: /United States/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
   await expect(page.getByText("YOU ARE United States")).toBeVisible();
-  await expect(page.locator(".command").getByRole("button", { name: "LEND-LEASE CONVOY" })).toBeVisible();
-  await page.locator(".command").getByRole("button", { name: "DARK MAP" }).click();
-  await expect(page.locator(".command").getByRole("button", { name: "BLITZKRIEG PINCER" })).toBeVisible();
+  await page.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await expect(page.locator(".command").getByRole("button", { name: "LEND LEASE" })).toBeVisible();
+  await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
+  await expect(page.locator(".command").getByRole("button", { name: "SEND TROOPS" })).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("button", { name: /REVOLUTIONARY WAR/ }).click();
+  await page.getByRole("button", { name: /Revolution \(1776\)/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await expect(page.getByRole("button", { name: /Continental Army/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /British Empire/ })).toBeVisible();
   await page.getByRole("button", { name: /Continental Army/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
   await expect(page.getByText("YOU ARE Continental Army")).toBeVisible();
-  await expect(page.locator(".command").getByRole("button", { name: "FRENCH FLEET" })).toBeVisible();
-  await page.locator(".command").getByRole("button", { name: "DARK MAP" }).click();
-  await expect(page.locator(".command").getByRole("button", { name: "PRIVATEER RAID" })).toBeVisible();
+  await page.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await expect(page.locator(".command").getByRole("button", { name: "MAKE DEAL" })).toBeVisible();
+  await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
+  await expect(page.locator(".command").getByRole("button", { name: "SEND NAVY" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test("room links stay on title while multiplayer is hidden", async ({ page }) => {
   await page.goto("/?room=NOPE1");
   await expect(page.getByRole("heading", { name: "WarRoom" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /SINGLE-PLAYER VS AI/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /2-PLAYER MULTIPLAYER/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^WWIII/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /2-PLAYER MULTIPLAYER|ONLINE/ })).toHaveCount(0);
 });
 
 async function assertBoard(page: Page, mobile: boolean) {
@@ -189,8 +213,10 @@ async function assertBoard(page: Page, mobile: boolean) {
     expect(ratio).toBeLessThan(1.85);
     const pad = page.locator("#pad");
     await expect(pad).toBeVisible();
-    await expect(pad.getByRole("button", { name: "LIGHT MAP" })).toBeVisible();
-    await expect(pad.getByRole("button", { name: "DARK MAP" })).toBeVisible();
+    await expect(pad.getByRole("button", { name: "ATTACK" })).toBeVisible();
+    await expect(pad.getByRole("button", { name: "BUILD" })).toBeVisible();
+    await expect(pad.getByRole("button", { name: "DEAL" })).toBeVisible();
+    await expect(pad.getByRole("button", { name: "COVERT" })).toBeVisible();
     await expect(page.locator("#miniWrap")).toBeVisible();
     await expect(pad.locator("#padSlots")).toBeVisible();
     await expect(pad.getByRole("button", { name: "END TURN" })).toBeVisible();
@@ -203,8 +229,8 @@ async function assertBoard(page: Page, mobile: boolean) {
     }
     const padBox = await pad.boundingBox();
     expect(padBox!.y).toBeGreaterThanOrEqual(box!.y + box!.height - 2);
-    await pad.getByRole("button", { name: "DARK MAP" }).click();
-    await expect(pad.getByRole("button", { name: "GROUND OFFENSIVE" })).toBeVisible();
+    await pad.getByRole("button", { name: "ATTACK" }).click();
+    await expect(pad.getByRole("button", { name: "SEND TROOPS" })).toBeVisible();
     const darkCount = await pad.locator("#padActions button").count();
     expect(darkCount).toBeGreaterThanOrEqual(3);
     expect(darkCount).toBeLessThanOrEqual(5);
@@ -212,8 +238,10 @@ async function assertBoard(page: Page, mobile: boolean) {
     expect(endBox!.y + endBox!.height).toBeLessThanOrEqual(844);
   } else {
     expect(box!.height).toBeGreaterThan(700);
-    await expect(page.locator(".command").getByRole("button", { name: "LIGHT MAP" })).toBeVisible();
-    await expect(page.locator(".command").getByRole("button", { name: "DARK MAP" })).toBeVisible();
+    await expect(page.locator(".command").getByRole("button", { name: "ATTACK" })).toBeVisible();
+    await expect(page.locator(".command").getByRole("button", { name: "BUILD" })).toBeVisible();
+    await expect(page.locator(".command").getByRole("button", { name: "DEAL" })).toBeVisible();
+    await expect(page.locator(".command").getByRole("button", { name: "COVERT" })).toBeVisible();
     await expect(page.getByRole("button", { name: "END TURN" })).toBeVisible();
     const crisisChoices = page.locator(".crisiscard [data-choice]:visible");
     const crisisCount = await crisisChoices.count();
@@ -222,7 +250,7 @@ async function assertBoard(page: Page, mobile: boolean) {
       expect(box).toBeTruthy();
       expect(box!.y + box!.height).toBeLessThanOrEqual(720);
     }
-    await page.locator(".command").getByRole("button", { name: "DARK MAP" }).click();
+    await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
     const darkCount = await page.locator(".command .pad-actions button").count();
     expect(darkCount).toBeGreaterThanOrEqual(3);
     expect(darkCount).toBeLessThanOrEqual(5);
@@ -251,27 +279,28 @@ test("revenge turn shows strike headlines and a battle cutscene", async ({ page 
   await startSp(page);
   const crisis = page.locator(".crisiscard [data-choice]:visible").first();
   if (await crisis.count()) await crisis.click();
-  await page.locator(".command").getByRole("button", { name: "DARK MAP" }).click();
-  await page.locator(".command").getByRole("button", { name: "GROUND OFFENSIVE" }).click();
+  await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
+  await confirmStrike(page);
   await page.getByRole("button", { name: "END TURN" }).click();
   await expect(page.locator(".battle")).toBeVisible({ timeout: 4000 });
-  await expect(page.getByText("BREAKING NEWS")).toBeVisible();
+  await expect(page.locator(".battle")).toContainText(/holds the field|CLASH|LINES COLLIDE|SKY GOES LOUD|SEA LANES/i);
+  await waveBattleAway(page);
+  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(page.locator("#mapBox")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("THE BOARD MOVES");
-  const headlines = page.locator(".headline");
-  await expect(headlines).toHaveCount(3);
-  const text = (await headlines.allTextContents()).join(" ");
-  expect(text).toMatch(/USA|PRC|STRIKE|OFFENSIVE|CLASH|BATTLE/i);
+  const ticker = await page.locator(".ticker").innerText();
+  expect(ticker).toMatch(/USA|PRC|STRIKE|OFFENSIVE|CLASH|BATTLE|TROOPS/i);
   expect(errors).toEqual([]);
 });
 
-test("mobile portrait keeps the 16:9 map above the Light/Dark pad", async ({ page }) => {
+test("mobile portrait keeps the 16:9 map above the command pad", async ({ page }) => {
   await assertBoard(page, true);
 });
 
 test("single-player attract mode starts after idle and any key resets", async ({ page }) => {
   const errors = await watchErrors(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /SINGLE-PLAYER VS AI/ }).click();
+  await page.getByRole("button", { name: /^WWIII/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await expect(page.getByRole("button", { name: "PLAY" })).toBeVisible();
   await expect(page.getByText("PRESS ANY KEY OR TAP TO PLAY")).toBeVisible({ timeout: 16000 });

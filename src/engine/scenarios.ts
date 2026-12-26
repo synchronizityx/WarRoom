@@ -43,7 +43,7 @@ export const SCENARIOS: ScenarioDef[] = [
     tone: "vanilla",
     title: "THE GREAT MEAT PANIC",
     body: "The herds are sick and dinner has a waiting list. Feed the country, or watch the shelves empty.",
-    headlines: ["GLOBAL STEAK CRISIS! RESTAURANTS INTRODUCE 'IMAGINARY BEEF.'", "EMERGENCY FOOD DEAL SAVES MILLIONS OF DINNERS."],
+    headlines: ["GLOBAL MEAT SHORTAGE HITS CITIES. GOVERNMENTS OPEN EMERGENCY HERDS.", "EMERGENCY FOOD DEAL SAVES MILLIONS OF DINNERS."],
     best: "A new global food network emerges.",
     disaster: "Meat shortages spread into grain markets. Food prices explode.",
     choices: [
@@ -57,8 +57,8 @@ export const SCENARIOS: ScenarioDef[] = [
     id: "oil-mirage",
     tone: "vanilla",
     title: "THE OIL THAT WASN'T THERE",
-    body: "A neutral nation announces the largest oil discovery in history. Its geological survey accidentally included a lake.",
-    headlines: ["OIL GIANT ANNOUNCES HISTORIC DISCOVERY!", "GEOLOGISTS CORRECT REPORT. MARKETS REQUEST REFUND."],
+    body: "A neutral nation announces the largest oil discovery in history. Independent surveys say the seismic map mixed a reservoir with a lake.",
+    headlines: ["OIL GIANT ANNOUNCES HISTORIC DISCOVERY!", "GEOLOGISTS CORRECT THE SURVEY. MARKETS REPRICE THE BARREL."],
     best: "A genuine energy discovery transforms the region.",
     disaster: "The deposit is commercially useless. Investors demand to know who approved the map.",
     choices: [

@@ -3,6 +3,7 @@ import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
+import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
 
 type Power = { id: string; name: string; strength: string };
 
@@ -76,7 +77,13 @@ let attractLoop: number | null = null;
 let attractCards: string[] = [];
 let attractIndex = 0;
 let allyPrompt: { type: string; label: string; target: string } | null = null;
+let battleForecast: { type: string; label: string; target: string } | null = null;
+let battleWait: Promise<void> | null = null;
 let rgnArmed = false;
+let verb: "attack" | "build" | "deal" | "covert" | null = null;
+let hoverCountry: string | null = null;
+let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+let onlineArmed = localStorage.getItem("warroom-online") === "1";
 const HELP_MOVES = [
   { type: "grain", label: "TRADE", cost: "Spend attention so they may sell grain. Builds trade toward a peace finish." },
   { type: "aid", label: "AID", cost: "Gold leaves. Relations rise and neutrals lean your way." },
@@ -271,14 +278,15 @@ function stageOf(nation: any) {
   if (nation.liberated) return STAGES[7];
   if ((nation.legitimacy ?? 60) < 25 || (nation.unrest ?? 0) > 80 || (nation.gdp ?? 55) < 22) return STAGES[6];
   const fighting = !!match.battle && (nation.id === match.battle.attacker || nation.id === match.battle.defender);
-  const vsRival = rival && (nation.id === me.id || nation.id === rival.id) && ((match.tension || 0) >= 88 || !!match.battle);
+  const vsRival = rival && (nation.id === me.id || nation.id === rival.id) && !!match.battle;
   if (fighting || vsRival) return STAGES[3];
   const leanYou = nation.lean?.[me.id] ?? 40;
   const leanThem = rival ? (nation.lean?.[rival.id] ?? 40) : 40;
+  if (nation.id === me.id) return STAGES[0];
+  if (nation.allies?.includes(me.id) || me.allies?.includes(nation.id)) return STAGES[0];
   if ((nation.sanctionsHeat ?? 0) > 45 || (nation.sovereignty ?? 55) < 38) return STAGES[2];
   if (leanYou >= 48 && leanThem >= 48) return STAGES[5];
-  if (nation.id === me.id) return STAGES[0];
-  if (leanYou >= 62 || nation.allies?.includes(me.id)) return STAGES[0];
+  if (leanYou >= 62) return STAGES[0];
   if (leanYou >= 50) return STAGES[1];
   if (leanThem >= 55 || nation.id === rival?.id) return STAGES[2];
   return STAGES[4];
@@ -293,17 +301,49 @@ function leverPills(hint: string) {
   }).join("");
 }
 
-function clashArt(kind: string) {
+function clashArt(kind: string, era = "modern") {
   const sea = kind === "blockade";
-  const air = kind === "airstrike";
-  return `<svg class="clash-art" viewBox="0 0 320 110" aria-hidden="true">
-    <rect width="320" height="110" fill="${sea ? "#062033" : air ? "#101828" : "#1a120c"}"/>
-    <path d="M0 86 H320" stroke="#d4b45a" stroke-width="2" opacity=".5"/>
-    <g class="unit left"><rect x="28" y="58" width="46" height="16" rx="3" fill="#7dd3fc"/><rect x="40" y="46" width="18" height="14" fill="#e0f2fe"/><circle cx="40" cy="76" r="5" fill="#0f172a"/><circle cx="62" cy="76" r="5" fill="#0f172a"/></g>
-    <g class="unit right"><rect x="246" y="58" width="46" height="16" rx="3" fill="#fb7185"/><rect x="262" y="46" width="18" height="14" fill="#fecdd3"/><circle cx="258" cy="76" r="5" fill="#0f172a"/><circle cx="280" cy="76" r="5" fill="#0f172a"/></g>
-    <path class="tracer" d="${air ? "M70 40 Q160 8 250 40" : sea ? "M78 70 Q160 50 242 70" : "M78 62 H242"}" fill="none" stroke="#ffe08a" stroke-width="2"/>
-    <circle class="spark" cx="160" cy="${air ? 18 : 58}" r="6" fill="#ff5a5a"/>
+  const air = kind === "airstrike" || kind === "air";
+  const ufo = era === "ufo1947";
+  const sky = sea ? "#062033" : air || ufo ? "#101828" : "#1a120c";
+  const leftUnit = ufo
+    ? `<g class="unit left"><ellipse cx="58" cy="58" rx="28" ry="10" fill="#9aa7b8"/><ellipse cx="58" cy="52" rx="12" ry="8" fill="#7dd3fc"/><path class="beam" d="M58 66 L42 96 L74 96 Z" fill="#7dffb3" opacity=".55"/></g>`
+    : air
+      ? `<g class="unit left"><polygon points="28,58 78,50 86,58 78,66" fill="#7dd3fc"/><polygon points="52,50 60,36 66,50" fill="#e0f2fe"/></g>`
+      : sea
+        ? `<g class="unit left"><path d="M24 70 h52 l-8 12 h-36z" fill="#7dd3fc"/><rect x="42" y="52" width="10" height="18" fill="#e0f2fe"/></g>`
+        : `<g class="unit left"><rect x="26" y="58" width="48" height="16" rx="3" fill="#7dd3fc"/><rect x="40" y="46" width="18" height="14" fill="#e0f2fe"/><circle cx="38" cy="76" r="5" fill="#0f172a"/><circle cx="62" cy="76" r="5" fill="#0f172a"/></g>`;
+  const rightUnit = ufo
+    ? `<g class="unit right"><polygon points="250,62 292,54 300,62 292,70" fill="#fb7185"/><rect x="268" y="48" width="8" height="10" fill="#fecdd3"/></g>`
+    : air
+      ? `<g class="unit right"><polygon points="292,58 242,50 234,58 242,66" fill="#fb7185"/><polygon points="268,50 260,36 254,50" fill="#fecdd3"/></g>`
+      : sea
+        ? `<g class="unit right"><path d="M244 70 h52 l-8 12 h-36z" fill="#fb7185"/><rect x="268" y="52" width="10" height="18" fill="#fecdd3"/></g>`
+        : `<g class="unit right"><rect x="246" y="58" width="48" height="16" rx="3" fill="#fb7185"/><rect x="262" y="46" width="18" height="14" fill="#fecdd3"/><circle cx="258" cy="76" r="5" fill="#0f172a"/><circle cx="280" cy="76" r="5" fill="#0f172a"/></g>`;
+  return `<svg class="clash-art" viewBox="0 0 320 120" aria-hidden="true">
+    <rect width="320" height="120" fill="${sky}"/>
+    <path d="M0 96 H320" stroke="#d4b45a" stroke-width="2" opacity=".5"/>
+    ${leftUnit}${rightUnit}
+    <path class="tracer" d="${air || ufo ? "M86 52 Q160 18 234 52" : sea ? "M78 74 Q160 54 242 74" : "M78 64 H242"}" fill="none" stroke="#ffe08a" stroke-width="2"/>
+    <circle class="spark" cx="160" cy="${air || ufo ? 28 : 62}" r="7" fill="#ff5a5a"/>
+    <g class="hit left-hit"><circle cx="70" cy="58" r="8" fill="#ff5a5a" opacity=".0"/></g>
+    <g class="hit right-hit"><circle cx="250" cy="58" r="8" fill="#ff5a5a" opacity=".0"/></g>
   </svg>`;
+}
+function forceHtml(n: any) {
+  if (!n) return "";
+  const era = match?.era || "modern";
+  const troops = Math.round(n.troops || 0);
+  if (era === "ufo1947") {
+    return `<div class="forces"><span>CREW ${troops}</span><span>JETS ${Math.round(n.air || 0)}</span><span>SAUCERS ${Math.round(n.space || 0)}</span></div>`;
+  }
+  if (era === "ww2") {
+    return `<div class="forces"><span>TROOPS ${troops}K</span><span>ARMOR ${Math.round(n.army || 0)}</span><span>PLANES ${Math.round(n.air || 0)}</span><span>NAVY ${Math.round(n.navy || 0)}</span></div>`;
+  }
+  if (era === "revwar") {
+    return `<div class="forces"><span>MEN ${troops}</span><span>MILITIA ${Math.round(n.army || 0)}</span><span>SHIPS ${Math.round(n.navy || 0)}</span></div>`;
+  }
+  return `<div class="forces"><span>TROOPS ${troops}K</span><span>ARMOR ${Math.round(n.army || 0)}</span><span>JETS ${Math.round(n.air || 0)}</span><span>NAVY ${Math.round(n.navy || 0)}</span><span>DRONES ${Math.round((n.air || 0) * 0.45)}</span><span>SPACE ${Math.round(n.space || 0)}</span></div>`;
 }
 
 function conditionIcons(n: any) {
@@ -339,18 +379,18 @@ const REV_LIGHT = [
   { type: "negotiate", label: "PARLEY", cost: "Talk before the next freeze." },
 ];
 const UFO_LIGHT = [
-  { type: "negotiate", label: "BLAME SWAMP GAS", cost: "Official story. The swamp is doing its best." },
-  { type: "cultural", label: "BRIBE TABLOID PRESS", cost: "Tomorrow's headline is today's invoice." },
-  { type: "research", label: "REVERSE-ENGINEER DRIVE", cost: "Hangar coffee and a very illegal wrench." },
-  { type: "intel", label: "OPEN HANGAR 18", cost: "Something is on ice. The night shift knows." },
-  { type: "defend", label: "TIN-FOIL JAMMER", cost: "Fashionable. Surprisingly effective. Do not ask." },
+  { type: "negotiate", label: "WEATHER BALLOON", cost: "Official story. Everyone knows you are lying." },
+  { type: "cultural", label: "SWAMP GAS", cost: "Tomorrow's headline is today's invoice." },
+  { type: "research", label: "GIFT ALIEN TECH", cost: "Hand a nation glowing saucer tech." },
+  { type: "intel", label: "HANGAR 18", cost: "Something is on ice. The night shift knows." },
+  { type: "defend", label: "TIN FOIL", cost: "Fashionable. Surprisingly effective." },
 ];
 const UFO_DARK = [
-  { type: "air", label: "INTERCEPT JETS", cost: "Chase the lights. Film nothing." },
-  { type: "meat", label: "ABDUCT PRIZE CATTLE", cost: "Their steaks leave. Their stability follows." },
-  { type: "strike", label: "RECOVER THE WRECK", cost: "Boots on the desert. Cameras in the ditch." },
-  { type: "blockade", label: "LOCK THE COUNTY", cost: "Roads close. Rumors do not." },
-  { type: "space", label: "LISTEN TO THE SKY", cost: "A dish, a hiss, a very strange hello." },
+  { type: "air", label: "ZAP", cost: "Saucer rays vs 1947 interceptors." },
+  { type: "meat", label: "ABDUCT", cost: "Tractor beam. Population counter drops." },
+  { type: "strike", label: "ATTACK", cost: "Boots, rays, and a very public panic." },
+  { type: "cultural", label: "CROP CIRCLE", cost: "A field becomes a punchline and a panic." },
+  { type: "space", label: "LISTEN", cost: "A dish, a hiss, a very strange hello." },
 ];
 const REV_DARK = [
   { type: "navy", label: "PRIVATEER RAID", cost: "Commerce burns. Prize money talks." },
@@ -422,6 +462,47 @@ function pathPoint(d: string) {
   const m = d.match(/M([\d.]+),([\d.]+)/);
   return m ? { x: Number(m[1]), y: Number(m[2]) } : { x: 0, y: 0 };
 }
+function pathBox(d: string) {
+  const nums = [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    minX = Math.min(minX, nums[i]); maxX = Math.max(maxX, nums[i]);
+    minY = Math.min(minY, nums[i + 1]); maxY = Math.max(maxY, nums[i + 1]);
+  }
+  if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: MAP_W, maxY: MAP_H };
+  return { minX, minY, maxX, maxY };
+}
+function nationBox(id: string, era: string) {
+  const boxes = LAND.filter((f) => isoToNation(f.iso, era) === id).map((f) => pathBox(f.d));
+  if (!boxes.length) {
+    const n = match?.nations.find((x: any) => x.id === id);
+    const p = n ? project(n.lon, n.lat) : { x: MAP_W / 2, y: MAP_H / 2 };
+    return { minX: p.x - 40, minY: p.y - 30, maxX: p.x + 40, maxY: p.y + 30 };
+  }
+  return boxes.reduce((a, b) => ({
+    minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY),
+    maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
+  }));
+}
+function zoomToNation(id: string | null) {
+  if (!id || !match) {
+    mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+    return;
+  }
+  const box = nationBox(id, match.era || "modern");
+  const pad = 28;
+  const w = Math.max(90, box.maxX - box.minX + pad * 2);
+  const h = Math.max(60, box.maxY - box.minY + pad * 2);
+  mapView = {
+    x: Math.max(0, box.minX - pad),
+    y: Math.max(0, box.minY - pad),
+    w: Math.min(MAP_W, w),
+    h: Math.min(MAP_H, h),
+  };
+}
+function mapViewBox() {
+  return `${mapView.x} ${mapView.y} ${mapView.w} ${mapView.h}`;
+}
 function nearestNation(d: string) {
   const p = pathPoint(d);
   let best = match.nations[0];
@@ -443,7 +524,7 @@ function stageFill(iso: string, era: string, d = "") {
 }
 
 function rgnStamp() {
-  return `<div class="rgn-stamp"><svg viewBox="0 0 28 32" width="16" height="18" aria-hidden="true"><path d="M14 1.2 25.4 6.1v8.6c0 7.4-5.2 12.8-11.4 15.1C7.8 27.5 2.6 22.1 2.6 14.7V6.1L14 1.2Z" fill="#2c3544" stroke="#b7a46a" stroke-width="1.3"/><path d="M8.2 15.4 12.2 19.3 20 11.2" fill="none" stroke="#d7c48a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><button type="button" class="rgn-r" data-rgn-r>R</button>GN SECURED</span></div>`;
+  return `<div class="rgn-stamp"><svg viewBox="0 0 28 32" width="16" height="18" aria-hidden="true"><path d="M14 1.2 25.4 6.1v8.6c0 7.4-5.2 12.8-11.4 15.1C7.8 27.5 2.6 22.1 2.6 14.7V6.1L14 1.2Z" fill="#2c3544" stroke="#b7a46a" stroke-width="1.3"/><path d="M8.2 15.4 12.2 19.3 20 11.2" fill="none" stroke="#d7c48a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><button type="button" class="rgn-r" data-rgn-r>R</button>GN <button type="button" class="rgn-s" data-rgn-s>S</button>ECURED</span></div>`;
 }
 function barRow(label: string, value: number, tone: "gold" | "red" | "green" = "gold") {
   const n = Math.max(0, Math.min(100, Math.round(value || 0)));
@@ -481,16 +562,12 @@ function moveButtons(moves: { type: string; label: string; cost: string }[]) {
 }
 function focusBannerHtml() {
   if (!match) return "";
-  const focus = match.nations.find((n: any) => n.id === pickedCountry) || youNation();
+  const focus = match.nations.find((n: any) => n.id === (hoverCountry || pickedCountry)) || youNation();
   const stage = stageOf(focus);
   const preview = previewMove
-    ? `${previewMove.label}: ${previewMove.cost}`
-    : match.turn === 1
-      ? "Tap a rival. BUILD units, then DECLARE WAR & STRIKE — or TRADE if you want the long game."
-      : document.body.classList.contains("pcmouse")
-        ? "Hover a country. Click it, then click a move. Right-click undoes. Esc deselects."
-        : "Tap a country, tap BUILD or STRIKE.";
-  return `<div class="focus-banner" id="focusChip">${flagSvg(focus.id, 28, 18)}<div><b>${displayName(focus.id)}</b><em>${stage.label}</em><span data-preview>${preview}</span></div></div>`;
+    ? previewMove.label
+    : "Click a country. Then ATTACK, BUILD, DEAL, or COVERT.";
+  return `<div class="focus-banner" id="focusChip">${flagSvg(focus.id, 56, 36)}<div><b>${displayName(focus.id)}</b><em>${stage.label}</em><span data-preview>${preview}</span>${forceHtml(focus)}</div></div>`;
 }
 function landMarkup(era: string, meId: string) {
   return LAND.map((f) => {
@@ -504,40 +581,77 @@ function landMarkup(era: string, meId: string) {
   }).join("");
 }
 function countryPins(era: string) {
-  return LAND.filter((f) => f.iso && f.iso !== "ATA").map((f) => {
-    const nid = isoToNation(f.iso, era);
-    const n = match?.nations.find((x: any) => x.id === nid);
-    const id = n?.id || nid || "";
-    if (!id) return "";
-    const p = pathPoint(f.d);
-    const ring = pickedCountry === id ? `<circle class="ring" r="10"></circle>` : "";
-    return `<g class="pin" data-n="${id}" transform="translate(${p.x},${p.y})">${ring}<foreignObject x="-9" y="-7" width="18" height="12">${flagSvg(f.iso, 18, 12)}</foreignObject></g>`;
-  }).join("");
+  const id = hoverCountry || pickedCountry;
+  if (!id || !match) return "";
+  const nation = match.nations.find((n: any) => n.id === id);
+  if (!nation) return "";
+  const p = project(nation.lon, nation.lat);
+  const zoomed = mapView.w < MAP_W * 0.92;
+  const w = zoomed ? 54 : 36;
+  const h = zoomed ? 36 : 24;
+  return `<g class="pin focus-pin" data-n="${id}" transform="translate(${p.x},${p.y})"><circle class="ring" r="${zoomed ? 22 : 14}"></circle><foreignObject x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}">${flagSvg(id, w, h)}</foreignObject></g>`;
 }
-function buildYardHtml() {
+function verbMoves() {
   const era = eraNow();
-  const rows = era === "ww2"
-    ? [["raise", "RAISE DIVISIONS"], ["air", "BUILD PLANES"], ["navy", "LAY KEELS"], ["artillery", "GUNS"], ["mobilize", "MOBILIZE"]]
-    : era === "revwar"
-      ? [["raise", "RAISE MILITIA"], ["navy", "FRIGATES"], ["mobilize", "MINUTEMEN"]]
-      : [["raise", "TROOPS"], ["army", "ARMOR"], ["air", "JETS"], ["navy", "NAVY"], ["drones", "DRONES"], ["space", "SPACE"]];
-  return `<div class="yard"><b>BUILD</b>${rows.map(([t, l]) => `<button type="button" data-build="${t}" data-label="${l}">${l}</button>`).join("")}</div>`;
-}
-function attackBarHtml() {
-  if (!match) return "";
-  const me = youNation();
-  const focus = match.nations.find((n: any) => n.id === pickedCountry) || rivalNation();
-  if (!me) return "";
-  if (!focus || focus.id === me.id) {
-    return `<div class="attackbar home"><button type="button" data-mood="help" class="lightbtn">LIGHT MAP</button><button type="button" data-mood="pressure" class="darkbtn">FLIP TO DARK MAP</button></div>${buildYardHtml()}`;
+  if (era === "ufo1947") {
+    if (verb === "attack") return UFO_DARK.slice(0, 4);
+    if (verb === "build") return [{ type: "research", label: "GIFT TECH", cost: "Glow a nation into a 1947 superpower." }, { type: "intel", label: "HANGAR 18", cost: "Open the hangar." }];
+    if (verb === "deal") return UFO_LIGHT.slice(0, 3);
+    if (verb === "covert") return [{ type: "cultural", label: "CROP CIRCLE", cost: "Panic with a field." }, { type: "defend", label: "TIN FOIL", cost: "Jam the sky." }];
+    return [];
   }
-  const ally = isAllyOf(focus.id);
-  return `<div class="attackbar">
-    <button type="button" data-mood="help" class="lightbtn">LIGHT — AID / TRADE</button>
-    <button type="button" data-mood="pressure" class="darkbtn">FLIP TO DARK MAP / ATTACK</button>
-    <button type="button" data-war="strike" data-label="DECLARE WAR & STRIKE" class="warstrike">${ally ? "STRIKE (ALLY)" : "DECLARE WAR & STRIKE"}</button>
-  </div>${buildYardHtml()}`;
+  if (era === "ww2") {
+    if (verb === "attack") return [{ type: "strike", label: "SEND TROOPS", cost: "Ground offensive." }, { type: "air", label: "SEND JETS", cost: "Air raid." }, { type: "navy", label: "SEND NAVY", cost: "Fleet clash." }, { type: "blockade", label: "U-BOATS", cost: "Choke convoys." }];
+    if (verb === "build") return [{ type: "raise", label: "BUILD ARMY", cost: "Divisions now." }, { type: "air", label: "BUILD PLANES", cost: "Wings now." }, { type: "navy", label: "BUILD NAVY", cost: "Hulls now." }];
+    if (verb === "deal") return [{ type: "aid", label: "LEND LEASE", cost: "Crates cross." }, { type: "negotiate", label: "MAKE DEAL", cost: "A channel stays open." }];
+    if (verb === "covert") return [{ type: "intel", label: "CODEBREAK", cost: "Hear tomorrow." }, { type: "artillery", label: "PARTISANS", cost: "Occupied ground bites." }];
+    return [];
+  }
+  if (era === "revwar") {
+    if (verb === "attack") return [{ type: "strike", label: "SEND TROOPS", cost: "Field fight." }, { type: "navy", label: "SEND NAVY", cost: "Privateers." }, { type: "blockade", label: "BLOCKADE", cost: "Ports choke." }];
+    if (verb === "build") return [{ type: "raise", label: "BUILD ARMY", cost: "Militia now." }, { type: "navy", label: "BUILD NAVY", cost: "Frigates." }];
+    if (verb === "deal") return [{ type: "aid", label: "MAKE DEAL", cost: "Court Paris." }, { type: "negotiate", label: "OFFER PEACE", cost: "Talk first." }];
+    if (verb === "covert") return [{ type: "intel", label: "SPY RING", cost: "Quiet letters." }, { type: "cultural", label: "PAMPHLETS", cost: "Taverns repeat you." }];
+    return [];
+  }
+  if (verb === "attack") return [
+    { type: "strike", label: "SEND TROOPS", cost: "Ground offensive." },
+    { type: "air", label: "SEND JETS", cost: "Air strike." },
+    { type: "navy", label: "SEND NAVY", cost: "Fleet out." },
+    { type: "missile", label: "LAUNCH MISSILES", cost: "Long reach." },
+  ];
+  if (verb === "build") return [
+    { type: "raise", label: "BUILD ARMY", cost: "Troops now." },
+    { type: "air", label: "BUILD JETS", cost: "Wings now." },
+    { type: "navy", label: "BUILD NAVY", cost: "Hulls now." },
+    { type: "drones", label: "BUILD DRONES", cost: "Cheap wings." },
+  ];
+  if (verb === "deal") return [
+    { type: "grain", label: "MAKE DEAL", cost: "Trade lanes." },
+    { type: "aid", label: "SEND AID", cost: "Gold for lean." },
+    { type: "negotiate", label: "OFFER PEACE", cost: "Tension falls." },
+  ];
+  if (verb === "covert") return [
+    { type: "drones", label: "SEND DRONES", cost: "Quiet pressure." },
+    { type: "intel", label: "SPY", cost: "Audit the board." },
+    { type: "sanction", label: "SANCTION", cost: "Freeze settlements." },
+  ];
+  return [];
 }
+function commandStripHtml() {
+  const moves = verbMoves();
+  return `<div class="command simple">
+    <div class="verbbar">
+      <button type="button" data-verb="attack" class="darkbtn ${verb === "attack" ? "active" : ""}">ATTACK</button>
+      <button type="button" data-verb="build" class="${verb === "build" ? "active" : ""}">BUILD</button>
+      <button type="button" data-verb="deal" class="lightbtn ${verb === "deal" ? "active" : ""}">DEAL</button>
+      <button type="button" data-verb="covert" class="${verb === "covert" ? "active" : ""}">COVERT</button>
+    </div>
+    ${moves.length ? `<div class="pad-actions">${moves.map((m) => `<button data-pick="${m.type}" data-label="${m.label}" data-cost="${m.cost}"><span class="ico">${moveIcon(m.type)}</span>${m.label}</button>`).join("")}</div>` : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`}
+  </div>`;
+}
+function buildYardHtml() { return ""; }
+function attackBarHtml() { return commandStripHtml(); }
 function allyPromptHtml() {
   if (!allyPrompt) return "";
   return `<div class="ally-prompt" role="dialog" aria-label="Ally confirm">
@@ -568,7 +682,7 @@ function setStage(kind: "menu" | "game") {
   document.body.classList.toggle("menu", kind === "menu");
   document.body.classList.remove("era-modern", "era-ww2", "era-revwar", "era-openworld", "era-ufo1947");
   if (kind === "game" && match?.era) document.body.classList.add(`era-${match.era}`);
-  tv.querySelectorAll(".battle").forEach((el) => el.remove());
+  if (kind === "menu") document.querySelectorAll(".battle, .forecast").forEach((el) => el.remove());
   if (kind === "menu") {
     for (const id of ["padCrisis", "padActions", "padSlots", "padStand", "padWait", "padShare"]) {
       const el = document.getElementById(id);
@@ -703,11 +817,10 @@ function titleScreen() {
       <p class="tagline">Three moves. Thirty seconds. Then the world answers.</p>
       <div class="modes">
         <!-- TOMORROW: restore 2-PLAYER MULTIPLAYER here. See src/frameworks/multiplayer/placeholder.ts -->
-        <button class="mode" data-mode="sp"><b>SINGLE-PLAYER VS AI</b><span>Modern WWIII rules. Low / Med / High.</span></button>
-        <button class="mode" data-mode="camp"><b>CAMPAIGN</b><span>Story starts with a loaded world.</span></button>
-        <button class="mode" data-mode="ww2"><b>WORLD WAR 2</b><span>Compressed theaters. Fast turns.</span></button>
-        <button class="mode" data-mode="revwar"><b>REVOLUTIONARY WAR</b><span>Patriots vs Crown, 1776.</span></button>
-        <button class="mode" data-mode="open"><b>OPEN WORLD</b><span>Any crisis can find you.</span></button>
+        <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
+        <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
+        <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
+        <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
       </div>
       ${session ? `<button id="cont">Continue Game</button>` : ""}
       <button id="settings">Settings</button>
@@ -729,9 +842,23 @@ function titleScreen() {
     e.preventDefault();
     e.stopPropagation();
     rgnArmed = true;
+    onlineArmed = false;
+    sfx("ping");
+  });
+  app.querySelector("[data-rgn-s]")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onlineArmed = true;
+    rgnArmed = false;
+    localStorage.setItem("warroom-online", "1");
     sfx("ping");
   });
   document.getElementById("ufoPad")?.addEventListener("click", () => {
+    if (onlineArmed) {
+      onlineArmed = true;
+      modeScreen("mp");
+      return;
+    }
     if (!rgnArmed) return;
     rgnArmed = false;
     document.body.classList.add("ufo-glitch");
@@ -802,7 +929,7 @@ function modeScreen(kind: string) {
   app.innerHTML = `
     <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
     <div class="screen">
-      <div class="card"><h2>${kind === "sp" ? "Single-Player vs AI" : kind === "camp" ? "Campaign" : kind === "ww2" ? "World War 2" : kind === "revwar" ? "Revolutionary War" : kind === "ufo" ? "1947" : "Open World"}</h2></div>
+      <div class="card"><h2>${kind === "sp" ? "WWIII Mode" : kind === "camp" ? "Campaign" : kind === "ww2" ? "WWII" : kind === "revwar" ? "Revolution (1776)" : kind === "ufo" ? "1947" : "Open World"}</h2><p class="muted">${kind === "sp" ? "Serious flagship. Player vs AI now. Online later. No tap-boost." : kind === "open" ? "Starts grounded for your flag. Then the map can wander. Clash taps can nudge power up to 1.3x." : ""}</p></div>
       <div class="card"><h3>AI difficulty</h3><div class="diff">
         <button data-d="low">Low</button><button data-d="medium" class="active">Med</button><button data-d="high">High</button>
       </div></div>
@@ -952,7 +1079,7 @@ function gameScreen() {
     <div class="gameboard">
     <div class="top">
       <div>
-        <div class="brand">WARROOM</div>
+        <button type="button" class="brand homebrand" id="homeLogo">WARROOM</button>
         <div class="you">${flagSvg(me.id, 28, 18)} YOU ARE ${displayName(me.id)} · VS ${displayName(rival?.id || "")}</div>
       </div>
       <button class="ghost" id="leave">Leave</button>
@@ -966,15 +1093,12 @@ function gameScreen() {
       ${match.mode === "mp" ? `<b>ROOM ${match.code}</b>` : ""}
     </div>
     ${sharkBannerHtml()}
-    ${standingHtml()}
     ${focusBannerHtml()}
-    ${attackBarHtml()}
     ${allyPromptHtml()}
-    <div class="legend">${STAGES.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("")}</div>
-    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg></div>
+    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg></div>
     <div class="deck">
-    ${commandHtml(era, land, pins)}
-    <div class="endrow"><button id="statsToggle">${showStats ? "HIDE NATION" : "NATION"} · ${focus.short || focus.name} · ${stage.label}</button></div>
+    ${commandStripHtml()}
+    <div class="endrow"><button id="statsToggle">${showStats ? "HIDE STATS" : "STATS"}</button></div>
     ${showStats ? `<div class="card focuscard" style="margin:0 12px">
       <h3>${flagSvg(focus.id, 36, 24)} ${focus.name}</h3>
       <p class="stage" style="color:${stage.color}">${stage.label}</p>
@@ -994,6 +1118,7 @@ function gameScreen() {
     </div>
     </div>`;
   document.getElementById("leave")!.onclick = () => { saveSession(null); history.replaceState({}, "", "/"); titleScreen(); };
+  document.getElementById("homeLogo")?.addEventListener("click", () => { history.replaceState({}, "", "/"); titleScreen(); });
   document.getElementById("statsToggle")?.addEventListener("click", () => { showStats = !showStats; sfx("tap"); gameScreen(); });
   document.getElementById("end")?.addEventListener("click", endTurn);
   document.getElementById("rematch")?.addEventListener("click", rematch);
@@ -1018,20 +1143,12 @@ function gameScreen() {
   paintAttractBanner();
 }
 
-function commandHtml(era: string, land: string, pins: string) {
-  const moves = deckMoves();
-  const sea = mapMood === "pressure" ? "#1a0608" : mapMood === "influence" ? "#1a1030" : "#0b3a5b";
-  return `
-    <div class="command ${mapMood === "pressure" ? "dark" : ""}">
-      <div class="moods">
-        <button data-mood="help" class="lightbtn ${mapMood !== "pressure" ? "active" : ""}">LIGHT MAP</button>
-        <button data-mood="pressure" class="darkbtn ${mapMood === "pressure" ? "active" : ""}">DARK MAP</button>
-      </div>
-      <p class="muted">${mapMood === "pressure" ? "Dark Map: pressure, raids, and open clashes." : "Light Map: aid, intel, defend, and talks."} ${document.body.classList.contains("pcmouse") ? "Click a country, then click a move. Right-click undoes." : "Tap a country, tap a move. Tap an order to undo."}</p>
-      <div class="mini-wrap ${mapMood === "pressure" ? "dark" : ""}"><svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="${sea}"></rect>${land}${pins}</svg></div>
-      <div class="pad-actions">${moveButtons(moves)}</div>
-      <button type="button" class="more-moves" data-more>${showAllMoves ? "SMART 5" : "ALL MOVES"}</button>
-    </div>`;
+function commandHtml(_era: string, _land: string, _pins: string) {
+  return commandStripHtml();
+}
+function paintFocusChip() {
+  const chip = document.getElementById("focusChip");
+  if (chip) chip.outerHTML = focusBannerHtml();
 }
 function bindMapPicks(root: ParentNode) {
   root.querySelectorAll("[data-n]").forEach((el) => {
@@ -1039,29 +1156,31 @@ function bindMapPicks(root: ParentNode) {
       sfx("hover");
       const id = (el as HTMLElement).dataset.n;
       if (!id || !match) return;
-      const nation = match.nations.find((n: any) => n.id === id);
-      const chip = document.querySelector("#focusChip [data-preview]");
-      const name = document.querySelector("#focusChip b");
-      const stage = document.querySelector("#focusChip em");
-      if (nation && name && stage) {
-        name.textContent = displayName(nation.id);
-        stage.textContent = stageOf(nation).label;
-      }
-      if (chip && nation && !previewMove) chip.textContent = `Click to target ${displayName(nation.id)}. Then click a move.`;
+      hoverCountry = id;
+      paintFocusChip();
+    });
+    el.addEventListener("pointerleave", () => {
+      hoverCountry = null;
+      paintFocusChip();
     });
     el.addEventListener("click", () => {
       const id = (el as HTMLElement).dataset.n;
-      if (id) { pickedCountry = id; pending = null; previewMove = null; sfx("lock"); gameScreen(); }
+      if (id) {
+        pickedCountry = id;
+        hoverCountry = id;
+        pending = null;
+        previewMove = null;
+        zoomToNation(id);
+        sfx("lock");
+        gameScreen();
+      }
     });
   });
 }
 function bindCommand(root: ParentNode) {
-  root.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => {
-    showAllMoves = !showAllMoves;
-    gameScreen();
-  }));
-  root.querySelectorAll("[data-mood]").forEach((b) => b.addEventListener("click", () => {
-    setMood(((b as HTMLElement).dataset.mood === "pressure" ? "pressure" : "help"));
+  root.querySelectorAll("[data-verb]").forEach((b) => b.addEventListener("click", () => {
+    verb = ((b as HTMLElement).dataset.verb as typeof verb) || null;
+    setMood(verb === "attack" || verb === "covert" ? "pressure" : "help");
     pending = null;
     gameScreen();
   }));
@@ -1083,7 +1202,8 @@ function bindCommand(root: ParentNode) {
       const type = (b as HTMLElement).dataset.pick!;
       const label = (b as HTMLElement).dataset.label!;
       sfxForMove(type, mapMood === "pressure");
-      queueOrder(type, label);
+      if (verb === "build") addOrder(type, label, youNation()?.id);
+      else queueOrder(type, label);
     });
   });
 }
@@ -1106,7 +1226,8 @@ function bindStrikeYard(root: ParentNode) {
   root.querySelector("[data-yeah]")?.addEventListener("click", () => {
     if (!allyPrompt) return;
     const { type, label, target } = allyPrompt;
-    addOrder(type, label, target);
+    if (isBattleOrder(type, target, youNation()?.id)) openForecast(type, label, target);
+    else addOrder(type, label, target);
   });
   root.querySelector("[data-nope]")?.addEventListener("click", () => {
     allyPrompt = null;
@@ -1117,8 +1238,6 @@ function bindStrikeYard(root: ParentNode) {
 function renderPad() {
   const wrap = document.getElementById("miniWrap");
   const actions = document.getElementById("padActions");
-  const help = document.getElementById("mapHelp");
-  const pressure = document.getElementById("mapPressure");
   if (!wrap || !actions || !match || screen !== "game") {
     if (wrap) wrap.innerHTML = "";
     if (actions) actions.innerHTML = "";
@@ -1131,22 +1250,9 @@ function renderPad() {
   wrap.innerHTML = `<svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="${mapMood === "help" ? "#0b3a5b" : "#1a0608"}"></rect>${mapGrid()}${land}${pins}</svg>`;
   const padStand = document.getElementById("padStand");
   if (padStand) padStand.innerHTML = `${standingHtml()}${focusBannerHtml()}`;
-  const moves = deckMoves();
-  const focus = match.nations.find((n: any) => n.id === pickedCountry);
-  const war = focus && focus.id !== youNation().id
-    ? `<button type="button" class="warstrike" data-war="strike" data-label="DECLARE WAR & STRIKE">DECLARE WAR & STRIKE</button>`
-    : "";
-  actions.innerHTML = `${war}${buildYardHtml()}${moveButtons(moves)}`;
-  let more = document.getElementById("padMore");
-  if (!more) {
-    more = document.createElement("button");
-    more.id = "padMore";
-    more.type = "button";
-    more.className = "more-moves";
-    actions.after(more);
-  }
-  more.textContent = showAllMoves ? "SMART 5" : "ALL MOVES";
-  more.onclick = () => { showAllMoves = !showAllMoves; gameScreen(); };
+  const moves = verbMoves();
+  actions.innerHTML = moves.length ? moveButtons(moves) : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`;
+  document.getElementById("padMore")?.remove();
   const crisisBox = document.getElementById("padCrisis");
   if (crisisBox) {
     crisisBox.innerHTML = match.crisis
@@ -1180,8 +1286,7 @@ function renderPad() {
     keyEnd.disabled = iHaveSubmitted();
     keyEnd.textContent = iHaveSubmitted() ? "WAITING" : "END TURN";
   }
-  help?.classList.toggle("active", mapMood !== "pressure");
-  pressure?.classList.toggle("active", mapMood === "pressure");
+  document.querySelectorAll("#pad [data-verb]").forEach((b) => b.classList.toggle("active", (b as HTMLElement).dataset.verb === verb));
   bindMapPicks(wrap);
   bindCommand(document.getElementById("pad")!);
   bindStrikeYard(document.getElementById("pad")!);
@@ -1192,18 +1297,84 @@ function isAllyOf(id: string) {
   if (!me || !them || me.id === them.id) return false;
   return !!(me.allies?.includes(them.id) || them.allies?.includes(me.id));
 }
-const KINETIC = new Set(["strike", "air", "blockade", "amphibious", "drones", "missile", "navy", "airstrike"]);
+const KINETIC = new Set(["strike", "air", "blockade", "amphibious", "drones", "missile", "navy", "airstrike", "sof", "cyberwar", "artillery"]);
+function unitWord(kind: string, era = match?.era || "modern") {
+  if (era === "ufo1947") return kind === "airstrike" ? "JETS" : kind === "blockade" ? "SAUCERS" : "CREW";
+  if (era === "revwar") return kind === "blockade" ? "SHIPS" : "MEN";
+  if (kind === "airstrike") return era === "ww2" ? "PLANES" : "JETS";
+  if (kind === "blockade") return "NAVY";
+  return era === "ww2" ? "ARMOR" : "TROOPS";
+}
+function forecastUnitsHtml(n: any, kind: string) {
+  if (!n) return "";
+  const troops = Math.round(n.troops || 0);
+  const field = kind === "airstrike" ? "air" : kind === "blockade" ? "navy" : "army";
+  const kit = Math.round(n[field] || 0);
+  return `<div class="forces"><span>TROOPS ${troops}</span><span>${unitWord(kind)} ${kit}</span></div>`;
+}
+function clearForecast() {
+  battleForecast = null;
+  document.querySelectorAll(".forecast").forEach((el) => el.remove());
+}
+function openForecast(type: string, label: string, target: string) {
+  battleForecast = { type, label, target };
+  allyPrompt = null;
+  paintForecast();
+}
+function paintForecast() {
+  document.querySelectorAll(".forecast").forEach((el) => el.remove());
+  if (!battleForecast || !match) return;
+  const me = youNation();
+  const foe = match.nations.find((n: any) => n.id === battleForecast!.target);
+  if (!me || !foe) return;
+  const kind = battleKindFor(battleForecast.type);
+  const standard = forecastBattle(me, foe, kind, "standard");
+  const allout = forecastBattle(me, foe, kind, "allout");
+  const overlay = document.createElement("div");
+  overlay.className = "forecast";
+  overlay.innerHTML = `<div class="forecast-card" role="dialog" aria-label="Battle forecast">
+    <p class="muted">BATTLE FORECAST · ${battleForecast.label}</p>
+    <div class="forecast-split">
+      <div class="battle-side">${flagSvg(me.id, 64, 42)}<h3>${displayName(me.id)}</h3>${forecastUnitsHtml(me, kind)}<div class="ubar"><i style="width:${standard.attackerHp}%"></i></div></div>
+      <div class="forecast-odds ${standard.odds.toLowerCase()}"><b>${standard.odds}</b><span>YOU ${standard.attackerHp} · THEM ${standard.defenderHp}</span></div>
+      <div class="battle-side">${flagSvg(foe.id, 64, 42)}<h3>${displayName(foe.id)}</h3>${forecastUnitsHtml(foe, kind)}<div class="ubar foe"><i style="width:${standard.defenderHp}%"></i></div></div>
+    </div>
+    <p class="forecast-loss">EXPECTED LOSSES · YOU -${standard.attackerTroopsLost} · THEM -${standard.defenderTroopsLost}</p>
+    <div class="forecast-btns">
+      <button type="button" data-stance="standard">STANDARD STRIKE<span>Hold the plan. Lose about ${standard.attackerTroopsLost}.</span></button>
+      <button type="button" data-stance="allout" class="warstrike">ALL-OUT PUSH<span>${allout.odds} · lose about ${allout.attackerTroopsLost}.</span></button>
+      <button type="button" data-cancel>CANCEL</button>
+    </div>
+  </div>`;
+  document.getElementById("shell")!.appendChild(overlay);
+  overlay.querySelector("[data-cancel]")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearForecast();
+    sfx("undo");
+  });
+  overlay.querySelectorAll("[data-stance]").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const stance = ((b as HTMLElement).dataset.stance === "allout" ? "allout" : "standard") as "standard" | "allout";
+    const pick = battleForecast;
+    clearForecast();
+    if (pick) addOrder(pick.type, pick.label, pick.target, stance);
+  }));
+}
 function queueOrder(type: string, label?: string, targetOverride?: string) {
   const me = youNation();
   const target = targetOverride || pickedCountry || rivalNation()?.id;
-  if (KINETIC.has(type) && target && me && target !== me.id && isAllyOf(target)) {
+  if (isBattleOrder(type, target, me?.id) && target && me && isAllyOf(target)) {
     allyPrompt = { type, label: label || type, target };
     gameScreen();
     return;
   }
+  if (isBattleOrder(type, target, me?.id) && target && me) {
+    openForecast(type, label || type, target);
+    return;
+  }
   addOrder(type, label, target);
 }
-function addOrder(type: string, label?: string, targetOverride?: string) {
+function addOrder(type: string, label?: string, targetOverride?: string, stance?: "standard" | "allout") {
   if (iHaveSubmitted()) return;
   allyPrompt = null;
   const target = targetOverride || pickedCountry || rivalNation()?.id;
@@ -1213,7 +1384,7 @@ function addOrder(type: string, label?: string, targetOverride?: string) {
     return;
   }
   boardNote = "";
-  selected.push({ type, target, label });
+  selected.push({ type, target, label, stance });
   pending = null;
   previewMove = null;
   if (target) popPreview(type, target);
@@ -1265,10 +1436,15 @@ async function showTurnResult() {
     const me = youNation();
     const rival = rivalNation();
     if (me && rival) drawArc(me.id, rival.id);
-    if (match.battle) { shake(true); maybeBattle(); }
+    if (match.battle) { shake(true); await maybeBattle(); }
     else shake(false);
-    await new Promise((r) => window.setTimeout(r, 900));
+    await new Promise((r) => window.setTimeout(r, match.battle ? 120 : 900));
     document.body.classList.remove("resolving");
+  }
+  if (match.battle) {
+    recap = false;
+    gameScreen();
+    return;
   }
   recap = true;
   recapScreen();
@@ -1360,9 +1536,13 @@ async function endTurn() {
     return;
   }
   boardNote = "";
-  const orders = selected;
+  let orders = selected;
   const selectedPressure = orders.some((o) => PRESSURE_MOVES.some((m) => m.type === o.type));
   try {
+    if (match.era === "openworld" && orders.some((o) => isBattleOrder(o.type, o.target, youNation()?.id))) {
+      const boost = await mashClash();
+      orders = orders.map((o) => isBattleOrder(o.type, o.target, youNation()?.id) ? { ...o, boost } : o);
+    }
     const prevTurn = match.turn;
     match = await api(`/api/rooms/${session.code}/orders`, { method: "POST", body: JSON.stringify({ orders }) });
     selected = [];
@@ -1374,30 +1554,114 @@ async function endTurn() {
   } catch (err: any) { alert(err.message); }
 }
 
-function maybeBattle() {
-  if (!match?.battle) return;
+function mashClash(): Promise<number> {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "battle mash";
+    const me = youNation();
+    const foe = rivalNation();
+    overlay.innerHTML = `<button type="button" class="skipbattle">SKIP</button>
+      <div class="battle-split">
+        <div class="battle-side">${flagSvg(me.id, 72, 48)}<h3>${displayName(me.id)}</h3>${clashArt("clash", "openworld")}</div>
+        <div class="battle-mid"><div class="boom">CLASH</div><h3>TAP TO SYNC</h3><p class="mashboost">1.0x</p><p class="muted">Open World only. Cap 1.3x.</p></div>
+        <div class="battle-side">${flagSvg(foe?.id || "", 72, 48)}<h3>${displayName(foe?.id || "")}</h3>${forceHtml(foe)}</div>
+      </div>`;
+    document.getElementById("shell")!.appendChild(overlay);
+    let taps = 0;
+    let closed = false;
+    const paint = () => {
+      const boost = clashBoostFromTaps(taps);
+      const label = overlay.querySelector(".mashboost");
+      if (label) label.textContent = `${boost.toFixed(1)}x`;
+      overlay.classList.add("hit");
+      window.setTimeout(() => overlay.classList.remove("hit"), 120);
+      sfx("tap");
+    };
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      overlay.remove();
+      resolve(clashBoostFromTaps(taps));
+    };
+    overlay.addEventListener("pointerup", (e) => {
+      if ((e.target as HTMLElement | null)?.closest(".skipbattle")) return;
+      taps += 1;
+      paint();
+    });
+    overlay.querySelector(".skipbattle")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      finish();
+    });
+    window.setTimeout(finish, 2000);
+  });
+}
+
+function maybeBattle(): Promise<void> {
+  if (!match?.battle) return Promise.resolve();
   const key = `${match.turn}-${match.battle.callout}`;
-  if (battleShown === key) return;
+  if (battleShown === key) return battleWait || Promise.resolve();
   battleShown = key;
-  const overlay = document.createElement("div");
-  overlay.className = "battle";
-  const me = youNation();
-  const foe = rivalNation() || match.nations.find((n: any) => n.id !== me.id);
-  const atk = match.nations.find((n: any) => n.id === match.battle.attacker) || me;
-  const def = match.nations.find((n: any) => n.id === match.battle.defender) || foe;
-  const atkLoss = Math.max(0, Math.round((match.battle.attackerHp || 0) - (match.battle.attackerEnd || 0)));
-  const defLoss = Math.max(0, Math.round((match.battle.defenderHp || 0) - (match.battle.defenderEnd || 0)));
-  overlay.innerHTML = `<div class="battle-split">
-    <div class="battle-side">${flagSvg(atk.id, 72, 48)}<h3>${displayName(atk.id)}</h3><p class="dmg">-${atkLoss}</p><p class="muted">${armyLabel(atk)}</p></div>
-    <div class="battle-mid">${clashArt(match.battle.kind)}<div class="boom">CLASH</div><h3>${match.battle.callout}</h3><p>${match.battle.skin || ""}</p><p class="dmg">${match.battle.verdict}</p><button id="closeBattle">Back to the map</button></div>
-    <div class="battle-side">${flagSvg(def?.id || "", 72, 48)}<h3>${displayName(def?.id || "")}</h3><p class="dmg">-${defLoss}</p><p class="muted">${armyLabel(def)}</p></div>
-  </div>`;
-  tv.appendChild(overlay);
-  sfx("launch");
-  shake(true);
-  setTimeout(() => sfx("boom"), 180);
-  overlay.querySelector("#closeBattle")!.addEventListener("click", () => overlay.remove());
-  window.setTimeout(() => overlay.remove(), 2800);
+  battleWait = new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "battle";
+    const me = youNation();
+    const foe = rivalNation() || match.nations.find((n: any) => n.id !== me.id);
+    const atk = match.nations.find((n: any) => n.id === match.battle.attacker) || me;
+    const def = match.nations.find((n: any) => n.id === match.battle.defender) || foe;
+    const atkLoss = Math.max(0, Math.round(match.battle.attackerTroopsLost || 0));
+    const defLoss = Math.max(0, Math.round(match.battle.defenderTroopsLost || 0));
+    const atkStart = Math.max(1, Math.round(match.battle.attackerTroops || atk.troops || 1));
+    const defStart = Math.max(1, Math.round(match.battle.defenderTroops || def?.troops || 1));
+    const atkEnd = Math.max(0, atkStart - atkLoss);
+    const defEnd = Math.max(0, defStart - defLoss);
+    const unit = match.battle.unitField || "army";
+    const atkUnit = Math.round(match.battle.attackerUnit ?? atk[unit] ?? 0);
+    const defUnit = Math.round(match.battle.defenderUnit ?? def?.[unit] ?? 0);
+    const atkUnitEnd = Math.round(match.battle.attackerUnitEnd ?? atk[unit] ?? 0);
+    const defUnitEnd = Math.round(match.battle.defenderUnitEnd ?? def?.[unit] ?? 0);
+    overlay.innerHTML = `<button type="button" class="skipbattle">SKIP</button><div class="battle-split">
+      <div class="battle-side">${flagSvg(atk.id, 72, 48)}<h3>${displayName(atk.id)}</h3>${clashArt(match.battle.kind, match.era || "modern")}<p class="muted">${unitWord(match.battle.kind)} ${atkUnit} → ${atkUnitEnd}</p><div class="ubar"><i data-bar="atk" style="width:${Math.max(8, (atkStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${atkLoss}</p></div>
+      <div class="battle-mid"><div class="boom">CLASH</div><h3>${match.battle.callout}</h3><p>${match.battle.skin || ""}</p><p class="dmg verdict">${match.battle.verdict}</p><p class="muted wavehint">SKIP OR TAP TO RETURN TO THE MAP</p></div>
+      <div class="battle-side">${flagSvg(def?.id || "", 72, 48)}<h3>${displayName(def?.id || "")}</h3>${forecastUnitsHtml(def, match.battle.kind)}<p class="muted">${unitWord(match.battle.kind)} ${defUnit} → ${defUnitEnd}</p><div class="ubar foe"><i data-bar="def" style="width:${Math.max(8, (defStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${defLoss}</p></div>
+    </div>`;
+    document.getElementById("shell")!.appendChild(overlay);
+    sfx("launch");
+    shake(true);
+    window.setTimeout(() => overlay.classList.add("hit"), 180);
+    window.setTimeout(() => sfx("boom"), 160);
+    window.setTimeout(() => {
+      const atkBar = overlay.querySelector("[data-bar=atk]") as HTMLElement | null;
+      const defBar = overlay.querySelector("[data-bar=def]") as HTMLElement | null;
+      if (atkBar) atkBar.style.width = `${Math.max(6, (atkEnd / Math.max(atkStart, defStart)) * 100)}%`;
+      if (defBar) defBar.style.width = `${Math.max(6, (defEnd / Math.max(atkStart, defStart)) * 100)}%`;
+      overlay.classList.add("result");
+    }, 700);
+    let startX = 0;
+    let startY = 0;
+    let closed = false;
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      overlay.remove();
+      battleWait = null;
+      resolve();
+    };
+    overlay.addEventListener("pointerdown", (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    overlay.addEventListener("pointerup", (e) => {
+      const swipe = Math.hypot(e.clientX - startX, e.clientY - startY) > 18;
+      if (swipe || overlay.classList.contains("result") || e.detail >= 0) finish();
+    });
+    overlay.addEventListener("click", finish);
+    overlay.querySelector(".skipbattle")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      finish();
+    });
+    window.setTimeout(finish, attract ? 2000 : 2200);
+  });
+  return battleWait;
 }
 
 async function refresh() {
@@ -1445,8 +1709,6 @@ function goBack() {
 }
 
 function bindPad() {
-  document.getElementById("mapHelp")!.onclick = () => { setMood("help"); pending = null; if (screen === "game") gameScreen(); };
-  document.getElementById("mapPressure")!.onclick = () => { setMood("pressure"); pending = null; if (screen === "game") gameScreen(); };
   document.getElementById("keyEnd")!.onclick = () => { if (screen === "game") endTurn(); else if (screen === "news") { recap = false; gameScreen(); } };
 }
 
@@ -1468,8 +1730,10 @@ async function boot() {
     if (attract) stopAttract();
     else bumpAttract();
     if (e.key === "Escape") {
+      if (battleForecast) { clearForecast(); return; }
+      if (document.querySelector(".battle")) { document.querySelector(".battle")?.dispatchEvent(new Event("click")); return; }
       if (allyPrompt) { allyPrompt = null; gameScreen(); return; }
-      if (screen === "game" && pickedCountry) { pickedCountry = null; gameScreen(); return; }
+      if (screen === "game" && (pickedCountry || mapView.w < MAP_W)) { pickedCountry = null; hoverCountry = null; zoomToNation(null); gameScreen(); return; }
       goBack();
       return;
     }
@@ -1488,6 +1752,14 @@ async function boot() {
   try { campaigns = await api("/api/campaigns"); } catch { campaigns = []; }
   if (session) {
     await resumeMatch();
+    return;
+  }
+  const roomQ = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
+  if (roomQ && localStorage.getItem("warroom-online") === "1") {
+    draft.kind = "mp";
+    draft.room = roomQ;
+    draft.joining = true;
+    countryScreen(true);
     return;
   }
   titleScreen();
