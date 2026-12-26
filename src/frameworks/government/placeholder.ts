@@ -1,4 +1,4 @@
-/** NOT WIRED to UI. Engine already exists in src/engine/government.ts. */
+/** TODO(DELUXE-PASS-2): trim GOV_TYPES to the Bible's 8 and add the full risk review. Switcher is live for WWIII and Open World. */
 export const GOVERNMENT_HOOK = {
   engine: "src/engine/government.ts",
   allowed: {

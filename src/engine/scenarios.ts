@@ -1,5 +1,7 @@
 import type { CrisisCard, MatchState, Nation, PowerId } from "./types.ts";
 
+// TODO(DELUXE-PASS-2): add Appendix C vanilla and controversial banger scenarios word for word.
+
 export interface ScenarioDef {
   id: string;
   tone: "vanilla" | "controversial";

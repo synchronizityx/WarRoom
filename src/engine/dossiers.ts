@@ -3,8 +3,8 @@ import { bump } from "./nations.ts";
 import { emit } from "./log.ts";
 import { clamp } from "./rng.ts";
 
-/** Beholder-toned intelligence dossiers: gray, bureaucratic, blowback if the op burns.
- *  TOMORROW: keep using existing crisis cards. See src/frameworks/dossiers/placeholder.ts */
+/** Existing 6 dossiers stay live as crisis cards.
+ *  TODO(DELUXE-PASS-2): add Bible SD-01 through SD-15 word for word. Do not replace these six until that pass. */
 
 function mark(n: Nation, tag: string) {
   if (!n.hidden.includes(tag)) n.hidden.push(tag);

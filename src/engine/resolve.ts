@@ -14,7 +14,8 @@ import { maybeUndercurrent } from "./undercurrent.ts";
 import { WAR_TYPES, clampClashBoost, combatPower, forecastBattle, type BattleStance } from "./wars.ts";
 import { applyBalanceFriction, applyInertia, applyShark, rareUnlocked, SHARK_BANNER, wildChance, worldMood } from "./inertia.ts";
 import { fireGrudge, maybeDefuseFromOrders, noteBullyOrders } from "./grudge.ts";
-import { applyRegimeOrder, stampGovernments, tickRegime } from "./government.ts";
+import { applyRegimeOrder, GOV_TYPES, stampGovernments, tickRegime } from "./government.ts";
+import { applyMarketOrder, publicMarket, stampMarkets, tickMarkets } from "./markets.ts";
 import { maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard } from "./wildcards.ts";
 import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
 import { buildHeadlines } from "./headlines.ts";
@@ -114,12 +115,13 @@ export function createMatch(opts: {
     quietMatch: seed % 5 === 0,
     lastAnomalyTurn: -9,
     debtEcho: null,
-    govSwitch: era.id === "openworld" ? true : era.id === "modern" ? !!opts.govSwitch : false,
+    govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
     wildcardFired: [],
     lastWildcardTurn: -99,
   };
   applyEraOpening(state, era);
+  stampMarkets(state);
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -171,6 +173,10 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
     return;
   }
   if (order.type === "wildcard") {
+    return;
+  }
+  if (order.type === "arb" || order.type === "counter") {
+    applyMarketOrder(state, power, order);
     return;
   }
   if (order.type === "tariff") {
@@ -1111,9 +1117,9 @@ export function submitOrders(state: MatchState, playerId: string, orders: Order[
   if (state.phase === "over") return { ok: false, error: "Match over" };
   if (!state.players.some((p) => p.id === playerId)) return { ok: false, error: "Unknown player" };
   if (state.submitted[playerId]) return { ok: false, error: "Already submitted" };
-  const play = orders.filter((o) => o.type !== "wildcard" && o.type !== "regime");
-  const extras = orders.filter((o) => o.type === "wildcard" || o.type === "regime");
-  if (!play.length || play.length > 3) return { ok: false, error: "Need 1-3 orders" };
+  const play = orders.filter((o) => !["wildcard", "regime", "arb", "counter"].includes(o.type));
+  const extras = orders.filter((o) => ["wildcard", "regime", "arb", "counter"].includes(o.type));
+  if (play.length > 3) return { ok: false, error: "Need 0-3 orders" };
   if (extras.filter((o) => o.type === "regime").length && (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947")) {
     return { ok: false, error: "Historical governments stay locked." };
   }
@@ -1150,6 +1156,7 @@ export function resolveTurn(state: MatchState) {
   applyInertia(state, seats);
   applyBalanceFriction(state);
   applyShark(state, seats);
+  tickMarkets(state);
 
   const scenarioHeads = state.headlines.filter((h) => SCENARIOS.some((s) => s.headlines.includes(h) || s.title === h || s.best === h || s.disaster === h));
   state.headlines = [...scenarioHeads, ...buildHeadlines(state, seats)].filter((h, i, arr) => arr.indexOf(h) === i).slice(0, 3);
@@ -1220,7 +1227,17 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     wildcard: state.wildcard ? { id: state.wildcard.id, title: state.wildcard.title, body: state.wildcard.body } : null,
     myWildcardVote: you ? state.wildcardVotes?.[state.players.find((p) => p.power === you)?.id || ""] || null : null,
     lastWildcardReveal: state.lastWildcardReveal,
+    market: publicMarket(state, you),
+    govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
+    resentment: resentmentLine(state, you),
   };
+}
+
+function resentmentLine(state: MatchState, you?: PowerId) {
+  if (!you) return null;
+  const hit = state.delayed.find((d) => d.eventId.startsWith(`grudge:${you}:`) || (d.apply === "grudge" && d.nationId === you));
+  if (!hit) return null;
+  return "A nation is smiling in public. A delayed file is already open on you.";
 }
 
 export function forceCard(state: MatchState, id: string): boolean {

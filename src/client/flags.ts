@@ -1,4 +1,5 @@
 /** Unique full-color vector flags. Clip IDs never collide. Coalition seats never steal a member flag. */
+// TODO(DELUXE-PASS-2): period flags for 1776 Patriots and WWII Germany; zoom-centroid flags as nested SVG, not foreignObject.
 
 import { recipeFlag } from "./flagRecipes.ts";
 

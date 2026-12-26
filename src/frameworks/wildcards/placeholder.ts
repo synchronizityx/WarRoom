@@ -1,4 +1,4 @@
-/** NOT WIRED to UI/server votes. Engine + deck already exist in src/engine/wildcards.ts. */
+/** TODO(DELUXE-PASS-2): swap the live 58-card deck for Bible cards #1-#80. UI votes the existing deck. */
 export const WILDCARD_HOOK = {
   engine: "src/engine/wildcards.ts",
   spawn: "spawnWildcardAfterTurn() from resolveTurn",

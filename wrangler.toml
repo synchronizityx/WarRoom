@@ -1,6 +1,13 @@
+# TODO(DELUXE-PASS-2): free workers.dev deploy only. Stay on SQLite Durable Objects. No paid add-ons.
 name = "warroom-mp"
 main = "worker/index.ts"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = [ "/api/*" ]
 
 [durable_objects]
 bindings = [{ name = "ROOMS", class_name = "WarRoomDO" }]

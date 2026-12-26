@@ -1,4 +1,4 @@
-/** NOT WIRED as a new subsystem. Live heat/shark is src/engine/inertia.ts. */
+/** TODO(DELUXE-PASS-2): match Bible shark and balance-of-power numbers. Banner is already live. */
 export const SHARK_HOOK = {
   engine: "src/engine/inertia.ts",
   banner: "JUMPING THE SHARK MODE ACTIVATED",

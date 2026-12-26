@@ -1,4 +1,4 @@
-import { anthem, isMuted, setMuted, sfx, sfxForMove, ufoChirp, unlockAudio } from "./audio.ts";
+import { anthem, isMuted, setMuted, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio } from "./audio.ts";
 import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
@@ -87,6 +87,7 @@ let allyPrompt: { type: string; label: string; target: string } | null = null;
 let battleForecast: { type: string; label: string; target: string } | null = null;
 let battleWait: Promise<void> | null = null;
 let rgnArmed = false;
+let extras: { type: string; choiceId?: string; target?: string; label?: string }[] = [];
 let verb: "attack" | "build" | "deal" | "covert" | null = null;
 let hoverCountry: string | null = null;
 let aiTurn = false;
@@ -130,14 +131,16 @@ const PRESSURE_MOVES = [
 function wantsPcMouse() {
   const q = new URLSearchParams(location.search);
   if (q.get("pc") === "1" || q.get("exe") === "1") return true;
+  if (window.innerWidth < 960 || window.innerHeight > window.innerWidth) return false;
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const win = /Windows/i.test(navigator.userAgent);
   return fine && (win || window.innerWidth >= 960);
 }
 function applyLayout() {
   if (wantsPcMouse() && layout !== "direct") layout = "pc";
-  document.body.classList.toggle("direct", layout === "direct" || layout === "pc");
-  document.body.classList.toggle("pcmouse", layout === "pc" || wantsPcMouse());
+  else if (!wantsPcMouse() && layout === "pc") layout = "dual";
+  document.body.classList.toggle("direct", layout === "direct" || wantsPcMouse());
+  document.body.classList.toggle("pcmouse", wantsPcMouse());
   localStorage.setItem("warroom-layout", layout);
 }
 
@@ -660,6 +663,18 @@ function landMarkup(era: string, meId: string) {
     const foreign = id && id !== meId ? "foreign" : "";
     const label = f.name || (id ? displayName(id) : (f.iso || ""));
     return `<path class="land ${hot} ${home} ${foreign}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
+  }).join("") + infectionMarkup();
+}
+function infectionMarkup() {
+  const bag = match?.market?.infection || {};
+  const colors: Record<string, string> = { cyber: "#00E5FF", bio: "#7CFF6B", unrest: "#FF3DF2" };
+  return Object.entries(bag).flatMap(([id, levels]) => {
+    const nation = match?.nations.find((n: any) => n.id === id);
+    if (!nation) return [];
+    const p = project(nation.lon, nation.lat);
+    return Object.entries(levels || {}).filter(([, n]) => Number(n) > 0).map(([kind, n]) =>
+      `<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${8 + Number(n) * 4}" fill="none" stroke="${colors[kind] || "#fff"}" stroke-width="2"><animate attributeName="r" values="${10};${18 + Number(n) * 3};${10}" dur="1.6s" repeatCount="indefinite"/></circle>`
+    );
   }).join("");
 }
 function countryPins(era: string) {
@@ -721,6 +736,7 @@ function verbMoves() {
   return [];
 }
 function commandStripHtml() {
+  // TODO(DELUXE-PASS-2): replace ATTACK/BUILD/DEAL/COVERT with Bible LIGHT MAP / DARK MAP / MARKET / INTEL drawers.
   const moves = verbMoves();
   const locked = ordersLocked() ? "disabled" : "";
   return `<div class="command simple">
@@ -757,7 +773,37 @@ function warroomEmblem() {
 }
 function titleMap() {
   const land = LAND.map((f) => `<path d="${f.d}" fill="${landFill(f.iso, "modern")}" stroke="#041018" stroke-width="0.35"></path>`).join("");
-  return `<div class="globe-map" aria-hidden="true"><svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${land}</svg></div>`;
+  return `<div class="globe-map" aria-hidden="true"><svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${land}</svg><i class="radar"></i></div>`;
+}
+function coldOpenSeen() {
+  try { return sessionStorage.getItem("warroom-open") === "1"; } catch { return false; }
+}
+function coldOpenHtml() {
+  if (coldOpenSeen()) return "";
+  return `<button type="button" class="cold-open" id="coldOpen" aria-label="Enter WarRoom">
+    <span class="cold-kicker">A STRATEGY GAME FOR PEOPLE WHO STILL ARGUE AT DINNER</span>
+    <span class="cold-line" data-beat="1">Everyone came to win the argument.</span>
+    <span class="cold-line" data-beat="2">The planet kept score instead.</span>
+    <span class="cold-line" data-beat="3">Three moves. Then the world answers.</span>
+    <span class="cold-skip">TAP TO ENTER THE ROOM</span>
+  </button>`;
+}
+function bindColdOpen() {
+  const el = document.getElementById("coldOpen");
+  if (!el) return;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem("warroom-open", "1"); } catch { /* private mode */ }
+    unlockAudio();
+    titleSting();
+    el.classList.add("done");
+    window.setTimeout(() => el.remove(), 380);
+  };
+  el.addEventListener("click", finish);
+  window.addEventListener("keydown", finish, { once: true });
+  window.setTimeout(finish, 4600);
 }
 
 function setStage(kind: "menu" | "game") {
@@ -794,6 +840,7 @@ function armAttract() {
   clearAttractTimers();
   if (draft.kind === "mp" || draft.joining) return;
   if (screen !== "country" && screen !== "title") return;
+  // TODO(DELUXE-PASS-2): attract mode after about 20 seconds, Title only.
   attractTimer = window.setTimeout(() => { void startAttract(); }, 10000);
 }
 function bumpAttract() {
@@ -899,26 +946,33 @@ function titleScreen() {
   setStage("menu");
   app.innerHTML = `
     <div class="title-stage">
-      <div class="logo-row">${warroomEmblem()}<div class="tag">TWO FRIENDS. ONE PLANET.</div></div>
-      ${titleMap()}
-      <p class="tagline">Three moves. Thirty seconds. Then the world answers.</p>
-      ${nameChipHtml()}
-      <button class="primary play-online" data-mode="mp"><b>PLAY ONLINE</b><span>Create a room, copy the invite, friend joins.</span></button>
-      ${lastRoom() ? `<button class="rejoin" id="rejoin">REJOIN LAST ROOM</button>` : ""}
-      <div class="modes">
-        <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
-        <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
-        <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
-        <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
+      ${coldOpenHtml()}
+      <div class="title-hero">
+        <div class="logo-row">${warroomEmblem()}</div>
+        <p class="kicker">BRING THE FRIEND WHO DISAGREES.</p>
+        ${titleMap()}
+        <p class="tagline">You can be right. Or you can be first. The map does not care which.</p>
       </div>
-      ${session ? `<button id="cont">Continue Game</button>` : ""}
-      <button id="settings">Settings</button>
-      ${flash ? `<p class="flash">${flash}</p>` : ""}
-      ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p></div>` : ""}
+      <div class="title-menu">
+        ${nameChipHtml()}
+        <button class="primary play-online" data-mode="mp"><b>PLAY ONLINE</b><span>Create a room. Copy the invite. Let the other house answer.</span></button>
+        ${lastRoom() ? `<button class="rejoin" id="rejoin">REJOIN LAST ROOM</button>` : ""}
+        <div class="modes">
+          <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
+          <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
+          <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
+          <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
+        </div>
+        ${session ? `<button id="cont">Continue Game</button>` : ""}
+        <button id="settings">Settings</button>
+        ${flash ? `<p class="flash">${flash}</p>` : ""}
+        ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p></div>` : ""}
+      </div>
       ${rgnStamp()}
       <button type="button" id="ufoPad" class="ufo-pad" aria-label=" "></button>
     </div>`;
   flash = "";
+  bindColdOpen();
   document.getElementById("brand")!.onclick = () => {
     debugTaps += 1;
     if (debugTaps >= 7) debug = true;
@@ -984,7 +1038,7 @@ function settingsScreen() {
     <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
     <div class="screen">
       <div class="card"><h2>Settings</h2><p class="muted">Windows 11 uses mouse on a 16:9 board. Phones can keep Dual-Screen.</p></div>
-      <button data-layout="pc" class="${layout === "pc" ? "active" : ""}"><b>MOUSE / WINDOWS 16:9</b><span>Hover countries. Left-click to select. Click a move. Right-click undoes.</span></button>
+      <button data-layout="pc" class="${layout === "pc" ? "active" : ""}"><b>MOUSE / WINDOWS 16:9</b><span>Hover countries. Left-click to select. Click a move. Orders stay locked.</span></button>
       <button data-layout="dual" class="${layout === "dual" ? "active" : ""}"><b>DUAL-SCREEN MODE</b><span>Phone layout. Top 16:9 game. Bottom mini-map and controls.</span></button>
       <button data-layout="direct" class="${layout === "direct" ? "active" : ""}"><b>DIRECT-TOUCH MODE</b><span>Larger map. Tap countries with your finger.</span></button>
       <button id="mute" class="${isMuted() ? "active" : ""}"><b>${isMuted() ? "SOUND OFF" : "SOUND ON"}</b><span>Clicks, map flips, gold clinks, radar pings, launches, and news chimes.</span></button>
@@ -1182,7 +1236,7 @@ function ordersLocked() {
 }
 function waitBanner() {
   if (!match || match.winner) return "";
-  if (match.mode === "mp" && (match.rivalJoined === false || iHaveSubmitted())) return "WAITING FOR RIVAL...";
+  if (match.mode === "mp" && (match.rivalJoined === false || iHaveSubmitted())) return "WAITING FOR OPPONENT...";
   if (ordersLocked()) return "AI TURN — RESOLVING...";
   return "";
 }
@@ -1238,12 +1292,17 @@ function gameScreen() {
       <b>${selected.length}/3 ORDERS</b>
       <b>${match.shark ? "🦈 SHARK MODE" : match.worldMood || "BUSINESS AS USUAL"}</b>
       ${match.mode === "mp" ? `<b>ROOM ${match.code}</b>` : ""}
+      ${match.winner ? "" : `<button type="button" class="pass-turn" id="passTurn" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
     </div>
     ${sharkBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
     <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg></div>
     <div class="deck">
+    ${resentmentHtml()}
+    ${govHtml()}
+    ${wildcardHtml()}
+    ${marketHtml()}
     ${commandStripHtml()}
     <div class="endrow"><button id="statsToggle">${showStats ? "HIDE STATS" : "STATS"}</button></div>
     ${showStats ? `<div class="card focuscard" style="margin:0 12px">
@@ -1257,14 +1316,14 @@ function gameScreen() {
       <p class="muted">${focus.hidden?.length ? "Hidden: " + focus.hidden.join(", ") : "No hidden condition is confirmed. Audit if something feels off."}</p>
     </div>` : ""}
     ${counterHtml()}
-    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">CRISIS CARD</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
-    <div class="slots">${[0, 1, 2].map((i) => `<button class="slot ${selected[i] ? "filled" : ""}" data-undo="${i}" ${locked ? "disabled" : ""}>${selected[i] ? labelOf(selected[i]) + " · UNDO" : "Order " + (i + 1)}</button>`).join("")}</div>
-    <div class="endrow">${match.winner ? `<button class="primary" id="rematch">PLAY AGAIN</button>` : `<button class="primary" id="end" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "END TURN"}</button>`}</div>
+    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
+    <div class="slots">${[0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("")}</div>
+    ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button></div>` : ""}
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
     </div>`;
-  document.getElementById("leave")!.onclick = () => { saveSession(null); history.replaceState({}, "", "/"); titleScreen(); };
+  document.getElementById("leave")!.onclick = () => { extras = []; saveSession(null); history.replaceState({}, "", "/"); titleScreen(); };
   document.getElementById("sfxToggle")?.addEventListener("click", () => {
     unlockAudio();
     setMuted(!isMuted());
@@ -1273,7 +1332,7 @@ function gameScreen() {
   });
   document.getElementById("homeLogo")?.addEventListener("click", () => { history.replaceState({}, "", "/"); titleScreen(); });
   document.getElementById("statsToggle")?.addEventListener("click", () => { showStats = !showStats; sfx("tap"); gameScreen(); });
-  document.getElementById("end")?.addEventListener("click", endTurn);
+  document.getElementById("passTurn")?.addEventListener("click", () => { void passTurn(); });
   document.getElementById("rematch")?.addEventListener("click", rematch);
   document.getElementById("copy")?.addEventListener("click", () => copyInvite());
   document.getElementById("copyTurn")?.addEventListener("click", () => copyTurnLink());
@@ -1281,16 +1340,18 @@ function gameScreen() {
   bindCommand(app);
   bindStrikeYard(app);
   renderPad();
+  bindDeluxe();
   paintPops();
   rememberStages();
-  app.querySelectorAll("[data-undo]").forEach((b) => b.addEventListener("click", () => undoOrder(Number((b as HTMLElement).dataset.undo))));
   app.querySelectorAll("[data-ord], [data-quick]").forEach((b) => b.addEventListener("click", () => addOrder((b as HTMLElement).dataset.ord || (b as HTMLElement).dataset.quick!)));
   app.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
+    if (ordersLocked()) return;
     const choice = { type: "choice", choiceId: (b as HTMLElement).dataset.choice, cardId: match.crisis.id, label: (b as HTMLElement).querySelector("b")?.textContent || "Crisis choice" };
     selected = [choice, ...selected.filter((o) => o.type !== "choice")].slice(0, 3);
     boardNote = "";
     sfx("card");
     gameScreen();
+    maybeAutoEnd();
   }));
   maybeBattle();
   paintAttractBanner();
@@ -1303,18 +1364,44 @@ function paintFocusChip() {
   const chip = document.getElementById("focusChip");
   if (chip) chip.outerHTML = focusBannerHtml();
 }
+function paintHoverTip(ev?: PointerEvent) {
+  // TODO(DELUXE-PASS-2): hover chip also shows leader portrait, actor/bloc, and state label.
+  let tip = document.getElementById("hoverTip");
+  if (!hoverCountry || !match) {
+    tip?.remove();
+    return;
+  }
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "hoverTip";
+    tip.className = "hover-tip";
+    document.getElementById("mapBox")?.appendChild(tip);
+  }
+  tip.innerHTML = `${flagSvg(hoverCountry, 36, 24)}<b>${displayName(hoverCountry)}</b>`;
+  const box = document.getElementById("mapBox")?.getBoundingClientRect();
+  if (box && ev) {
+    tip.style.left = `${Math.min(box.width - 160, Math.max(8, ev.clientX - box.left + 14))}px`;
+    tip.style.top = `${Math.min(box.height - 40, Math.max(8, ev.clientY - box.top + 14))}px`;
+  }
+}
 function bindMapPicks(root: ParentNode) {
   root.querySelectorAll("[data-n]").forEach((el) => {
-    el.addEventListener("pointerenter", () => {
+    el.addEventListener("pointerenter", (ev) => {
       sfx("hover");
       const id = (el as HTMLElement).dataset.n;
       if (!id || !match) return;
       hoverCountry = id;
       paintFocusChip();
+      paintHoverTip(ev as PointerEvent);
+    });
+    el.addEventListener("pointermove", (ev) => {
+      if (!hoverCountry) return;
+      paintHoverTip(ev as PointerEvent);
     });
     el.addEventListener("pointerleave", () => {
       hoverCountry = null;
       paintFocusChip();
+      paintHoverTip();
     });
     el.addEventListener("click", () => {
       const id = (el as HTMLElement).dataset.n;
@@ -1397,6 +1484,8 @@ function renderPad() {
   if (!wrap || !actions || !match || screen !== "game") {
     if (wrap) wrap.innerHTML = "";
     if (actions) actions.innerHTML = "";
+    const padDeluxe = document.getElementById("padDeluxe");
+    if (padDeluxe) padDeluxe.innerHTML = "";
     return;
   }
   const era = match.era || "modern";
@@ -1409,23 +1498,28 @@ function renderPad() {
   const moves = verbMoves();
   actions.innerHTML = moves.length ? moveButtons(moves).replaceAll("<button ", ordersLocked() ? "<button disabled " : "<button ") : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`;
   document.getElementById("padMore")?.remove();
+  const padDeluxe = document.getElementById("padDeluxe");
+  if (padDeluxe) {
+    padDeluxe.innerHTML = `${resentmentHtml()}${govHtml()}${wildcardHtml()}${marketHtml()}`;
+  }
   const crisisBox = document.getElementById("padCrisis");
   if (crisisBox) {
     crisisBox.innerHTML = match.crisis
-      ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">CRISIS CARD</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}"><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
+      ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}"><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
       : "";
     crisisBox.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
+      if (ordersLocked()) return;
       const choice = { type: "choice", choiceId: (b as HTMLElement).dataset.choice, cardId: match.crisis.id, label: (b as HTMLElement).querySelector("b")?.textContent || "Crisis choice" };
       selected = [choice, ...selected.filter((o) => o.type !== "choice")].slice(0, 3);
       boardNote = "";
       sfx("card");
       gameScreen();
+      maybeAutoEnd();
     }));
   }
   const slots = document.getElementById("padSlots");
   if (slots) {
-    slots.innerHTML = [0, 1, 2].map((i) => `<button class="slot ${selected[i] ? "filled" : ""}" data-undo="${i}">${selected[i] ? labelOf(selected[i]) + " · UNDO" : "Order " + (i + 1)}</button>`).join("");
-    slots.querySelectorAll("[data-undo]").forEach((b) => b.addEventListener("click", () => undoOrder(Number((b as HTMLElement).dataset.undo))));
+    slots.innerHTML = [0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("");
   }
   const padWait = document.getElementById("padWait");
   if (padWait) padWait.textContent = waitCopy();
@@ -1440,7 +1534,7 @@ function renderPad() {
   const keyEnd = document.getElementById("keyEnd") as HTMLButtonElement | null;
   if (keyEnd) {
     keyEnd.disabled = iHaveSubmitted();
-    keyEnd.textContent = iHaveSubmitted() ? "WAITING" : "END TURN";
+    keyEnd.textContent = iHaveSubmitted() ? "WAITING" : "PASS TURN";
   }
   document.querySelectorAll("#pad [data-verb]").forEach((b) => b.classList.toggle("active", (b as HTMLElement).dataset.verb === verb));
   bindMapPicks(wrap);
@@ -1538,7 +1632,7 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   allyPrompt = null;
   const target = targetOverride || pickedCountry || rivalNation()?.id;
   if (selected.length >= 3) {
-    boardNote = "Three orders max this turn. Undo one, then queue the new move.";
+    boardNote = "THREE ORDERS MAX";
     gameScreen();
     return;
   }
@@ -1550,12 +1644,13 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   gameScreen();
   if (target && youNation()) drawArc(youNation().id, target);
   if (mapMood === "pressure" || KINETIC.has(type)) shake(true);
+  maybeAutoEnd();
 }
-function undoOrder(index: number) {
-  if (iHaveSubmitted() || !selected[index]) return;
-  selected.splice(index, 1);
-  sfx("undo");
-  gameScreen();
+function maybeAutoEnd() {
+  if (selected.length >= 3 && !needsCrisis() && !ordersLocked()) void endTurn();
+}
+async function passTurn() {
+  await endTurn(true);
 }
 function labelOf(order: any) {
   if (order.label) return order.label;
@@ -1602,8 +1697,78 @@ async function showTurnResult() {
     await new Promise((r) => window.setTimeout(r, match.battle ? 120 : 900));
     document.body.classList.remove("resolving");
   }
+  if (match.battle) {
+    recap = false;
+    aiTurn = false;
+    document.body.classList.remove("ai-turn", "resolving");
+    gameScreen();
+    return;
+  }
   recap = true;
   recapScreen();
+}
+function resentmentHtml() {
+  if (!match?.resentment) return "";
+  return `<div class="resent" role="status"><b>SECRET RESENTMENT</b><span>${match.resentment}</span></div>`;
+}
+function govHtml() {
+  if (!match?.govSwitch || !match.govTypes?.length) return "";
+  const open = extras.some((o) => o.type === "regime");
+  return `<div class="govbox"><button type="button" data-gov-toggle>GOV</button>${open ? `<div class="govlist">${match.govTypes.map((g: { id: string; label: string }) => `<button type="button" data-gov="${g.id}">${g.label}</button>`).join("")}</div>` : ""}</div>`;
+}
+function wildcardHtml() {
+  if (!match) return "";
+  const reveal = match.lastWildcardReveal;
+  const card = match.wildcard;
+  const revealHtml = reveal ? `<div class="reveal"><b>TABLE REVEAL</b><p>${reveal.title}</p><p>${reveal.who}</p><p>${reveal.result}</p></div>` : "";
+  if (!card) return revealHtml;
+  const voted = match.myWildcardVote;
+  return `${revealHtml}<div class="wildcard"><p class="muted">WILDCARD</p><h3>${card.title}</h3><p>${card.body}</p>${voted ? `<b>YOUR VOTE: ${String(voted).toUpperCase()}</b>` : `<div class="ally-btns"><button type="button" data-wild="yes">YES</button><button type="button" data-wild="no">NO</button></div>`}</div>`;
+}
+function marketHtml() {
+  const market = match?.market;
+  if (!market || (match.era !== "modern" && match.era !== "openworld")) return "";
+  const rows = (market.commodities || []).map((c: { id: string; label: string; price: number }) =>
+    `<span class="lot"><b>${c.label}</b> ${c.price}<button type="button" data-arb="buy:${c.id}">BUY</button><button type="button" data-arb="sell:${c.id}">SELL</button><button type="button" data-arb="shadow:${c.id}">SHADOW</button></span>`
+  ).join("");
+  const counters = (market.counters || []).map((c: { id: string; label: string }) => `<button type="button" data-counter="${c.id}">${c.label}</button>`).join("");
+  return `<div class="market"><b>BLACK MARKET</b><div class="market-row">${rows}</div><div class="market-row">${counters}</div></div>`;
+}
+function bindDeluxe() {
+  document.querySelectorAll("[data-gov-toggle]").forEach((b) => b.addEventListener("click", () => {
+    if (extras.some((o) => o.type === "regime")) extras = extras.filter((o) => o.type !== "regime");
+    else extras = [...extras.filter((o) => o.type !== "regime"), { type: "regime", label: "GOV" }];
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-gov]").forEach((b) => b.addEventListener("click", () => {
+    const id = (b as HTMLElement).dataset.gov || "";
+    extras = [...extras.filter((o) => o.type !== "regime"), { type: "regime", choiceId: id, label: `GOV ${(b as HTMLElement).textContent}` }];
+    sfx("card");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-wild]").forEach((b) => b.addEventListener("click", () => {
+    void voteWildcard((b as HTMLElement).dataset.wild === "yes" ? "yes" : "no");
+  }));
+  document.querySelectorAll("[data-arb]").forEach((b) => b.addEventListener("click", () => {
+    const choiceId = (b as HTMLElement).dataset.arb || "";
+    extras = [...extras.filter((o) => o.type !== "arb"), { type: "arb", choiceId, label: `MARKET ${choiceId}` }];
+    sfx("coin");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-counter]").forEach((b) => b.addEventListener("click", () => {
+    const choiceId = (b as HTMLElement).dataset.counter || "";
+    extras = [...extras.filter((o) => o.type !== "counter"), { type: "counter", choiceId, target: youNation()?.id, label: (b as HTMLElement).textContent || "COUNTER" }];
+    sfx("lock");
+    gameScreen();
+  }));
+}
+async function voteWildcard(vote: "yes" | "no") {
+  if (!session) return;
+  try {
+    match = await api(`/api/rooms/${session.code}/wildcard`, { method: "POST", body: JSON.stringify({ vote }) });
+    sfx("card");
+    gameScreen();
+  } catch (err: any) { boardNote = err.message; gameScreen(); }
 }
 function counterHtml() {
   if (!match?.lastOrders) return "";
@@ -1648,6 +1813,7 @@ function recapScreen() {
   app.innerHTML = `
     <div class="newsflash">
     ${sharkBannerHtml()}
+    ${wildcardHtml()}
     <div class="top"><div class="brand">WARROOM</div><div class="you">${nationMarks(youNation().id, 28, 18, 28)} YOU ARE ${displayName(youNation().id)} · ${leaderName(youNation().id, eraNow())}</div></div>
     <div class="screen">
       <div class="card">
@@ -1674,27 +1840,28 @@ function recapScreen() {
   document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; document.body.classList.remove("ai-turn"); gameScreen(); };
   paintAttractBanner();
   document.getElementById("rematch")?.addEventListener("click", rematch);
+  bindDeluxe();
   maybeBattle();
 }
 
-async function endTurn() {
+async function endTurn(pass = false) {
   if (!session || match?.winner) return;
   if (!attract && screen !== "game") return;
   if (iHaveSubmitted()) return;
-  if (needsCrisis()) {
+  if (!pass && needsCrisis()) {
     boardNote = "Pick a crisis choice first.";
     gameScreen();
     return;
   }
-  if (!selected.length) {
-    boardNote = "Queue at least one move. Empty turns are not a secret peace.";
+  if (!pass && selected.length < 3) {
+    boardNote = "Finish three orders, or press PASS TURN.";
     gameScreen();
     return;
   }
   boardNote = "";
   aiTurn = match.mode !== "mp";
   gameScreen();
-  let orders = selected;
+  let orders = [...extras, ...selected];
   const selectedPressure = orders.some((o) => PRESSURE_MOVES.some((m) => m.type === o.type));
   try {
     if (match.era === "openworld" && orders.some((o) => isBattleOrder(o.type, o.target, youNation()?.id))) {
@@ -1704,6 +1871,7 @@ async function endTurn() {
     const prevTurn = match.turn;
     match = await api(`/api/rooms/${session.code}/orders`, { method: "POST", body: JSON.stringify({ orders }) });
     selected = [];
+    extras = [];
     recap = match.mode !== "mp" || match.turn !== prevTurn;
     sfx("end");
     if (selectedPressure) { sfx("launch"); shake(true); }
@@ -1875,11 +2043,11 @@ function goBack() {
 }
 
 function bindPad() {
-  document.getElementById("keyEnd")!.onclick = () => { if (screen === "game") endTurn(); else if (screen === "news") { recap = false; gameScreen(); } };
+  document.getElementById("keyEnd")!.onclick = () => { if (screen === "game") void passTurn(); else if (screen === "news") { recap = false; gameScreen(); } };
 }
 
 async function boot() {
-  // TOMORROW: Xbox controller support via Gamepad API. See src/frameworks/controller/placeholder.ts
+  // TODO(DELUXE-PASS-2): Xbox Gamepad API. Mapping lives in src/frameworks/controller/placeholder.ts. Do not add it in the Golden Cartridge pass.
   applyLayout();
   document.addEventListener("pointerdown", unlockAudio, { once: true });
   document.addEventListener("pointerover", (e) => {
@@ -1905,14 +2073,13 @@ async function boot() {
     }
     if ((e.key === "Enter" || e.key === " ") && screen === "game" && !e.repeat) {
       e.preventDefault();
-      void endTurn();
+      void passTurn();
     }
   });
   bindPad();
   window.addEventListener("contextmenu", (e) => {
     if (!document.body.classList.contains("pcmouse") || screen !== "game") return;
     e.preventDefault();
-    if (selected.length) undoOrder(selected.length - 1);
   });
   window.addEventListener("resize", () => applyLayout());
   try { campaigns = await api("/api/campaigns"); } catch { campaigns = []; }

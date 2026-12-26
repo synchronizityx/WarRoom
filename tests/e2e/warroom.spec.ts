@@ -9,13 +9,23 @@ async function watchErrors(page: Page) {
   return errors;
 }
 
+async function enterRoom(page: Page) {
+  const open = page.locator("#coldOpen");
+  if (await open.count()) await open.click();
+  await expect(page.locator("#coldOpen")).toHaveCount(0);
+}
+
 async function startSp(page: Page) {
   await page.goto("/");
+  if (await page.getByRole("button", { name: "Leave" }).count()) {
+    await page.getByRole("button", { name: "Leave" }).click();
+  }
+  await enterRoom(page);
   await page.getByRole("button", { name: /^WWIII/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await page.getByRole("button", { name: /USA/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
-  await expect(page.getByText("YOU ARE USA")).toBeVisible();
+  await expect(page.getByText(/YOU ARE United States/i)).toBeVisible();
 }
 
 async function pickCrisis(page: Page) {
@@ -26,7 +36,7 @@ async function pickCrisis(page: Page) {
 async function confirmStrike(page: Page) {
   await page.locator(".command").getByRole("button", { name: "SEND TROOPS" }).click();
   await expect(page.getByText("BATTLE FORECAST")).toBeVisible();
-  await expect(page.getByText(/FAVORED|EVEN|RISKY/)).toBeVisible();
+  await expect(page.locator(".forecast-odds b")).toBeVisible();
   await page.getByRole("button", { name: /STANDARD STRIKE/ }).click();
 }
 
@@ -41,7 +51,12 @@ test("title never dumps into a board", async ({ page }) => {
   const errors = await watchErrors(page);
   const res = await page.goto("/");
   expect(res?.ok()).toBeTruthy();
+  await expect(page.locator("#coldOpen")).toBeVisible();
+  await expect(page.getByText("Everyone came to win the argument.")).toBeVisible();
+  await expect(page.getByText("The planet kept score instead.")).toBeVisible();
+  await enterRoom(page);
   await expect(page.getByRole("heading", { name: "WarRoom" })).toBeVisible();
+  await expect(page.getByText("Bring the friend who disagrees.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^WWIII/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^WWII / })).toBeVisible();
   await expect(page.getByRole("button", { name: /Revolution \(1776\)/ })).toBeVisible();
@@ -64,8 +79,8 @@ test("turn 1 military attack is 1-2 clicks", async ({ page }) => {
   await pickCrisis(page);
   await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
   await confirmStrike(page);
-  await expect(page.getByRole("button", { name: /SEND TROOPS · UNDO/ })).toBeVisible();
-  await page.getByRole("button", { name: "END TURN" }).click();
+  await expect(page.locator(".slots")).toContainText("SEND TROOPS");
+  await page.getByRole("button", { name: "PASS TURN" }).click();
   await waveBattleAway(page);
   await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
   await expect(page.locator("#mapBox")).toBeVisible();
@@ -76,11 +91,13 @@ test("single player asks country then shows turn guide", async ({ page }) => {
   const errors = await watchErrors(page);
   await startSp(page);
   await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await page.locator("#mapBox [data-n='can']").first().hover();
+  await expect(page.locator("#hoverTip")).toContainText("Canada");
   await pickCrisis(page);
-  await page.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await page.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await page.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
-  await expect(page.getByRole("button", { name: /MAKE DEAL · UNDO/ })).toBeVisible();
-  await page.getByRole("button", { name: "END TURN" }).click();
+  await expect(page.locator(".slots")).toContainText("MAKE DEAL");
+  await page.getByRole("button", { name: "PASS TURN" }).click();
   await expect(page.getByText("BREAKING NEWS")).toBeVisible();
   await page.getByRole("button", { name: "NEXT TURN" }).click();
   expect(errors).toEqual([]);
@@ -95,6 +112,7 @@ test("two players create, persist, auto-update, multi-turn", async ({ browser })
   const errA = await watchErrors(a);
   const errB = await watchErrors(b);
   await a.goto("/");
+  await enterRoom(a);
   await a.locator("#screenName").fill("Host");
   await a.getByRole("button", { name: /^PLAY ONLINE/ }).click();
   await a.getByRole("button", { name: "Create Room" }).click();
@@ -109,9 +127,9 @@ test("two players create, persist, auto-update, multi-turn", async ({ browser })
   await expect(b.getByText(/YOU ARE People/i)).toBeVisible();
 
   await pickCrisis(a);
-  await a.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await a.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await a.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
-  await a.getByRole("button", { name: "END TURN" }).click();
+  await a.getByRole("button", { name: "PASS TURN" }).click();
   await expect(a.locator("#wait")).toContainText("Waiting");
   await expect(a.getByText("AI TURN")).toHaveCount(0);
   await expect(a.getByRole("button", { name: "Copy Invite Link" })).toBeVisible();
@@ -119,9 +137,9 @@ test("two players create, persist, auto-update, multi-turn", async ({ browser })
   await b.reload();
   await expect(b.getByText(/YOU ARE People/i)).toBeVisible();
   await pickCrisis(b);
-  await b.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await b.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await b.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
-  await b.getByRole("button", { name: "END TURN" }).click();
+  await b.getByRole("button", { name: "PASS TURN" }).click();
   await expect(a.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   await expect(b.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   await expect(a.locator(".headline")).toHaveCount(3);
@@ -133,13 +151,13 @@ test("two players create, persist, auto-update, multi-turn", async ({ browser })
   await b.reload();
   await expect(b.getByText(/YOU ARE People/i)).toBeVisible();
   await pickCrisis(a);
-  await a.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await a.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await a.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
-  await a.getByRole("button", { name: "END TURN" }).click();
+  await a.getByRole("button", { name: "PASS TURN" }).click();
   await pickCrisis(b);
-  await b.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await b.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await b.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
-  await b.getByRole("button", { name: "END TURN" }).click();
+  await b.getByRole("button", { name: "PASS TURN" }).click();
   await expect(a.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   await expect(b.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   expect(errA).toEqual([]);
@@ -152,22 +170,24 @@ test("two players create, persist, auto-update, multi-turn", async ({ browser })
 test("WWII and 1776 load from the mode picker with period flags", async ({ page }) => {
   const errors = await watchErrors(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /^WWII/ }).click();
+  await enterRoom(page);
+  await page.getByRole("button", { name: /^WWII / }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await expect(page.getByRole("button", { name: /United States/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Soviet Union/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /United Kingdom/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Germany/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Japan/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Japan/ })).toBeVisible();
   await page.getByRole("button", { name: /United States/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
   await expect(page.getByText("YOU ARE United States")).toBeVisible();
-  await page.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await page.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await expect(page.locator(".command").getByRole("button", { name: "LEND LEASE" })).toBeVisible();
   await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
   await expect(page.locator(".command").getByRole("button", { name: "SEND TROOPS" })).toBeVisible();
 
-  await page.goto("/");
+  await page.getByRole("button", { name: "Leave" }).click();
+  await enterRoom(page);
   await page.getByRole("button", { name: /Revolution \(1776\)/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await expect(page.getByRole("button", { name: /Continental Army/ })).toBeVisible();
@@ -175,7 +195,7 @@ test("WWII and 1776 load from the mode picker with period flags", async ({ page 
   await page.getByRole("button", { name: /Continental Army/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
   await expect(page.getByText("YOU ARE Continental Army")).toBeVisible();
-  await page.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await page.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await expect(page.locator(".command").getByRole("button", { name: "MAKE DEAL" })).toBeVisible();
   await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
   await expect(page.locator(".command").getByRole("button", { name: "SEND NAVY" })).toBeVisible();
@@ -184,12 +204,14 @@ test("WWII and 1776 load from the mode picker with period flags", async ({ page 
 
 test("bad room links bounce back to title", async ({ page }) => {
   await page.goto("/?room=NOPE1");
+  await enterRoom(page);
   await expect(page.getByRole("button", { name: /^WWIII/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
 });
 
 test("1947 stays hidden until R then the pad, then it flashes", async ({ page }) => {
   await page.goto("/");
+  await enterRoom(page);
   await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
   await page.locator("[data-rgn-r]").click();
   await expect(page.locator("body")).toHaveClass(/ufo-armed/);
@@ -218,11 +240,11 @@ async function assertBoard(page: Page, mobile: boolean) {
     await expect(pad).toBeVisible();
     await expect(pad.getByRole("button", { name: "ATTACK" })).toBeVisible();
     await expect(pad.getByRole("button", { name: "BUILD" })).toBeVisible();
-    await expect(pad.getByRole("button", { name: "DEAL" })).toBeVisible();
+    await expect(pad.getByRole("button", { name: "DEAL", exact: true })).toBeVisible();
     await expect(pad.getByRole("button", { name: "COVERT" })).toBeVisible();
     await expect(page.locator("#miniWrap")).toBeVisible();
     await expect(pad.locator("#padSlots")).toBeVisible();
-    await expect(pad.getByRole("button", { name: "END TURN" })).toBeVisible();
+    await expect(pad.getByRole("button", { name: "PASS TURN" })).toBeVisible();
     const padCrisis = pad.locator("#padCrisis [data-choice]");
     const padCrisisCount = await padCrisis.count();
     for (let i = 0; i < padCrisisCount; i++) {
@@ -237,15 +259,15 @@ async function assertBoard(page: Page, mobile: boolean) {
     const darkCount = await pad.locator("#padActions button").count();
     expect(darkCount).toBeGreaterThanOrEqual(3);
     expect(darkCount).toBeLessThanOrEqual(5);
-    const endBox = await pad.getByRole("button", { name: "END TURN" }).boundingBox();
+    const endBox = await pad.locator("#keyEnd").boundingBox();
     expect(endBox!.y + endBox!.height).toBeLessThanOrEqual(844);
   } else {
     expect(box!.height).toBeGreaterThan(700);
     await expect(page.locator(".command").getByRole("button", { name: "ATTACK" })).toBeVisible();
     await expect(page.locator(".command").getByRole("button", { name: "BUILD" })).toBeVisible();
-    await expect(page.locator(".command").getByRole("button", { name: "DEAL" })).toBeVisible();
+    await expect(page.locator(".command").getByRole("button", { name: "DEAL", exact: true })).toBeVisible();
     await expect(page.locator(".command").getByRole("button", { name: "COVERT" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "END TURN" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "PASS TURN" })).toBeVisible();
     const crisisChoices = page.locator(".crisiscard [data-choice]:visible");
     const crisisCount = await crisisChoices.count();
     for (let i = 0; i < crisisCount; i++) {
@@ -257,7 +279,7 @@ async function assertBoard(page: Page, mobile: boolean) {
     const darkCount = await page.locator(".command .pad-actions button").count();
     expect(darkCount).toBeGreaterThanOrEqual(3);
     expect(darkCount).toBeLessThanOrEqual(5);
-    const endBox = await page.getByRole("button", { name: "END TURN" }).boundingBox();
+    const endBox = await page.getByRole("button", { name: "PASS TURN" }).boundingBox();
     expect(endBox!.y + endBox!.height).toBeLessThanOrEqual(720);
   }
   const buttons = page.locator("button:visible");
@@ -284,7 +306,7 @@ test("revenge turn shows strike headlines and a battle cutscene", async ({ page 
   if (await crisis.count()) await crisis.click();
   await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();
   await confirmStrike(page);
-  await page.getByRole("button", { name: "END TURN" }).click();
+  await page.getByRole("button", { name: "PASS TURN" }).click();
   await expect(page.locator(".battle")).toBeVisible({ timeout: 4000 });
   await expect(page.locator(".battle")).toContainText(/holds the field|CLASH|LINES COLLIDE|SKY GOES LOUD|SEA LANES/i);
   await waveBattleAway(page);
@@ -303,11 +325,12 @@ test("mobile portrait keeps the 16:9 map above the command pad", async ({ page }
 test("single-player attract mode starts after idle and any key resets", async ({ page }) => {
   const errors = await watchErrors(page);
   await page.goto("/");
+  await enterRoom(page);
   await page.getByRole("button", { name: /^WWIII/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
   await expect(page.getByRole("button", { name: "PLAY" })).toBeVisible();
   await expect(page.getByText("PRESS ANY KEY OR TAP TO PLAY")).toBeVisible({ timeout: 16000 });
-  await expect(page.getByText("YOU ARE USA")).toBeVisible();
+  await expect(page.getByText(/YOU ARE United States/i)).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "PLAY" })).toBeVisible();
   await expect(page.getByText("TURN 1")).toHaveCount(0);
@@ -345,11 +368,11 @@ test.skip("first-time multiplayer loop needs no tutorial", async ({ browser }) =
   await expect(a.getByRole("button", { name: "Order 1" })).toBeVisible();
   await pickCrisis(a);
   await a.locator(".command").getByRole("button", { name: /TRADE/ }).click();
-  await a.getByRole("button", { name: "END TURN" }).click();
+  await a.getByRole("button", { name: "PASS TURN" }).click();
   await expect(a.locator("#wait")).toContainText("Waiting");
   await pickCrisis(b);
   await b.locator(".command").getByRole("button", { name: /INVEST/ }).click();
-  await b.getByRole("button", { name: "END TURN" }).click();
+  await b.getByRole("button", { name: "PASS TURN" }).click();
   await expect(a.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   await expect(a.locator(".headline")).toHaveCount(3);
   expect(errA).toEqual([]);
@@ -358,9 +381,53 @@ test.skip("first-time multiplayer loop needs no tutorial", async ({ browser }) =
   await p2.close();
 });
 
+async function playTurn(page: Page, mobile: boolean) {
+  await pickCrisis(page);
+  if (mobile) {
+    await page.locator("#pad").getByRole("button", { name: "DEAL", exact: true }).click();
+    await page.locator("#pad").getByRole("button", { name: "MAKE DEAL" }).click();
+    await page.locator("#pad").getByRole("button", { name: "PASS TURN" }).click();
+  } else {
+    await page.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
+    await page.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
+    await page.getByRole("button", { name: "PASS TURN" }).click();
+  }
+  const battle = page.locator(".battle");
+  try {
+    await battle.waitFor({ state: "visible", timeout: 1500 });
+    await waveBattleAway(page);
+  } catch { /* deal turns skip the clash */ }
+  const news = page.getByText("BREAKING NEWS");
+  try {
+    await news.waitFor({ state: "visible", timeout: 5000 });
+    await page.getByRole("button", { name: "NEXT TURN" }).click();
+  } catch { /* clash turns return straight to the map */ }
+  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible({ timeout: 8000 });
+}
+
+test("three snackable turns stay on screen on desktop and mobile", async ({ page }) => {
+  const errors = await watchErrors(page);
+  for (const mobile of [false, true]) {
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+    await startSp(page);
+    await expect(page.locator("#passTurn")).toBeVisible();
+    await expect(page.getByText(/UNDO/)).toHaveCount(0);
+    const pass = page.locator("#passTurn");
+    const box = await pass.boundingBox();
+    expect(box).toBeTruthy();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(mobile ? 844 : 720);
+    for (let turn = 1; turn <= 3; turn++) await playTurn(page, mobile);
+    await expect(page.locator(".hud").getByText("TURN 4", { exact: true })).toBeVisible();
+    const scrollY = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    expect(scrollY).toBeLessThanOrEqual(2);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("multiplayer never launches attract mode", async ({ page }) => {
   const errors = await watchErrors(page);
   await page.goto("/");
+  await enterRoom(page);
   await page.getByRole("button", { name: /^PLAY ONLINE/ }).click();
   await page.getByRole("button", { name: "Create Room" }).click();
   await page.waitForTimeout(11000);

@@ -1,6 +1,8 @@
 import type { Faction, Nation, NationId, PowerId } from "./types.ts";
 import { scaleFor } from "./military.ts";
 
+// TODO(DELUXE-PASS-2): implement the Bible's 14 resource levers, 8 visible states, 12 hidden conditions, and unnamed shadow layer.
+
 export function fac(id: string, name: string, support: number, agenda: string): Faction {
   return { id, name, support, agenda };
 }

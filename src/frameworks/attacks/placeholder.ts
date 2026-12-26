@@ -4,12 +4,12 @@ export const ATTACKS_HOOK = {
   labels: ["SEND TROOPS", "SEND JETS", "SEND NAVY"],
   allyConfirm: ["YEAH", "NO"],
   queueCap: 3,
-  emptyTurnMessage: "Queue at least one move. Empty turns are not a secret peace.",
+  emptyTurnMessage: "PASS TURN skips without queuing PEACE.",
   remainingChecks: [
     "Attack any country anytime, not only the rival.",
     "Ally strike asks YEAH/NO before queueing.",
     "Fourth order is refused with a board note.",
-    "Empty END TURN does not submit a secret PEACE.",
+    "PASS TURN does not submit a secret PEACE.",
     "Tension>=78 must not lock attacks.",
   ],
 } as const;

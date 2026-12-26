@@ -1,3 +1,4 @@
+// TODO(DELUXE-PASS-2): crypto seat tokens, sanitized room codes, spectator intel strip, host-or-both reset.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -14,6 +15,7 @@ import {
   resetMatch,
   scenarioPool,
   submitOrders,
+  submitWildcardVote,
   whyChain,
   type Difficulty,
   type EraId,
@@ -243,6 +245,23 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers["x-warroom-token"] as string) || url.searchParams.get("token");
       const seat = seatFrom(room, tok);
       const you = seat === "p2" ? room.state.players[1].power : seat === "p1" ? room.state.players[0].power : undefined;
+      json(res, 200, viewOf(room, you));
+      return;
+    }
+    const wildcard = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/wildcard$/i);
+    if (wildcard && req.method === "POST") {
+      const room = rooms.get(wildcard[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      const vote = body.vote === "yes" ? "yes" : "no";
+      const result = submitWildcardVote(room.state, seat, vote);
+      if (!result.ok) return json(res, 400, result);
+      saveRoom(room);
+      broadcast(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
       json(res, 200, viewOf(room, you));
       return;
     }

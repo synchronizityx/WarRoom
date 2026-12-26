@@ -1,7 +1,8 @@
 import type { CrisisCard, MatchState } from "./types.ts";
 import { nextRng } from "./rng.ts";
 
-/** Occasional Washington policy cards. Grounded trade-offs, no side cast as the villain. */
+/** Occasional Washington policy cards. Grounded trade-offs, no side cast as the villain.
+ *  TODO(DELUXE-PASS-2): match the Bible's exact 8 US policy events and 12 multipolar crises. */
 export const US_POLICY_DECK: CrisisCard[] = [
   {
     id: "us-tariffs",

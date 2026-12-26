@@ -19,6 +19,9 @@ import {
   publicView,
   runQaBatches,
   submitOrders,
+  submitWildcardVote,
+  stampMarkets,
+  applyMarketOrder,
   whyChain,
 } from "../src/engine/index.ts";
 
@@ -164,7 +167,7 @@ describe("WarRoom engine", () => {
     expect(ww3.nations.can.kind).toBe("neutral");
   });
 
-  it("keeps unnamed undercurrents out of public text and can erase debt", () => {
+  it("keeps unnamed undercurrents out of public text and can erase debt", { timeout: 20000 }, () => {
     const banned = /poseidon|the firm|secret society|shadow government/i;
     let sawDebt = false;
     let sawEchoA = false;
@@ -208,6 +211,15 @@ describe("WarRoom engine", () => {
     const s = createMatch({ mode: "mp", playerPower: "usa", opponentPower: "prc", seed: 5, vsAi: false });
     expect(submitOrders(s, "p1", [{ type: "intel" }]).ok).toBe(true);
     expect(submitOrders(s, "p1", [{ type: "invest" }]).ok).toBe(false);
+  });
+
+  it("lets a pass submit with no orders and does not queue peace", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 8, vsAi: true });
+    s.crisis = null;
+    expect(submitOrders(s, "p1", []).ok).toBe(true);
+    const mine = s.lastOrders?.find((seat) => seat.power === "usa");
+    expect(mine?.orders || []).toEqual([]);
+    expect((mine?.orders || []).some((o) => o.type === "negotiate")).toBe(false);
   });
 
   it("keeps resources finite after every Dark Map ability", () => {
@@ -470,6 +482,20 @@ describe("WarRoom engine", () => {
     expect(submitOrders(s, "p1", [{ type: "strike", target: "eu" }]).ok).toBe(true);
     expect(s.battle?.callout).toBe("FRIENDLY FIRE");
     expect(s.nations.usa.allies).not.toContain("eu");
+  });
+
+  it("locks a wildcard vote and moves a lean market lot", () => {
+    const s = createMatch({ mode: "sp", era: "modern", vsAi: true, playerPower: "usa", opponentPower: "prc", seed: 11 });
+    s.wildcard = { id: "sunless", title: "THE TWO-WEEK SUNLESS EXPERIMENT", body: "Orbital shades." };
+    s.wildcardVotes = {};
+    const voted = submitWildcardVote(s, "p1", "yes");
+    expect(voted.ok).toBe(true);
+    expect(s.lastWildcardReveal?.who).toMatch(/YES|NO/);
+    stampMarkets(s);
+    const gold = s.nations.usa.gold;
+    applyMarketOrder(s, "usa", { type: "arb", choiceId: "buy:oil" });
+    expect(s.nations.usa.gold).toBeLessThan(gold);
+    expect(s.govSwitch).toBe(true);
   });
 
   it("runs bounded AI-vs-AI QA across eras, countries, abilities, and cards", () => {

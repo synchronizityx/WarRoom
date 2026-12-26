@@ -3,8 +3,8 @@ import { bump } from "./nations.ts";
 import { clamp } from "./rng.ts";
 import type { MatchState, Nation, Order, PowerId } from "./types.ts";
 
-/** Bully now, smile, then knife later — unless you outsmart the grudge.
- *  TOMORROW: surface resentment in news/UI without new subsystems. See src/frameworks/resentment/placeholder.ts */
+/** Live delayed-grudge engine.
+ *  TODO(DELUXE-PASS-2): match the Bible's full secret-resentment eruption rules. */
 
 export const BULLY_ORDERS = new Set([
   "strike", "blockade", "air", "airstrike", "sanction", "tariff", "drones",

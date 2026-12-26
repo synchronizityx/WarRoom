@@ -1,5 +1,7 @@
 import type { MatchState, NationId, Order, PowerId } from "./types.ts";
 
+// TODO(DELUXE-PASS-2): Appendix D headline fixes D-22 through D-28, including peaceful-move templates and no filler lines.
+
 function tag(state: MatchState, id?: NationId) {
   if (!id) return "A RIVAL";
   return (state.nations[id]?.short || id).toUpperCase();

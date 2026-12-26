@@ -731,7 +731,7 @@ export const WILDCARDS: Card[] = [
   },
 ];
 
-/** TOMORROW: wire YES/NO vote UI + /api wildcard route. See src/frameworks/wildcards/placeholder.ts */
+/** Existing 58-card deck stays. TODO(DELUXE-PASS-2): replace with Bible cards 1-80 word for word. Do not delete this deck until that pass. */
 export function canSpawnWildcard(state: MatchState) {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") return false;
   if (state.era !== "modern" && state.era !== "openworld") return false;

@@ -2,6 +2,7 @@ import type { CrisisCard, EraId, MatchState, Nation } from "./types.ts";
 import { createNations, fac, makeNation } from "./nations.ts";
 import { worldNations } from "./roster.ts";
 
+// TODO(DELUXE-PASS-2): add the Bible's exact 10 WWII, 8 Revolution, and 8 secret 1947 scenario cards.
 export interface EraPack {
   id: EraId;
   title: string;

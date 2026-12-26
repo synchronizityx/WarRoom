@@ -1,4 +1,4 @@
-/** NOT WIRED. Tomorrow: full Xbox Controller / Gamepad API support. */
+/** TODO(DELUXE-PASS-2): wire HTML5 Gamepad API from this mapping. Not part of the Golden Cartridge. */
 export const CONTROLLER_HOOK = {
   requiredNextBuild: true,
   api: "Gamepad API",

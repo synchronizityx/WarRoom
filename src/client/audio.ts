@@ -99,6 +99,7 @@ export function sfx(kind: Sfx) {
   if (kind === "shake") tone(90, 0.08, "square", 0.03);
 }
 
+// TODO(DELUXE-PASS-2): replace these motifs with the Bible's exact period [Hz, ms] anthem tables.
 type Motif = [number, number][];
 const N = { C4: 262, D4: 294, E4: 330, F4: 349, Fs4: 370, G4: 392, A4: 440, Bb4: 466, B4: 494, C5: 523, D5: 587, E5: 659, G3: 196, A3: 220, Bb3: 233 };
 const MOTIFS: Record<string, Motif> = {
@@ -166,6 +167,14 @@ export function ufoChirp() {
   tone(420, 0.16, "sine", 0.03, 260);
   tone(680, 0.18, "sine", 0.028, -220, 0.12);
   tone(510, 0.22, "triangle", 0.022, 140, 0.26);
+}
+
+export function titleSting() {
+  if (muted) return;
+  tone(98, 0.42, "sine", 0.03);
+  tone(196, 0.28, "triangle", 0.022, 0, 0.08);
+  tone(294, 0.22, "sine", 0.018, 0, 0.18);
+  tone(392, 0.34, "triangle", 0.02, 0, 0.32);
 }
 
 export function sfxForMove(type: string, pressure: boolean) {

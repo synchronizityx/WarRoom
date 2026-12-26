@@ -73,7 +73,9 @@ export type OrderType =
   | "raise"
   | "regime"
   | "wildcard"
-  | "choice";
+  | "choice"
+  | "arb"
+  | "counter";
 
 export type FactorKind = "direct" | "delayed" | "background" | "uncertain";
 
@@ -293,6 +295,12 @@ export interface MatchState {
   wildcardTurn?: number;
   lastWildcardTurn?: number;
   lastWildcardReveal?: { title: string; who: string; result: string; flavor: string; passed: boolean };
+  /** Lean Golden Cartridge market. TODO(DELUXE-PASS-2): expand to Bible 6 commodities, 16 events, 4 contagions, 8 counters. */
+  market?: {
+    prices: Record<string, number>;
+    held: Record<string, Partial<Record<string, number>>>;
+    infection: Record<string, Partial<Record<string, number>>>;
+  };
 }
 
 export interface PublicMatch {
@@ -329,6 +337,16 @@ export interface PublicMatch {
   govSwitch?: boolean;
   myWildcardVote?: "yes" | "no" | null;
   lastWildcardReveal?: MatchState["lastWildcardReveal"];
+  market?: {
+    prices: Record<string, number>;
+    held: Partial<Record<string, number>>;
+    infection: Record<string, Partial<Record<string, number>>>;
+    commodities: { id: string; label: string; price: number }[];
+    contagions: { id: string; label: string; color: string }[];
+    counters: { id: string; label: string; hits: string }[];
+  };
+  govTypes?: { id: string; label: string }[];
+  resentment?: string | null;
 }
 
 export const POWERS: PowerId[] = ["usa", "prc", "eu", "rus"];

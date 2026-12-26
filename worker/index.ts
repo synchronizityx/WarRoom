@@ -1,3 +1,4 @@
+// TODO(DELUXE-PASS-2): shared rooms.ts, crypto seat tokens, 30-day TTL alarm, SSE heartbeat, spectator intel strip, host-only reset.
 import {
   createMatch,
   eraPack,
@@ -5,6 +6,7 @@ import {
   publicView,
   resetMatch,
   submitOrders,
+  submitWildcardVote,
   type Difficulty,
   type EraId,
   type MatchState,
@@ -15,6 +17,7 @@ import {
 
 interface Env {
   ROOMS: DurableObjectNamespace;
+  ASSETS: Fetcher;
 }
 
 interface RoomDump {
@@ -138,6 +141,19 @@ export class WarRoomDO {
       return json(200, viewOf(room, you));
     }
 
+    if (url.pathname === "/wildcard" && req.method === "POST") {
+      const body = await req.json() as { token?: string; vote?: string };
+      const tok = req.headers.get("x-warroom-token") || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      const result = submitWildcardVote(room.state, seat, body.vote === "yes" ? "yes" : "no");
+      if (!result.ok) return json(400, result);
+      await this.save(room);
+      this.push(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      return json(200, viewOf(room, you));
+    }
+
     if (url.pathname === "/orders" && req.method === "POST") {
       const body = await req.json() as { token?: string; orders?: Order[] };
       const tok = req.headers.get("x-warroom-token") || body.token;
@@ -200,6 +216,8 @@ export default {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (url.pathname === "/api/health") return json(200, { ok: true, name: "WarRoomMP" });
+    if (url.pathname === "/api/campaigns") return json(200, []);
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
 
     if (url.pathname === "/api/rooms" && req.method === "POST") {
       const body = await req.json() as Record<string, string>;
@@ -213,7 +231,7 @@ export default {
       }));
     }
 
-    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|reset|stream|ws))?$/i);
+    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|reset|stream|ws))?$/i);
     if (!match) return json(404, { error: "Not found" });
     const code = match[1].toUpperCase();
     const action = match[2] || "state";

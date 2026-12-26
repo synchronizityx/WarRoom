@@ -1,4 +1,4 @@
-/** NOT WIRED as a new subsystem. Live grudge logic is src/engine/grudge.ts. */
+/** TODO(DELUXE-PASS-2): full Bible resentment eruption. The warning line is live from grudge.ts. */
 export const RESENTMENT_HOOK = {
   engine: "src/engine/grudge.ts",
   tag: "RESENTFUL",

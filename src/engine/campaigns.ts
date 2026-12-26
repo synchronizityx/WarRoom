@@ -1,6 +1,8 @@
 import type { MatchState, PowerId } from "./types.ts";
 import { bump } from "./nations.ts";
 
+// TODO(DELUXE-PASS-2): Appendix D-25 campaign contradictions — mechanics must match the story.
+
 export interface CampaignDef {
   id: string;
   title: string;

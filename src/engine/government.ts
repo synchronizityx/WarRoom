@@ -71,8 +71,8 @@ export function govLabel(id?: string) {
   return GOV_TYPES.find((g) => g.id === id)?.label || (id || "REPUBLIC").replace(/_/g, " ").toUpperCase();
 }
 
-/** Open World always. WWIII only if the host opted in. WWII / 1776 / 1947 never.
- *  TOMORROW: wire the 4-tap GOVERNMENT UI. See src/frameworks/government/placeholder.ts */
+/** WWIII and Open World. WWII / 1776 / 1947 stay locked.
+ *  TODO(DELUXE-PASS-2): collapse the 10 live types to the Bible's exact 8 and add the full review-risk drawer. */
 export function govSwitchAllowed(era?: EraId | string, flag?: boolean) {
   if (era === "ww2" || era === "revwar" || era === "ufo1947") return false;
   if (era === "openworld") return true;

@@ -1,3 +1,4 @@
+// TODO(DELUXE-PASS-2): match Appendix A real-world military scale, force asymmetry, and occupation INSURGENT bleed.
 export interface MilitaryScale {
   id: string;
   troops: number;

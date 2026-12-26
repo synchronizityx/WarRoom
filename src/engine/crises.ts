@@ -4,6 +4,8 @@ import { eraPack } from "./eras.ts";
 import { DOSSIERS } from "./dossiers.ts";
 import { OPEN_WORLD_DECK } from "./openworld.ts";
 
+// TODO(DELUXE-PASS-2): add the Bible's 12 multipolar global crisis cards word for word. Keep this working deck until that pass.
+
 export const CRISIS_DECK: CrisisCard[] = [
   {
     id: "refinery",

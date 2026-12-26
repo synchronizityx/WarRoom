@@ -1,4 +1,5 @@
-/** Stylized SVG leader portraits. Names follow the real executive for the selected era. */
+/** Stylized SVG leader portraits. Names follow the real executive for the selected era.
+ *  TODO(DELUXE-PASS-2): redraw all 49 Bible portrait specs. Keep these working faces until that pass. */
 
 export interface LeaderInfo {
   name: string;

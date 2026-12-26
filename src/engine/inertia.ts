@@ -14,7 +14,7 @@ const RIDICULOUS = new Set([
 
 const CALM = new Set(["negotiate", "aid", "ceasefire", "mediate", "humaid", "peacekeep", "grain", "meds"]);
 
-/** TOMORROW: keep shark/heat data-driven. See src/frameworks/shark/placeholder.ts */
+/** Live heat and shark banner. TODO(DELUXE-PASS-2): match the Bible's exact JUMPING THE SHARK and balance-of-power thresholds. */
 const SHARK_LINE = "🦈 JUMPING THE SHARK MODE ACTIVATED";
 
 export function worldMood(heat: number, shark = false): "BUSINESS AS USUAL" | "HEATING UP" | "OFF THE RAILS" {
