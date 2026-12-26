@@ -1,0 +1,346 @@
+import { describe, expect, it } from "vitest";
+import {
+  CAMPAIGNS,
+  CRISIS_DECK,
+  ERAS,
+  MILITARY_SCALE,
+  MP_HOOKS,
+  RARE_EVENTS,
+  SCENARIOS,
+  WAR_ABILITIES,
+  chooseAiOrders,
+  createMatch,
+  publicView,
+  runQaBatches,
+  submitOrders,
+  whyChain,
+} from "../src/engine/index.ts";
+
+function play(seed: number, era: "modern" | "ww2" | "revwar" | "openworld" = "modern") {
+  const a = createMatch({
+    mode: "sp",
+    era,
+    vsAi: true,
+    difficulty: "medium",
+    playerPower: era === "revwar" ? "patriots" : "usa",
+    opponentPower: era === "revwar" ? "crown" : era === "ww2" ? "ger" : "prc",
+    seed,
+  });
+  submitOrders(a, "p1", [{ type: "invest" }, { type: "intel" }]);
+  return a;
+}
+
+describe("WarRoom engine", () => {
+  it("is deterministic for seed + orders", () => {
+    const a = play(42);
+    const b = play(42);
+    expect(a.nations.usa.industry).toBe(b.nations.usa.industry);
+    expect(a.log.map((e) => e.title)).toEqual(b.log.map((e) => e.title));
+    expect(a.headlines).toEqual(b.headlines);
+  });
+
+  it("writes WHY? chains for currency moves", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 7, vsAi: true });
+    submitOrders(s, "p1", [{ type: "rates" }]);
+    const chain = whyChain(s, "usa", "currency");
+    expect(chain.length).toBeGreaterThan(0);
+    expect(chain.some((e) => e.deltas.some((d) => d.field === "currency"))).toBe(true);
+  });
+
+  it("keeps 1947 off the public era list and playable as a short saucer match", () => {
+    expect(ERAS.ufo1947.maxTurns).toBeGreaterThanOrEqual(5);
+    expect(ERAS.ufo1947.maxTurns).toBeLessThanOrEqual(7);
+    const s = createMatch({ mode: "sp", era: "ufo1947", playerPower: "saucers", opponentPower: "usa", seed: 1947, vsAi: true });
+    expect(s.era).toBe("ufo1947");
+    expect(s.nations.saucers).toBeTruthy();
+    expect(s.nations.uk.kind).toBe("power");
+    expect(s.govSwitch).toBe(false);
+    s.crisis = null;
+    expect(submitOrders(s, "p1", [{ type: "meat", target: "usa" }]).ok).toBe(true);
+    expect(s.nations.usa.meat).toBeLessThan(58);
+  });
+
+  it("loads 20 campaigns and applies a preset", () => {
+    expect(CAMPAIGNS).toHaveLength(20);
+    const s = createMatch({
+      mode: "campaign",
+      campaignId: "dollar-trap",
+      playerPower: "usa",
+      opponentPower: "prc",
+      seed: 3,
+      vsAi: true,
+    });
+    expect(s.nations.usa.debt).toBeGreaterThan(80);
+    expect(s.headlines[0]).toMatch(/DOLLAR/i);
+  });
+
+  it("keeps crisis, rare, hook, and era decks stocked", () => {
+    expect(CRISIS_DECK.length).toBeGreaterThanOrEqual(12);
+    expect(RARE_EVENTS.length).toBe(24);
+    expect(SCENARIOS.length).toBe(10);
+    expect(SCENARIOS.filter((s) => s.tone === "vanilla")).toHaveLength(5);
+    expect(SCENARIOS.filter((s) => s.tone === "controversial")).toHaveLength(5);
+    expect(WAR_ABILITIES).toHaveLength(20);
+    expect(MP_HOOKS.length).toBe(20);
+    expect(ERAS.ww2.crises.length).toBeGreaterThanOrEqual(5);
+    expect(ERAS.revwar.crises).toHaveLength(5);
+    expect(ERAS.ww2.crises.every((c) => c.choices.length === 3)).toBe(true);
+    expect(ERAS.revwar.crises.every((c) => c.choices.length === 3)).toBe(true);
+    expect(ERAS.ww2.crises.some((c) => c.id === "enigma-leak")).toBe(true);
+    expect(ERAS.revwar.crises.some((c) => c.id === "yorktown")).toBe(true);
+  });
+
+  it("changes AI order count by difficulty", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 11, vsAi: false });
+    s.crisis = null;
+    expect(chooseAiOrders(s, "prc", "low").length).toBe(1);
+    expect(chooseAiOrders(s, "prc", "medium").length).toBe(2);
+    expect(chooseAiOrders(s, "prc", "high").length).toBe(3);
+  });
+
+  it("runs WWII, Revolutionary War, and Open World on the same engine", () => {
+    const ww2 = play(99, "ww2");
+    expect(ww2.era).toBe("ww2");
+    expect(ww2.nations.ger).toBeTruthy();
+    expect(ww2.battle?.skin || ERAS.ww2.battleSkin).toContain("PLANES");
+    const rev = play(99, "revwar");
+    expect(rev.nations.patriots).toBeTruthy();
+    expect(rev.nations.france.kind).toBe("neutral");
+    expect(rev.nations.spain.kind).toBe("neutral");
+    expect(rev.nations.dutch.kind).toBe("neutral");
+    expect(rev.nations.native.kind).toBe("neutral");
+    expect(ww2.maxTurns).toBe(12);
+    expect(ERAS.ww2.powers.length).toBeGreaterThanOrEqual(5);
+    expect(ERAS.ww2.powers.some((p) => p.id === "can")).toBe(true);
+    expect(ERAS.ww2.powers.some((p) => p.id === "ger")).toBe(true);
+    const open = play(99, "openworld");
+    expect(open.era).toBe("openworld");
+    expect(open.maxTurns).toBe(14);
+  });
+
+  it("keeps unnamed undercurrents out of public text and can erase debt", () => {
+    const banned = /poseidon|the firm|secret society|shadow government/i;
+    let sawDebt = false;
+    let sawEchoA = false;
+    let sawEchoB = false;
+    let sawQuiet = false;
+    for (let seed = 1; seed <= 400; seed++) {
+      const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed, vsAi: true });
+      const view = publicView(s, "TEST");
+      expect(JSON.stringify(view)).not.toMatch(/underCurrent|quietMatch|debtEcho/);
+      for (let i = 0; i < 10; i++) submitOrders(s, "p1", [{ type: "negotiate" }]);
+      const blob = JSON.stringify({ headlines: s.headlines, log: s.log, bulletin: s.bulletin, view: publicView(s, "TEST") });
+      expect(blob).not.toMatch(banned);
+      if (s.quietMatch && !s.log.some((e) => /HISTORIC DEBT RESTRUCTURING/.test(e.title))) sawQuiet = true;
+      if (s.log.some((e) => /HISTORIC DEBT RESTRUCTURING SHOCKS GLOBAL MARKETS/.test(e.title))) sawDebt = true;
+      if (s.log.some((e) => /INDUSTRIAL ORDERS RISE AFTER THE DEBT DEAL/.test(e.title))) sawEchoA = true;
+      if (s.log.some((e) => /AUDITORS QUESTION THE DEBT DEAL'S COLLATERAL/.test(e.title))) sawEchoB = true;
+    }
+    expect(sawDebt).toBe(true);
+    expect(sawEchoA).toBe(true);
+    expect(sawEchoB).toBe(true);
+    expect(sawQuiet).toBe(true);
+  });
+
+  it("scales armies from real active-troop sizes", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 4, vsAi: true });
+    expect(s.nations.prc.troops).toBeGreaterThan(s.nations.india.troops);
+    expect(s.nations.india.troops).toBeGreaterThan(s.nations.usa.troops);
+    expect(s.nations.usa.troops).toBeGreaterThan(1200);
+    expect(s.nations.eu.troops).toBeGreaterThan(s.nations.usa.troops);
+    expect(MILITARY_SCALE.find((row) => row.id === "prc")?.troops).toBe(s.nations.prc.troops);
+    expect(MILITARY_SCALE.find((row) => row.id === "india")?.troops).toBe(s.nations.india.troops);
+    const ww2 = createMatch({ mode: "sp", era: "ww2", playerPower: "usa", opponentPower: "ger", seed: 4, vsAi: true });
+    expect(ww2.nations.usa.troops).toBeGreaterThan(1000);
+    expect(ww2.nations.ussr.troops).toBeGreaterThan(ww2.nations.usa.troops);
+    const rev = createMatch({ mode: "sp", era: "revwar", playerPower: "patriots", opponentPower: "crown", seed: 4, vsAi: true });
+    expect(rev.nations.patriots.troops).toBeLessThan(200);
+    expect(rev.nations.crown.troops).toBeGreaterThan(rev.nations.patriots.troops);
+  });
+
+  it("rejects duplicate submits", () => {
+    const s = createMatch({ mode: "mp", playerPower: "usa", opponentPower: "prc", seed: 5, vsAi: false });
+    expect(submitOrders(s, "p1", [{ type: "intel" }]).ok).toBe(true);
+    expect(submitOrders(s, "p1", [{ type: "invest" }]).ok).toBe(false);
+  });
+
+  it("keeps resources finite after every Dark Map ability", () => {
+    const types = ["strike", "blockade", "air", "amphibious", "drones", "cyberwar", "sanction", "earths", "grain", "ngo", "lawfare", "sof", "artillery", "space", "cultural", "reserves", "navy", "missiledef", "gold", "satrecon", "missile", "fortify"] as const;
+    for (const type of types) {
+      const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 21, vsAi: true });
+      s.crisis = null;
+      expect(submitOrders(s, "p1", [{ type, target: "prc" }]).ok).toBe(true);
+      for (const n of Object.values(s.nations)) {
+        for (const [k, v] of Object.entries(n)) {
+          if (typeof v === "number") expect(Number.isFinite(v), `${type} ${n.id}.${k}`).toBe(true);
+        }
+      }
+      expect(s.turn).toBe(2);
+    }
+  });
+
+  it("writes three factual headlines and never the dry fallback", () => {
+    const trade = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 8, vsAi: true });
+    trade.crisis = null;
+    expect(submitOrders(trade, "p1", [{ type: "grain", target: "prc" }]).ok).toBe(true);
+    expect(trade.headlines).toHaveLength(3);
+    expect(trade.headlines.join(" ")).not.toMatch(/BOARD MOVES|SOMEONE WILL CALL IT STRATEGY/i);
+    expect(trade.headlines.some((h) => /USA|PRC|GRAIN|TRADE|BAKER/i.test(h))).toBe(true);
+
+    const war = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 9, vsAi: true });
+    war.crisis = null;
+    expect(submitOrders(war, "p1", [{ type: "strike", target: "prc" }]).ok).toBe(true);
+    expect(war.headlines).toHaveLength(3);
+    expect(war.headlines.join(" ")).toMatch(/STRIKE|OFFENSIVE|USA|PRC/i);
+    expect(war.battle).toBeTruthy();
+  });
+
+  it("keeps player history compact while diagnostics retain the full turn", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 12, vsAi: true });
+    s.crisis = null;
+    expect(submitOrders(s, "p1", [{ type: "strike", target: "prc" }]).ok).toBe(true);
+    expect(s.log.length).toBeGreaterThan(s.history.length);
+    expect(s.history.length).toBeLessThanOrEqual(48);
+    const view = publicView(s, "TEST", "usa");
+    expect(view.log.length).toBeLessThanOrEqual(24);
+    expect(view.log.length).toBeLessThan(s.log.length);
+    expect(JSON.stringify(view)).not.toMatch(/"history"/);
+    expect(view.log.some((e) => e.kind === "battle" || /OFFENSIVE|Talks|STRIKE/i.test(e.title))).toBe(true);
+    const delayed = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 13, vsAi: true });
+    delayed.crisis = null;
+    delayed.delayed.push({ turn: delayed.turn, eventId: "scenario", apply: "delta", nationId: "usa", field: "industry", delta: 5, title: "DELAYED FACTORY", body: "The bill arrives." });
+    const before = delayed.nations.usa.industry;
+    expect(submitOrders(delayed, "p1", [{ type: "negotiate", target: "prc" }]).ok).toBe(true);
+    expect(delayed.nations.usa.industry).toBeGreaterThan(before);
+    expect(delayed.delayed).toHaveLength(0);
+    expect(delayed.log.some((e) => e.title === "DELAYED FACTORY")).toBe(true);
+
+    const memory = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 14, vsAi: true });
+    memory.nations.usa.allies = ["eu"];
+    memory.delayed.push({ turn: memory.turn + 2, eventId: "scenario", apply: "delta", nationId: "prc", field: "trade", delta: -4, title: "LATE SANCTION", body: "The freeze lands later." });
+    memory.debtEcho = { turn: memory.turn + 1, nationId: "usa", kind: 0, stage: 1 };
+    memory.rareFired = ["meat-panic"];
+    for (let i = 0; i < 60; i++) {
+      memory.history.push({
+        id: `h${i}`, turn: 1, kind: "choice", title: `BEAT ${i}`, body: "x",
+        nationIds: ["usa"], causes: [], factors: [], visibility: "public", deltas: [],
+      });
+    }
+    memory.history = memory.history.slice(-48);
+    const memView = publicView(memory, "MEM", "usa");
+    expect(memory.history.length).toBe(48);
+    expect(memView.log.length).toBeLessThanOrEqual(24);
+    expect(memory.nations.usa.allies).toEqual(["eu"]);
+    expect(memory.delayed).toHaveLength(1);
+    expect(memory.delayed[0].title).toBe("LATE SANCTION");
+    expect(memory.debtEcho?.nationId).toBe("usa");
+    expect(memory.rareFired).toEqual(["meat-panic"]);
+    const restored = JSON.parse(JSON.stringify(memory));
+    expect(restored.nations.usa.allies).toEqual(["eu"]);
+    expect(restored.delayed[0].title).toBe("LATE SANCTION");
+    expect(restored.log.length).toBe(memory.log.length);
+  });
+
+  it("stays business as usual until repeated ham jumps the shark", () => {
+    const calm = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 21, vsAi: true });
+    calm.crisis = null;
+    expect(submitOrders(calm, "p1", [{ type: "invest", target: "usa" }]).ok).toBe(true);
+    expect(calm.shark).toBe(false);
+    expect(publicView(calm, "SP", "usa").worldMood).toBe("BUSINESS AS USUAL");
+    expect(JSON.stringify(publicView(calm, "SP", "usa"))).not.toMatch(/"heat"/);
+
+    const wild = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 22, vsAi: true });
+    for (let i = 0; i < 3; i++) {
+      wild.crisis = null;
+      expect(submitOrders(wild, "p1", [
+        { type: "strike", target: "prc" },
+        { type: "air", target: "prc" },
+        { type: "blockade", target: "prc" },
+      ]).ok).toBe(true);
+    }
+    expect(wild.shark).toBe(true);
+    const view = publicView(wild, "SP", "usa");
+    expect(view.shark).toBe(true);
+    expect(wild.log.some((e) => /JUMPING THE SHARK/i.test(e.title))).toBe(true);
+  });
+
+  it("hedges neutrals when one power snowballs", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 23, vsAi: true });
+    s.crisis = null;
+    s.nations.usa.prosperity = 92;
+    s.nations.usa.legitimacy = 90;
+    s.nations.usa.industry = 88;
+    s.nations.prc.prosperity = 28;
+    s.nations.prc.legitimacy = 26;
+    const beforeTrailer = s.nations.irl.lean.prc || 40;
+    const beforeLeader = s.nations.irl.lean.usa || 40;
+    expect(submitOrders(s, "p1", [{ type: "invest", target: "usa" }]).ok).toBe(true);
+    expect(s.nations.irl.lean.prc).toBeGreaterThan(beforeTrailer);
+    expect(s.nations.irl.lean.usa).toBeLessThan(beforeLeader);
+  });
+
+  it("executes a real military attack on turn 1", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 31, vsAi: true });
+    s.crisis = null;
+    const troops = s.nations.usa.troops;
+    expect(submitOrders(s, "p1", [{ type: "raise", target: "usa" }, { type: "strike", target: "prc" }]).ok).toBe(true);
+    expect(s.nations.usa.troops).toBeGreaterThan(troops);
+    expect(s.battle).toBeTruthy();
+    expect(s.battle?.attacker).toBe("usa");
+    expect(s.battle?.defender).toBe("prc");
+  });
+
+  it("lets you bully a weaker nation, then they resent and revenge unless you outsmart them", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 32, vsAi: true });
+    s.crisis = null;
+    expect(s.nations.egy).toBeTruthy();
+    expect(submitOrders(s, "p1", [{ type: "sanction", target: "egy" }]).ok).toBe(true);
+    expect(s.nations.egy.hidden).toContain("RESENTFUL");
+    expect(s.delayed.some((d) => d.apply === "grudge")).toBe(true);
+
+    const caught = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 33, vsAi: true });
+    caught.crisis = null;
+    expect(submitOrders(caught, "p1", [{ type: "sanction", target: "egy" }]).ok).toBe(true);
+    caught.crisis = null;
+    expect(submitOrders(caught, "p1", [{ type: "intel", target: "egy" }]).ok).toBe(true);
+    expect(caught.nations.egy.hidden.includes("RESENTFUL")).toBe(false);
+    expect(caught.delayed.some((d) => d.apply === "grudge")).toBe(false);
+  });
+
+  it("fires a Beholder dossier with expose, flip, or bury blowback", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 34, vsAi: true });
+    s.crisis = {
+      id: "dossier-wire",
+      title: "THE WIRE ON THE MINISTER",
+      body: "Overnight intercept.",
+      source: "crisis",
+      choices: [
+        { id: "expose", label: "Leak The Transcript", hint: "Public" },
+        { id: "flip", label: "Offer Silence For Access", hint: "Blackmail" },
+        { id: "bury", label: "Call It Static", hint: "Safe" },
+      ],
+    };
+    expect(submitOrders(s, "p1", [{ type: "choice", choiceId: "flip", cardId: "dossier-wire" }]).ok).toBe(true);
+    expect(s.nations.prc.hidden.some((t) => t === "BLACKMAILED" || t === "SUBVERTED")).toBe(true);
+  });
+
+  it("asks nothing of the engine when you strike an ally — the betrayal just lands", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 35, vsAi: true });
+    s.crisis = null;
+    s.nations.usa.allies = ["eu"];
+    s.nations.eu.allies = ["usa"];
+    expect(submitOrders(s, "p1", [{ type: "strike", target: "eu" }]).ok).toBe(true);
+    expect(s.battle?.callout).toBe("FRIENDLY FIRE");
+    expect(s.nations.usa.allies).not.toContain("eu");
+  });
+
+  it("runs bounded AI-vs-AI QA across eras, countries, abilities, and cards", () => {
+    const report = runQaBatches();
+    if (!report.ok) {
+      console.error(report.summary);
+      console.error(JSON.stringify(report.failures.slice(0, 8), null, 2));
+    }
+    expect(report.ok, report.summary).toBe(true);
+    expect(report.batches).toBeGreaterThan(40);
+  });
+});

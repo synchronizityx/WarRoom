@@ -1,0 +1,1075 @@
+import { chooseAiOrders } from "./ai.ts";
+import { campaignById } from "./campaigns.ts";
+import { CRISIS_DECK, pickCrisis } from "./crises.ts";
+import { applyDossierChoice, DOSSIERS, isDossier } from "./dossiers.ts";
+import { applyEraOpening, eraPack, oppositePower } from "./eras.ts";
+import { MP_HOOKS, hookToCrisis } from "./hooks.ts";
+import { delta, emit, factor, playerHistory } from "./log.ts";
+import { bump, cloneNations } from "./nations.ts";
+import { RARE_EVENTS, rareChance, toCrisis } from "./rare.ts";
+import { clamp, nextRng } from "./rng.ts";
+import { SCENARIOS, scenarioById, toScenarioCrisis } from "./scenarios.ts";
+import { maybeUndercurrent } from "./undercurrent.ts";
+import { WAR_TYPES, combatPower } from "./wars.ts";
+import { applyBalanceFriction, applyInertia, applyShark, rareUnlocked, SHARK_BANNER, wildChance, worldMood } from "./inertia.ts";
+import { fireGrudge, maybeDefuseFromOrders, noteBullyOrders } from "./grudge.ts";
+import { applyRegimeOrder, stampGovernments, tickRegime } from "./government.ts";
+import { maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard } from "./wildcards.ts";
+import { buildHeadlines } from "./headlines.ts";
+import type {
+  BattleReport,
+  CrisisCard,
+  Difficulty,
+  EraId,
+  MatchState,
+  Mode,
+  Nation,
+  NationId,
+  Order,
+  PowerId,
+  PublicMatch,
+} from "./types.ts";
+
+function nid(): string {
+  return Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
+export function createMatch(opts: {
+  mode: Mode;
+  era?: EraId;
+  vsAi?: boolean;
+  campaignId?: string;
+  difficulty?: Difficulty;
+  playerPower: PowerId;
+  opponentPower: PowerId;
+  playerName?: string;
+  seed?: number;
+  govSwitch?: boolean;
+}): MatchState {
+  const era = eraPack(opts.era || (opts.campaignId ? "modern" : "modern"));
+  const boardPreview = era.nations();
+  const playerPower = boardPreview[opts.playerPower] ? opts.playerPower : era.defaultPlayer;
+  let opponentPower = opts.opponentPower;
+  if (!boardPreview[opponentPower] || opponentPower === playerPower) {
+    opponentPower = oppositePower(era, playerPower);
+    if (!boardPreview[opponentPower] || opponentPower === playerPower) {
+      opponentPower = Object.keys(boardPreview).find((id) => id !== playerPower) || era.defaultOpponent;
+    }
+  }
+  const vsAi = opts.vsAi ?? opts.mode !== "mp";
+  const seed = opts.seed ?? (Date.now() % 1_000_000_000);
+  const state: MatchState = {
+    id: nid(),
+    seed,
+    rng: seed >>> 0,
+    turn: 1,
+    maxTurns: era.maxTurns,
+    mode: opts.mode,
+    era: era.id,
+    campaignId: opts.campaignId,
+    difficulty: opts.difficulty,
+    players: [
+      { id: "p1", name: opts.playerName || "Player 1", power: playerPower },
+      {
+        id: "p2",
+        name: vsAi ? "Rival AI" : "Player 2",
+        power: opponentPower,
+        isAi: vsAi,
+      },
+    ],
+    nations: (() => {
+      const board = era.nations();
+      stampGovernments(board, era.id);
+      if (board[playerPower]) board[playerPower].kind = "power";
+      if (board[opponentPower]) board[opponentPower].kind = "power";
+      return board;
+    })(),
+    log: [],
+    history: [],
+    pending: { p1: null, p2: null },
+    submitted: { p1: false, p2: false },
+    lastOrders: [],
+    crisis: null,
+    wildcard: null,
+    headlines: [era.opening],
+    bulletin: [],
+    battle: null,
+    winner: null,
+    tension: 35,
+    globalTrade: 60,
+    hostility: 30,
+    heat: opts.era === "ww2" || opts.era === "revwar" ? 62 : 18,
+    shark: false,
+    sharkJustOn: false,
+    flashpoint: false,
+    rareFired: [],
+    hooksFired: [],
+    lastRareTurn: -9,
+    delayed: [],
+    seq: 0,
+    phase: "orders",
+    underCurrent: (seed & 1) as 0 | 1,
+    quietMatch: seed % 5 === 0,
+    lastAnomalyTurn: -9,
+    debtEcho: null,
+    govSwitch: era.id === "openworld" ? true : era.id === "modern" ? !!opts.govSwitch : false,
+    wildcardVotes: {},
+    wildcardFired: [],
+    lastWildcardTurn: -99,
+  };
+  applyEraOpening(state, era);
+  if (opts.campaignId) {
+    const camp = campaignById(opts.campaignId);
+    camp?.apply(state);
+  }
+  state.crisis = pickCrisis(state);
+  emit(state, {
+    kind: "open",
+    title: "Match Open",
+    body: "The board is live.",
+    nationIds: era.powers.map((p) => p.id),
+    causes: [],
+    factors: [factor("opening tension", state.tension, "background")],
+    visibility: "public",
+    deltas: [],
+  });
+  return state;
+}
+
+function applyDelta(state: MatchState, nation: Nation, field: keyof Nation, d: number, cause: string, title: string, body: string, vis: GameEventVis = "public") {
+  const { from, to } = bump(nation, field, d);
+  if (from === to) return;
+  emit(state, {
+    kind: "delta",
+    title,
+    body,
+    nationIds: [nation.id],
+    causes: cause ? [cause] : [],
+    factors: [factor(String(field), to - from, "direct")],
+    visibility: vis,
+    deltas: [delta(nation.id, String(field), from, to)],
+  });
+}
+
+type GameEventVis = MatchState["log"][0]["visibility"];
+
+function applyOrder(state: MatchState, power: PowerId, order: Order, cause: string) {
+  const self = state.nations[power];
+  const fallback = state.players.find((p) => p.power !== power)?.power || Object.keys(state.nations)[0];
+  const targetId = (order.target || fallback) as NationId;
+  const target = state.nations[targetId] || state.nations[fallback];
+  const titleFor = (t: string) => `${self.short}: ${t}`;
+
+  if (order.type === "choice" && state.crisis && order.choiceId) {
+    applyChoice(state, power, state.crisis, order.choiceId, cause);
+    return;
+  }
+  if (order.type === "regime") {
+    applyRegimeOrder(state, power, order.choiceId);
+    return;
+  }
+  if (order.type === "wildcard") {
+    return;
+  }
+  if (order.type === "tariff") {
+    const cur = self.tariffs[target.id] || 8;
+    self.tariffs[target.id] = clamp(cur + 12);
+    applyDelta(state, self, "industry", 3, cause, titleFor("Tariff wall"), "Protected shops cheer. Importers do not.");
+    applyDelta(state, self, "inflation", 4, cause, titleFor("Price creep"), "Tariffs leak into shelf prices.");
+    applyDelta(state, target, "trade", -5, cause, `${target.short} trade hit`, "A market just got more expensive.");
+    state.hostility = clamp(state.hostility + 4);
+  } else if (order.type === "sanction") {
+    if (!self.sanctions.includes(target.id)) self.sanctions.push(target.id);
+    applyDelta(state, self, "sanctionsHeat", 8, cause, titleFor("Sanctions ink"), "The financial pipes narrow.");
+    applyDelta(state, target, "currency", -6, cause, `${target.short} currency stress`, "Settlement just got political.");
+    applyDelta(state, target, "trade", -6, cause, `${target.short} trade freeze`, "Cargo waits on lawyers.");
+    state.hostility = clamp(state.hostility + 6);
+  } else if (order.type === "invest") {
+    applyDelta(state, self, "treasury", -8, cause, titleFor("Industrial credit"), "Cash leaves. Cranes arrive later.");
+    applyDelta(state, self, "industry", 6, cause, titleFor("Capacity up"), "A line that might actually open.");
+    applyDelta(state, self, "productive", 5, cause, titleFor("Productive spend"), "Less paper, more plant.");
+    applyDelta(state, self, "reform", 6, cause, titleFor("Reform pulse"), "The rebuild gets louder.");
+  } else if (order.type === "energy") {
+    applyDelta(state, self, "treasury", -7, cause, titleFor("Grid spend"), "Kilowatts are a policy.");
+    applyDelta(state, self, "energy", 8, cause, titleFor("Energy up"), "The lights look less optional.");
+  } else if (order.type === "compute") {
+    applyDelta(state, self, "treasury", -7, cause, titleFor("Compute buy"), "Chips, halls, and a power bill.");
+    applyDelta(state, self, "compute", 7, cause, titleFor("Compute up"), "The labs get louder.");
+    applyDelta(state, self, "energy", -3, cause, titleFor("Grid draw"), "Intelligence is hungry.");
+  } else if (order.type === "mobilize") {
+    applyDelta(state, self, "readiness", 8, cause, titleFor("Mobilize"), "Trains move. Markets notice.");
+    applyDelta(state, self, "militarySpend", 6, cause, titleFor("War budget"), "Peace gets more expensive.");
+    state.tension = clamp(state.tension + 7);
+  } else if (order.type === "negotiate") {
+    applyDelta(state, self, "legitimacy", 3, cause, titleFor("Talks"), "A channel stays open.");
+    state.tension = clamp(state.tension - 8);
+    state.hostility = clamp(state.hostility - 6);
+    if (state.era === "ufo1947") {
+      applyDelta(state, self, "legitimacy", 6, cause, titleFor("WEATHER BALLOON"), "The official story holds. For now.");
+      applyDelta(state, self, "intel", 2, cause, titleFor("COVER STORY"), "The real photo stays in a drawer.");
+    }
+  } else if (order.type === "aid") {
+    applyDelta(state, self, "treasury", -6, cause, titleFor("Aid package"), "Influence with a receipt.");
+    if (target.kind === "neutral") {
+      target.lean[power] = clamp((target.lean[power] || 40) + 10);
+      applyDelta(state, target, "prosperity", 4, cause, `${target.short} takes aid`, "A neutral counts the crates.");
+    }
+    if (state.era === "ww2") {
+      applyDelta(state, self, "navy", 3, cause, titleFor("LEND-LEASE CONVOY"), "Crates cross the Atlantic.");
+      if (target.kind === "power") applyDelta(state, target, "readiness", 3, cause, `${target.short} LEND-LEASE`, "Allied shelves fill.");
+    }
+    if (state.era === "revwar" && state.nations.france) {
+      state.nations.france.lean[power] = clamp((state.nations.france.lean[power] || 40) + 8);
+      applyDelta(state, self, "navy", 3, cause, titleFor("FRENCH FLEET"), "A European sail joins the argument.");
+    }
+  } else if (order.type === "intel") {
+    applyDelta(state, self, "intel", 8, cause, titleFor("Intel push"), "More ears. Not perfect ears.", power);
+    if (state.era === "ww2") applyDelta(state, target, "readiness", -3, cause, `${target.short} CIPHER READ`, "Someone heard tomorrow's order.");
+    if (state.era === "revwar") applyDelta(state, target, "intel", -3, cause, `${target.short} CULPER LEAK`, "A quiet ring just got louder.");
+    if (state.era === "ufo1947") applyDelta(state, self, "compute", 4, cause, titleFor("HANGAR 18"), "The night shift saw something. They will not say what.");
+  } else if (order.type === "rates") {
+    applyDelta(state, self, "currency", 6, cause, titleFor("Rate hike"), "Money defends itself.");
+    applyDelta(state, self, "inflation", -5, cause, titleFor("Inflation cools"), "Credit gets prouder.");
+    applyDelta(state, self, "prosperity", -3, cause, titleFor("Growth pinch"), "Loans cost more.");
+  } else if (order.type === "stimulus") {
+    applyDelta(state, self, "treasury", -8, cause, titleFor("Stimulus"), "Cash hits the street.");
+    applyDelta(state, self, "prosperity", 5, cause, titleFor("Demand up"), "Shops notice.");
+    applyDelta(state, self, "debt", 5, cause, titleFor("Debt up"), "Tomorrow gets a bill.");
+    applyDelta(state, self, "inflation", 3, cause, titleFor("Heat"), "Prices follow the spending.");
+  } else if (order.type === "research") {
+    applyDelta(state, self, "compute", 4, cause, titleFor("Research"), "A lab stays late.");
+    applyDelta(state, self, "techDep", -3, cause, titleFor("Less dependence"), "A local substitute appears.");
+    if (state.era === "ufo1947") {
+      applyDelta(state, self, "air", 8, cause, titleFor("SAUCER DRIVE"), "The hangar coffee is now a weapons program.");
+      applyDelta(state, self, "space", 10, cause, titleFor("REVERSE ENGINEER"), "Faster than a weather balloon. Barely legal.");
+    }
+  } else if (order.type === "mediate") {
+    state.tension = clamp(state.tension - 6);
+    applyDelta(state, self, "legitimacy", 2, cause, titleFor("Mediation"), "Someone has to hold the coats.");
+  } else if (order.type === "strike" || order.type === "blockade" || order.type === "airstrike" || order.type === "missile") {
+    resolveBattle(state, power, target.id, order.type === "blockade" ? "blockade" : order.type === "airstrike" || order.type === "missile" ? "airstrike" : "clash", cause);
+  } else if (order.type === "fortify") {
+    applyWarAbility(state, power, target.id, "defend", cause);
+  } else if (order.type === "oil") {
+    applyDelta(state, self, "oil", 8, cause, titleFor("OIL"), "Tankers, fields, and a louder engine.");
+    applyDelta(state, self, "energy", 6, cause, titleFor("Grid fed"), "Power follows the barrel.");
+    applyDelta(state, target, "oil", -5, cause, `${target.short} OIL PINCH`, "Your rival feels the barrel this round.");
+    applyDelta(state, target, "gdp", -3, cause, `${target.short} GDP HIT`, "Factories price the fuel.");
+  } else if (order.type === "chips") {
+    applyDelta(state, self, "chips", 8, cause, titleFor("MICROCHIPS"), "Fabs wake up.");
+    applyDelta(state, self, "compute", 5, cause, titleFor("Compute"), "The labs get silicon.");
+    applyDelta(state, target, "chips", -4, cause, `${target.short} CHIP SQUEEZE`, "Their next gadget just got political.");
+  } else if (order.type === "earths") {
+    applyDelta(state, self, "rareEarths", 7, cause, titleFor("RARE EARTHS"), "Magnets, motors, missiles.");
+    applyDelta(state, target, "rareEarths", -8, cause, `${target.short} EARTHS CHOKED`, "Their chips, jets, and cars all cough.");
+    applyDelta(state, target, "chips", -6, cause, `${target.short} CHIPS STARVE`, "No rare earths, no clean wafers.");
+    applyDelta(state, target, "air", -4, cause, `${target.short} AIR FORCE GROUNDED`, "Spare parts stop being boring.");
+    applyDelta(state, target, "industry", -4, cause, `${target.short} LINES SLOW`, "The floor waits on a mineral.");
+  } else if (order.type === "gold") {
+    applyDelta(state, self, "gold", 7, cause, titleFor("GOLD"), "The vault looks serious.");
+    applyDelta(state, self, "currency", 4, cause, titleFor("Money firms"), "Gold still talks.");
+    applyDelta(state, target, "currency", -3, cause, `${target.short} CURRENCY TWITCH`, "A rival vault just got louder.");
+  } else if (order.type === "gdp") {
+    applyDelta(state, self, "gdp", 7, cause, titleFor("GDP PUSH"), "Shops, wages, and a louder number.");
+    applyDelta(state, self, "prosperity", 4, cause, titleFor("Street heat"), "People feel the spend.");
+    applyDelta(state, self, "debt", 4, cause, titleFor("Bill later"), "Growth borrowed a chair.");
+    applyDelta(state, target, "trade", -2, cause, `${target.short} MARKET SHARE`, "Your boom ate their export lunch.");
+  } else if (order.type === "grain") {
+    applyDelta(state, self, "grain", 8, cause, titleFor("GRAIN"), "Silos fill.");
+    applyDelta(state, self, "oil", 4, cause, titleFor("OIL"), "The same convoys carry fuel.");
+    applyDelta(state, self, "food", 5, cause, titleFor("Bread"), "The shelf looks calmer.");
+    applyDelta(state, target, "grain", -7, cause, `${target.short} GRAIN SHOCK`, "Their bakeries do the math.");
+    applyDelta(state, target, "unrest", 5, cause, `${target.short} STREET HEAT`, "Empty flour is a protest.");
+  } else if (order.type === "meat") {
+    applyDelta(state, self, "meat", 7, cause, titleFor("MEAT"), "Cold storage hums.");
+    applyDelta(state, target, "meat", -6, cause, `${target.short} MEAT SQUEEZE`, "Dinner just became foreign policy.");
+    applyDelta(state, target, "legitimacy", -3, cause, `${target.short} KITCHEN VOTE`, "The public notices the plate.");
+    if (state.era === "ufo1947") {
+      applyDelta(state, target, "meat", -10, cause, `${target.short} CATTLE GONE`, "The prize herd is now a beam of light.");
+      applyDelta(state, target, "unrest", 8, cause, `${target.short} FLOATING COWS`, "Farmers do not find this funny.");
+    }
+  } else if (order.type === "vaccines") {
+    applyDelta(state, self, "vaccines", 8, cause, titleFor("VACCINES"), "Cold chain, then calm.");
+    applyDelta(state, self, "legitimacy", 4, cause, titleFor("Public calm"), "Needles beat speeches.");
+    applyDelta(state, target, "vaccines", -3, cause, `${target.short} DOSE GAP`, "Their clinics watch your trucks.");
+  } else if (order.type === "cures") {
+    applyDelta(state, self, "cures", 8, cause, titleFor("CURES"), "A lab finishes something that matters.");
+    applyDelta(state, self, "prosperity", 3, cause, titleFor("Hope"), "Hospitals exhale.");
+    applyDelta(state, target, "legitimacy", -3, cause, `${target.short} CURE ENVY`, "Their voters ask why not here.");
+  } else if (order.type === "meds") {
+    applyDelta(state, self, "meds", 8, cause, titleFor("MEDS"), "Pharmacies stop rationing.");
+    applyDelta(state, target, "meds", -5, cause, `${target.short} MEDS SHORT`, "A patent, a port, a panic.");
+    applyDelta(state, target, "unrest", 3, cause, `${target.short} CLINIC LINE`, "The queue becomes politics.");
+  } else if (order.type === "ai") {
+    applyDelta(state, self, "ai", 8, cause, titleFor("AI"), "The model wakes hungry.");
+    applyDelta(state, self, "compute", 4, cause, titleFor("Compute draw"), "Intelligence wants a warehouse.");
+    applyDelta(state, self, "oil", -3, cause, titleFor("Power bill"), "AI eats electricity.");
+    applyDelta(state, target, "ai", -3, cause, `${target.short} AI GAP`, "Their labs read your press release.");
+  } else if (order.type === "army" || order.type === "raise") {
+    applyDelta(state, self, "army", 10, cause, titleFor("RAISE DIVISIONS"), "The yard prints units like a factory game.");
+    applyDelta(state, self, "troops", 220, cause, titleFor("NEW FORMATIONS"), "Armor, infantry, and a fuel bill — ready this turn.");
+    applyDelta(state, self, "readiness", 7, cause, titleFor("HOT READY"), "They can march tonight.");
+    applyDelta(state, self, "treasury", -5, cause, titleFor("RUSH BUILD"), "Speed costs gold.");
+    applyDelta(state, target, "army", -2, cause, `${target.short} BORDER MATH`, "They count your divisions.");
+    state.tension = clamp(state.tension + 5);
+  } else if (order.type === "navy") {
+    applyDelta(state, self, "navy", 8, cause, titleFor("NAVY YARD"), "Hulls leave the slipway this turn.");
+    applyDelta(state, self, "naval", 6, cause, titleFor("Sea power"), "Lanes get opinionated.");
+    if (target.id !== self.id) {
+      applyDelta(state, target, "trade", -6, cause, `${target.short} SEA LANES`, "Their cargo starts taking the long way.");
+      applyDelta(state, target, "oil", -3, cause, `${target.short} TANKER RISK`, "Insurance writes the headline.");
+      resolveBattle(state, power, target.id, "blockade", cause);
+    }
+  } else if (order.type === "air") {
+    applyDelta(state, self, "air", 8, cause, titleFor("JET LINE"), "Wings roll off the line tonight.");
+    if (target.id !== self.id) {
+      applyDelta(state, target, "air", -4, cause, `${target.short} SKY PRESSURE`, "Their runways go on alert.");
+      applyDelta(state, target, "gdp", -3, cause, `${target.short} MARKET FLINCH`, "Air raid sirens are bad for shops.");
+      resolveBattle(state, power, target.id, "airstrike", cause);
+    }
+  } else if (WAR_TYPES.has(order.type) && order.type !== "mobilize" && order.type !== "strike" && order.type !== "blockade" && order.type !== "airstrike" && order.type !== "air") {
+    applyWarAbility(state, power, target.id, order.type, cause);
+    if (state.era === "ufo1947" && order.type === "defend") {
+      applyDelta(state, self, "intel", 4, cause, titleFor("TIN-FOIL JAMMER"), "The saucers hate the fashion. It works.");
+    }
+  } else if (order.type === "space") {
+    applyDelta(state, self, "space", 8, cause, titleFor("SPACE FORCE"), "Eyes upstairs.");
+    applyDelta(state, self, "intel", 5, cause, titleFor("Orbital watch"), "Fewer surprises, louder rivals.");
+    applyDelta(state, target, "intel", -4, cause, `${target.short} BLIND SPOT`, "Their picture of you just glitched.");
+    applyDelta(state, target, "space", -3, cause, `${target.short} ORBIT DENIED`, "A satellite files a complaint.");
+  } else if (order.type === "cultural") {
+    applyDelta(state, self, "legitimacy", 3, cause, titleFor("CULTURE PUSH"), "Films, students, and a louder story.");
+    applyDelta(state, target, "legitimacy", -4, cause, `${target.short} NARRATIVE HIT`, "Their public starts repeating your line.");
+    if (target.kind === "neutral") target.lean[power] = clamp((target.lean[power] || 40) + 6);
+    state.hostility = clamp(state.hostility + 3);
+    if (state.era === "ufo1947") {
+      applyDelta(state, self, "treasury", -4, cause, titleFor("TABLOID BRIBE"), "Tomorrow's paper is today's invoice.");
+      applyDelta(state, self, "legitimacy", 5, cause, titleFor("PRESS OFFICE"), "The public gets swamp gas. For now.");
+    }
+  } else if (order.type === "lawfare") {
+    applyDelta(state, target, "trade", -5, cause, `${target.short} LAWFARE`, "Courts, filings, and frozen cargo.");
+    applyDelta(state, target, "currency", -3, cause, `${target.short} LEGAL RISK`, "Lawyers just became a weapon.");
+    applyDelta(state, self, "legitimacy", -1, cause, titleFor("Lawfare cost"), "Even a winning case looks sharp.");
+    state.hostility = clamp(state.hostility + 5);
+  } else if (order.type === "ngo") {
+    applyDelta(state, self, "treasury", -4, cause, titleFor("NGO LANE"), "Soft power with a budget line.");
+    applyDelta(state, target, "prosperity", 3, cause, `${target.short} CIVIL AID`, "Clinics and classrooms notice.");
+    if (target.kind === "neutral") target.lean[power] = clamp((target.lean[power] || 40) + 8);
+    applyDelta(state, self, "legitimacy", 2, cause, titleFor("Good press"), "The cameras like a convoy.");
+  }
+}
+
+function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choiceId: string, cause: string) {
+  const self = state.nations[power];
+  const choice = card.choices.find((c) => c.id === choiceId) || card.choices[0];
+  if (isDossier(card.id)) {
+    applyDossierChoice(state, power, card.id, choiceId, cause);
+    if (card.source === "rare" && !state.rareFired.includes(card.id)) {
+      state.rareFired.push(card.id);
+      state.lastRareTurn = state.turn;
+    }
+    emit(state, {
+      kind: "choice",
+      title: card.title,
+      body: `${self.short} chose: ${choice.label}`,
+      nationIds: [power],
+      causes: cause ? [cause] : [],
+      factors: [factor(choice.hint, 0, "direct")],
+      visibility: "public",
+      deltas: [],
+    });
+    return;
+  }
+  const good = choiceId === card.choices[0].id;
+  const mid = choiceId === card.choices[1]?.id;
+  if (good) {
+    applyDelta(state, self, "legitimacy", 4, cause, card.title, choice.label);
+    applyDelta(state, self, "prosperity", 2, cause, card.title, "The first path pays a little.");
+  } else if (mid) {
+    applyDelta(state, self, "treasury", -4, cause, card.title, choice.label);
+    applyDelta(state, self, "trade", 3, cause, card.title, "A compromise with a receipt.");
+  } else {
+    applyDelta(state, self, "sovereignty", 4, cause, card.title, choice.label);
+    applyDelta(state, self, "unrest", 3, cause, card.title, "Independence has a mood.");
+  }
+  if (card.id === "currency" || card.id === "bond" || card.id === "hook-bond") {
+    if (choiceId === "rates" || choiceId === "hike") applyDelta(state, self, "currency", 5, cause, "Rates answer the spiral", choice.hint);
+    if (choiceId === "retaliate" || choiceId === "blame") state.hostility = clamp(state.hostility + 8);
+  }
+  applyEraChoice(state, power, card.id, choiceId, cause);
+  applyScenarioChoice(state, power, card.id, choiceId, cause);
+  if (card.source === "rare" && !state.rareFired.includes(card.id)) {
+    state.rareFired.push(card.id);
+    state.lastRareTurn = state.turn;
+  }
+  if (card.source === "hook" && !state.hooksFired.includes(card.id)) state.hooksFired.push(card.id);
+  emit(state, {
+    kind: "choice",
+    title: card.title,
+    body: `${self.short} chose: ${choice.label}`,
+    nationIds: [power],
+    causes: cause ? [cause] : [],
+    factors: [factor(choice.hint, 0, "direct")],
+    visibility: "public",
+    deltas: [],
+  });
+}
+
+function applyEraChoice(state: MatchState, power: PowerId, cardId: string, choiceId: string, cause: string) {
+  const self = state.nations[power];
+  const rivalId = state.players.find((p) => p.power !== power)?.power;
+  const rival = rivalId ? state.nations[rivalId] : null;
+  const bumpSelf = (field: keyof Nation, d: number, title: string) => applyDelta(state, self, field, d, cause, title, choiceId);
+  const bumpRival = (field: keyof Nation, d: number, title: string) => { if (rival) applyDelta(state, rival, field, d, cause, title, choiceId); };
+  const neutrals = Object.values(state.nations).filter((n) => n.kind === "neutral");
+
+  if (state.era === "ufo1947") {
+    if (choiceId === "print" || choiceId === "balloon" || choiceId === "weather") { bumpSelf("legitimacy", 6, "COVER STORY"); bumpSelf("intel", 2, "FILE CLOSED"); }
+    if (choiceId === "bury" || choiceId === "move") { bumpSelf("intel", 6, "HANGAR QUIET"); bumpSelf("legitimacy", -4, "SOMEONE SAW THE TRUCK"); }
+    if (choiceId === "talk" || choiceId === "invite" || choiceId === "open") { bumpSelf("unrest", 6, "THE TOWN TALKS"); state.tension = clamp(state.tension + 6); }
+    if (choiceId === "scramble" || choiceId === "shoot") { bumpSelf("air", 4, "SCRAMBLE"); state.tension = clamp(state.tension + 8); }
+    if (choiceId === "pay") { bumpSelf("treasury", -6, "RANCHER CHECK"); if (state.nations.roswell) state.nations.roswell.lean[power] = clamp((state.nations.roswell.lean[power] || 40) + 10); }
+    if (choiceId === "study") { bumpSelf("compute", 6, "CROP CIRCLE MATH"); }
+    if (choiceId === "gift") { bumpSelf("legitimacy", 3, "OFFICIAL BALLOON"); state.tension = clamp(state.tension - 4); }
+    return;
+  }
+
+  if (cardId === "enigma-leak") {
+    if (choiceId === "ambush") { bumpSelf("intel", 8, "ENIGMA AMBUSH"); bumpSelf("readiness", 6, "Caught them moving"); bumpRival("readiness", -5, "Cipher burned"); }
+    if (choiceId === "trap") { bumpSelf("intel", 5, "BREAK HELD"); later(state, power, "readiness", 8, "DECISIVE TRAP", "The saved break finally springs."); }
+    if (choiceId === "fake") { bumpSelf("intel", 3, "PLANTED STORY"); for (const n of neutrals) n.lean[power] = clamp((n.lean[power] || 40) + 8); }
+  }
+  if (cardId === "lend-lease") {
+    if (choiceId === "escort") { bumpSelf("navy", 6, "CONVOY ESCORT"); bumpSelf("gdp", 4, "LANES HOLD"); bumpSelf("legitimacy", 3, "ALLIED MORALE"); }
+    if (choiceId === "factories") { bumpSelf("army", 5, "FACTORY SURGE"); bumpSelf("air", 5, "WINGS FIRST"); bumpSelf("industry", 4, "HOME PLANTS"); }
+    if (choiceId === "bases") { bumpSelf("gold", 8, "BASES FOR GOLD"); bumpSelf("legitimacy", -4, "ALLY TRUST DROPS"); }
+  }
+  if (cardId === "barbarossa-winter") {
+    if (choiceId === "capital") { bumpSelf("army", -6, "WINTER BILL"); bumpSelf("readiness", 4, "CAPITAL DRIVE"); bumpRival("legitimacy", -4, "CAPITAL SHOCK"); state.tension = clamp(state.tension + 8); }
+    if (choiceId === "dig") { bumpSelf("readiness", 8, "WINTER DIG-IN"); bumpSelf("army", 2, "LINE HOLDS"); }
+    if (choiceId === "oil") { bumpSelf("oil", 8, "SOUTHERN OIL"); bumpSelf("energy", 5, "FUEL FOR ARMOR"); }
+  }
+  if (cardId === "carrier-gambit") {
+    if (choiceId === "strike" && rival) resolveBattle(state, power, rival.id, "blockade", cause);
+    if (choiceId === "tankers") { bumpRival("oil", -8, "TANKERS HIT"); bumpRival("navy", -5, "FLEET STARVED"); }
+    if (choiceId === "airfields") { bumpSelf("air", 6, "ISLAND FIELDS"); bumpSelf("readiness", 4, "RING HELD"); }
+  }
+  if (cardId === "manhattan") {
+    if (choiceId === "finish") { bumpSelf("gdp", -8, "BOMB BUDGET"); bumpSelf("gold", -6, "LAB GOLD"); bumpSelf("compute", 8, "RACE LEAD"); later(state, power, "readiness", 10, "SUPERWEAPON EDGE", "The race tilts."); }
+    if (choiceId === "raidlabs") { bumpRival("compute", -6, "HEAVY WATER HIT"); bumpSelf("intel", -3, "RAID COST"); }
+    if (choiceId === "peace") { state.tension = clamp(state.tension - 10); bumpSelf("legitimacy", -2, "EARLY PEACE TALK"); }
+  }
+  if (cardId === "camps-file") {
+    if (choiceId === "expose") { bumpRival("legitimacy", -14, "THE CAMPS NAMED"); bumpSelf("intel", -4, "SOURCE RISK"); state.hostility = clamp(state.hostility + 8); }
+    if (choiceId === "bury") { bumpSelf("readiness", 4, "STAFF STAYS ON THE FRONT"); bumpSelf("legitimacy", -6, "THE FILE WAITS"); }
+    if (choiceId === "flip") { state.tension = clamp(state.tension - 6); bumpSelf("legitimacy", -4, "UGLY LEVERAGE"); }
+  }
+  if (cardId === "katyn-file") {
+    if (choiceId === "expose") { bumpRival("legitimacy", -8, "KATYN NAMED"); bumpSelf("legitimacy", 3, "RECORD KEPT"); if (state.nations.ussr) state.nations.ussr.lean[power] = clamp((state.nations.ussr.lean[power] || 40) - 12); }
+    if (choiceId === "bury") { bumpSelf("readiness", 3, "ALLIANCE HOLDS"); bumpSelf("intel", 2, "FILE IN THE ARCHIVE"); }
+    if (choiceId === "flip") { bumpSelf("intel", 4, "FOG AS POLICY"); bumpSelf("legitimacy", -3, "NOBODY LOOKS CLEAN"); }
+  }
+  if (cardId === "juno-scheldt") {
+    const can = state.nations.can;
+    if (choiceId === "expose") { bumpSelf("readiness", 6, "JUNO COMMIT"); bumpSelf("army", 4, "1ST CANADIAN ARMY"); if (can) { applyDelta(state, can, "readiness", 8, cause, "CANADA ON THE BEACH", "Juno, then the polder."); applyDelta(state, can, "legitimacy", 5, cause, "HEAVY HITTERS", "The Scheldt is a Canadian problem with an Allied answer."); } }
+    if (choiceId === "flip") { bumpSelf("navy", 6, "ATLANTIC ESCORTS"); if (can) applyDelta(state, can, "naval", 6, cause, "RCN RUN", "The convoys live."); }
+    if (choiceId === "bury") { bumpSelf("army", 3, "BORROWED RESERVE"); bumpSelf("legitimacy", -2, "SOMEONE ELSE'S HEADLINE"); }
+  }
+  if (cardId === "delaware") {
+    if (choiceId === "raid") { bumpSelf("legitimacy", 8, "DELAWARE LEGEND"); bumpSelf("army", 5, "WINTER STRIKE"); bumpSelf("readiness", 4, "MORALE SURGES"); }
+    if (choiceId === "powder") { bumpSelf("food", 5, "POWDER SAVED"); bumpSelf("grain", 4, "SPRING STORES"); bumpSelf("legitimacy", -4, "CAMP GRUMBLES"); }
+    if (choiceId === "depots") { bumpSelf("gold", 6, "DEPOT RAID"); bumpSelf("food", 4, "COATS AND STORES"); }
+  }
+  if (cardId === "franklin") {
+    const france = state.nations.france;
+    if (choiceId === "france" && france) { france.lean.patriots = clamp((france.lean.patriots || 40) + 16); bumpSelf("navy", 5, "FRENCH SAILS"); bumpSelf("gold", 5, "FRENCH CREDIT"); bumpSelf("debt", 4, "FOREIGN DEBT"); }
+    if (choiceId === "iberia") { bumpSelf("readiness", 4, "GUNPOWDER LOANS"); if (state.nations.spain) state.nations.spain.lean.patriots = clamp((state.nations.spain.lean.patriots || 40) + 8); if (state.nations.dutch) state.nations.dutch.lean.patriots = clamp((state.nations.dutch.lean.patriots || 40) + 8); }
+    if (choiceId === "alone") { bumpSelf("legitimacy", 6, "SELF RELIANT"); bumpSelf("debt", -3, "NO NEW LOANS"); }
+  }
+  if (cardId === "press-war") {
+    if (choiceId === "broadside") { bumpSelf("legitimacy", 5, "BROADSIDES"); for (const n of neutrals) n.lean[power] = clamp((n.lean[power] || 40) + 6); state.tension = clamp(state.tension + 5); }
+    if (choiceId === "amnesty") { bumpSelf("unrest", -6, "AMNESTY"); bumpSelf("gold", 4, "TAX RELIEF HOLDS"); }
+    if (choiceId === "spies") { bumpSelf("intel", 7, "SPY RINGS"); bumpSelf("legitimacy", -2, "THIN TRUST"); }
+  }
+  if (cardId === "arnold") {
+    if (choiceId === "trap") { bumpSelf("intel", 6, "FAKE PLANS"); bumpSelf("readiness", 5, "TRAP SET"); }
+    if (choiceId === "purge") { bumpSelf("intel", 4, "LOYALTY PURGE"); bumpSelf("legitimacy", -5, "MORALE HIT"); }
+    if (choiceId === "bribe") { bumpSelf("gold", -6, "OFFICER BRIBES"); bumpRival("intel", -4, "STAFF WOBBLES"); }
+  }
+  if (cardId === "yorktown") {
+    if (choiceId === "trap" && rival) resolveBattle(state, power, rival.id, "blockade", cause);
+    if (choiceId === "breakout") { bumpSelf("army", -5, "BREAKOUT BILL"); bumpSelf("readiness", 3, "SIEGE CRACKS"); }
+    if (choiceId === "terms") { state.tension = clamp(state.tension - 12); bumpSelf("legitimacy", 3, "GENEROUS TERMS"); }
+  }
+}
+
+function later(state: MatchState, nationId: string, field: keyof Nation, delta: number, title: string, body: string) {
+  state.delayed.push({ turn: state.turn + 2, eventId: "scenario", apply: "delta", nationId, field, delta, title, body });
+}
+
+function applyScenarioChoice(state: MatchState, power: PowerId, cardId: string, choiceId: string, cause: string) {
+  const def = scenarioById(cardId);
+  if (!def) return;
+  const self = state.nations[power];
+  const rivalId = state.players.find((p) => p.power !== power)?.power;
+  const rival = rivalId ? state.nations[rivalId] : null;
+  const bumpSelf = (field: keyof Nation, d: number, title: string) => applyDelta(state, self, field, d, cause, title, choiceId);
+  const bumpRival = (field: keyof Nation, d: number, title: string) => { if (rival) applyDelta(state, rival, field, d, cause, title, choiceId); };
+  const neutrals = Object.values(state.nations).filter((n) => n.kind === "neutral");
+  const luck = nextRng(state);
+
+  if (cardId === "meat-panic") {
+    if (choiceId === "imports") { bumpSelf("meat", 8, "Emergency meat"); bumpSelf("currency", -6, "Reserve drain"); bumpRival("meat", -3, "Shared herds"); }
+    if (choiceId === "recover") { bumpSelf("treasury", -7, "Herd recovery"); later(state, power, "meat", 8, "HERDS RETURN", "The expensive recovery starts paying."); }
+    if (choiceId === "alts") { bumpSelf("food", 5, "Alt protein"); bumpSelf("unrest", 4, "Consumer backlash"); later(state, power, "grain", 3, "NEW FOOD TECH", "Labs feed the gap."); }
+    if (self.meat < 30) later(state, power, "grain", -5, "MEAT SHOCK HITS GRAIN", "Bakeries feel the protein panic.");
+  }
+  if (cardId === "oil-mirage") {
+    if (choiceId === "invest") {
+      bumpSelf("treasury", -8, "Oil bet");
+      if (luck > 0.45) { bumpSelf("oil", 10, "Real barrels"); if (power === "prc") bumpSelf("industry", 4, "Factory fuel"); if (power === "usa") bumpSelf("prosperity", 3, "Cheaper fill-ups"); if (power === "eu") bumpSelf("energy", 4, "Coalition heat"); if (power === "rus") bumpSelf("currency", -3, "Export squeeze"); }
+      else { bumpSelf("currency", -5, "Lake, not oil"); bumpSelf("legitimacy", -3, "Who approved the map"); }
+    }
+    if (choiceId === "verify") { bumpSelf("intel", 4, "Survey check"); bumpRival("oil", 3, "Rival grabbed a lease"); }
+    if (choiceId === "alts") { bumpSelf("energy", 5, "Alt power"); bumpSelf("treasury", -5, "Slow independence"); later(state, power, "importDep", -4, "LESS IMPORTED FUEL", "The long bet starts working."); }
+  }
+  if (cardId === "traffic-jam") {
+    if (choiceId === "routes") { bumpSelf("trade", 7, "Emergency routes"); bumpSelf("treasury", -5, "Freight bill"); }
+    if (choiceId === "access") { bumpSelf("trade", 5, "Corridor deal"); bumpSelf("sovereignty", -3, "Concessions"); bumpSelf("legitimacy", 2, "Talks worked"); }
+    if (choiceId === "domestic") { bumpSelf("importDep", -4, "Home supply"); bumpSelf("trade", -3, "Shelves wait"); later(state, power, "industry", 5, "DOMESTIC LINES", "Replacement industry arrives late."); }
+    if (self.trade < 35) { bumpSelf("meds", -4, "Clinic cargo stuck"); bumpSelf("grain", -4, "Grain stuck"); }
+    for (const n of neutrals) n.lean[power] = clamp((n.lean[power] || 40) + (choiceId === "access" ? 3 : 1));
+  }
+  if (cardId === "billion-cure") {
+    if (choiceId === "buy") { bumpSelf("cures", 8, "Bought rights"); bumpSelf("treasury", -9, "Patent bill"); bumpRival("cures", -3, "Locked out"); }
+    if (choiceId === "share") { bumpSelf("cures", 5, "Shared plant"); bumpSelf("legitimacy", 4, "Broad access"); bumpRival("cures", 3, "Shared science"); }
+    if (choiceId === "compete") { bumpSelf("compute", 4, "Rival lab"); later(state, power, "cures", luck > 0.4 ? 7 : -2, "COMPETING CURE", luck > 0.4 ? "The backup lab delivers." : "The backup lab stalls."); }
+    if (choiceId !== "share" && luck < 0.35) later(state, power, "meds", -4, "PATENT DELAY", "Lawyers hold the doses.");
+  }
+  if (cardId === "moon-business") {
+    if (choiceId === "finance") { bumpSelf("treasury", -8, "Lunar bet"); bumpSelf("space", 4, "Moon shot"); later(state, power, "rareEarths", luck > 0.5 ? 8 : -3, "LUNAR ORE", luck > 0.5 ? "The first shipment lands." : "The moon company folds."); }
+    if (choiceId === "treaty") { bumpSelf("rareEarths", 4, "Shared rocks"); bumpSelf("legitimacy", 3, "Space treaty"); bumpRival("rareEarths", 2, "Treaty share"); }
+    if (choiceId === "earth") { bumpSelf("rareEarths", 6, "Earth mines"); bumpSelf("energy", -2, "Mine power"); }
+  }
+  if (cardId === "debt-forgiveness") {
+    if (choiceId === "embrace") { bumpSelf("debt", -10, "Breathing room"); bumpSelf("currency", -4, "Credibility risk"); later(state, power, state.underCurrent === 0 ? "industry" : "debt", state.underCurrent === 0 ? 6 : 8, "DEBT AFTERMATH", state.underCurrent === 0 ? "Productive room appears." : "The vanished paper returns as a new bill."); }
+    if (choiceId === "audit") { bumpSelf("intel", 5, "Audit"); bumpSelf("currency", -3, "Market wait"); later(state, power, "financeShare", 3, "AUDIT LANDS", "The books get a second look."); }
+    if (choiceId === "contracts") { bumpSelf("financeShare", 4, "Contracts held"); bumpSelf("debt", 3, "Old burden"); bumpSelf("legitimacy", -2, "No relief"); }
+  }
+  if (cardId === "world-authority") {
+    if (choiceId === "join") { bumpSelf("trade", 5, "Authority access"); bumpSelf("sovereignty", -6, "Shared rule"); if (power === "eu") bumpSelf("cohesion", -3, "Members split"); bumpRival("legitimacy", 2, "Counter-club"); }
+    if (choiceId === "reject") { bumpSelf("sovereignty", 6, "Kept the flag"); bumpSelf("trade", -4, "Outside the club"); }
+    if (choiceId === "limited") { bumpSelf("legitimacy", 3, "Limited treaty"); bumpSelf("trade", 2, "Slow coordination"); }
+  }
+  if (cardId === "ai-control") {
+    if (choiceId === "oversee") { bumpSelf("ai", -3, "Compliance drag"); bumpSelf("legitimacy", 4, "Safeguards"); bumpSelf("compute", -2, "Lab paperwork"); }
+    if (choiceId === "open") { bumpSelf("ai", 6, "Open race"); bumpSelf("unrest", 4, "Public worry"); bumpRival("ai", 2, "Rival copies the pace"); }
+    if (choiceId === "verify") { bumpSelf("intel", 4, "Shared tests"); later(state, power, "ai", 3, "STANDARDS LAND", "Verification finally ships."); }
+  }
+  if (cardId === "alliance-ultimatum") {
+    if (choiceId === "rearm") { bumpSelf("readiness", 6, "Allied rearm"); bumpSelf("militarySpend", 6, "Defense bill"); state.tension = clamp(state.tension + 6); }
+    if (choiceId === "guarantee") { bumpSelf("treasury", -6, "Guarantee cost"); bumpSelf("legitimacy", 3, "Alliance holds"); if (power === "usa") bumpSelf("debt", 3, "Burden stays"); }
+    if (choiceId === "renego") { bumpSelf("sovereignty", 3, "Flexible deal"); bumpSelf("readiness", -3, "Fuzzy deterrence"); bumpRival("readiness", 2, "Rival courts the unhappy"); }
+  }
+  if (cardId === "economic-divorce") {
+    if (choiceId === "rebuild") { bumpSelf("industry", 5, "Home industry"); bumpSelf("prosperity", -4, "Transition pain"); bumpSelf("importDep", -5, "Less dependence"); later(state, power, "chips", 4, "HOME FABS", "Replacement plants start."); }
+    if (choiceId === "trade") { bumpSelf("trade", 6, "Open lanes"); bumpSelf("importDep", 3, "Still dependent"); bumpRival("trade", 2, "Rival uses the lanes"); }
+    if (choiceId === "partners") { bumpSelf("trade", 3, "Trusted partners"); for (const n of neutrals) n.lean[power] = clamp((n.lean[power] || 40) + 4); bumpSelf("treasury", -3, "Diplomacy bill"); }
+    if (power === "prc") bumpSelf("industry", choiceId === "rebuild" ? 2 : -2, "Export machine");
+    if (power === "rus") bumpSelf("energy", choiceId === "partners" ? 2 : -2, "Resource buyer");
+  }
+
+  const good = choiceId === def.choices[0].id || luck > 0.55;
+  state.headlines = [good ? def.headlines[1] : def.headlines[0], def.title, good ? def.best : def.disaster].slice(0, 3);
+}
+
+function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, type: Order["type"], cause: string) {
+  const self = state.nations[power];
+  const target = state.nations[targetId] || self;
+  const titleFor = (t: string) => `${self.short}: ${t}`;
+  if (type === "reserves") {
+    applyDelta(state, self, "reserves", -80, cause, titleFor("CALL-UP"), "The bench empties.");
+    applyDelta(state, self, "readiness", 8, cause, titleFor("MOBILIZE RESERVES"), "More ready units.");
+    applyDelta(state, self, "industry", -3, cause, titleFor("EMPTY SHIFTS"), "Factories lose hands.");
+    applyDelta(state, self, "treasury", -4, cause, titleFor("CALL-UP BILL"), "Peace gets expensive.");
+    state.tension = clamp(state.tension + 5);
+  } else if (type === "defend") {
+    applyDelta(state, self, "readiness", 5, cause, titleFor("DEFENSIVE POSTURE"), "The line thickens.");
+    applyDelta(state, self, "army", -2, cause, titleFor("LESS FLEX"), "Offense waits.");
+  } else if (type === "navpatrol") {
+    applyDelta(state, self, "navy", 4, cause, titleFor("NAVAL PATROL"), "Hulls watch the lanes.");
+    applyDelta(state, self, "trade", 3, cause, titleFor("SEA SECURITY"), "Cargo breathes.");
+    applyDelta(state, self, "oil", -3, cause, titleFor("PATROL FUEL"), "The sea drinks diesel.");
+    applyDelta(state, self, "treasury", -3, cause, titleFor("PATROL COST"), "Presence has a bill.");
+  } else if (type === "airpatrol") {
+    applyDelta(state, self, "air", 4, cause, titleFor("AIR PATROL"), "The sky stays busy.");
+    applyDelta(state, self, "oil", -3, cause, titleFor("SORTIE FUEL"), "Jets are thirsty.");
+    applyDelta(state, self, "treasury", -3, cause, titleFor("AIR COST"), "Hours add up.");
+  } else if (type === "airlift") {
+    applyDelta(state, self, "food", 4, cause, titleFor("STRATEGIC AIRLIFT"), "Crates beat speeches.");
+    applyDelta(state, self, "readiness", 3, cause, titleFor("AIR BRIDGE"), "A brigade arrives tired.");
+    applyDelta(state, self, "oil", -3, cause, titleFor("AIRLIFT FUEL"), "Transport capacity burns.");
+  } else if (type === "fleet") {
+    applyDelta(state, self, "navy", 6, cause, titleFor("FLEET DEPLOYMENT"), "A task force leaves harbor.");
+    applyDelta(state, self, "naval", 4, cause, titleFor("SEA PRESENCE"), "The map notices.");
+    applyDelta(state, target, "trade", -3, cause, `${target.short} WATCHED LANES`, "Their insurers twitch.");
+    applyDelta(state, self, "treasury", -4, cause, titleFor("FLEET COST"), "Hulls elsewhere go quiet.");
+  } else if (type === "borders") {
+    applyDelta(state, self, "army", 4, cause, titleFor("REINFORCE BORDERS"), "The frontier grows teeth.");
+    applyDelta(state, self, "readiness", 3, cause, titleFor("BORDER WATCH"), "Local defense thickens.");
+    state.tension = clamp(state.tension + 4);
+  } else if (type === "procure") {
+    applyDelta(state, self, "army", 3, cause, titleFor("EMERGENCY GEAR"), "Warehouses empty into units.");
+    applyDelta(state, self, "readiness", 4, cause, titleFor("PROCUREMENT"), "Equipment arrives faster.");
+    applyDelta(state, self, "debt", 5, cause, titleFor("PROCUREMENT DEBT"), "Tomorrow pays.");
+  } else if (type === "warprod") {
+    applyDelta(state, self, "army", 4, cause, titleFor("INDUSTRIAL MOBILIZATION"), "The line learns a new part.");
+    applyDelta(state, self, "industry", 4, cause, titleFor("HOT FACTORIES"), "Night shifts.");
+    applyDelta(state, self, "prosperity", -4, cause, titleFor("CIVILIAN SQUEEZE"), "Shops wait on steel.");
+  } else if (type === "exercises") {
+    applyDelta(state, self, "readiness", 6, cause, titleFor("MILITARY EXERCISES"), "The drill is loud on purpose.");
+    applyDelta(state, self, "treasury", -3, cause, titleFor("EXERCISE COST"), "Fuel and overtime.");
+    state.hostility = clamp(state.hostility + 4);
+    state.tension = clamp(state.tension + 3);
+  } else if (type === "peacekeep") {
+    applyDelta(state, self, "readiness", -3, cause, titleFor("PEACEKEEPING"), "Troops stay committed.");
+    applyDelta(state, target, "unrest", -5, cause, `${target.short} COOLS`, "A hotspot gets quieter.");
+    applyDelta(state, self, "legitimacy", 3, cause, titleFor("BLUE HELMETS"), "The cameras like restraint.");
+    state.tension = clamp(state.tension - 4);
+  } else if (type === "humaid") {
+    applyDelta(state, self, "food", -3, cause, titleFor("HUMANITARIAN STORES"), "The crates leave home.");
+    applyDelta(state, target, "food", 6, cause, `${target.short} RELIEF`, "Civilians eat.");
+    applyDelta(state, self, "gold", -3, cause, titleFor("RELIEF BILL"), "Mercy has a receipt.");
+    applyDelta(state, self, "legitimacy", 3, cause, titleFor("RELIEF"), "The public sees the trucks.");
+  } else if (type === "satrecon") {
+    applyDelta(state, self, "intel", 5, cause, titleFor("SATELLITE RECON"), "The picture sharpens.");
+    applyDelta(state, self, "space", 2, cause, titleFor("ORBIT TASKING"), "A bird changes job.");
+    applyDelta(state, self, "treasury", -3, cause, titleFor("SPACE UPKEEP"), "Eyes upstairs are not free.");
+  } else if (type === "cyberdef") {
+    applyDelta(state, self, "compute", 3, cause, titleFor("CYBER DEFENSE"), "Grids harden.");
+    applyDelta(state, self, "energy", 2, cause, titleFor("HARDENED GRID"), "The switch stays local.");
+    applyDelta(state, self, "ai", -2, cause, titleFor("DIVERTED LABS"), "Tech spend leaves the frontier.");
+  } else if (type === "missiledef") {
+    applyDelta(state, self, "readiness", 4, cause, titleFor("MISSILE DEFENSE"), "Deterrence looks thicker.");
+    applyDelta(state, self, "treasury", -6, cause, titleFor("SHIELD BILL"), "The interceptors are expensive.");
+    applyDelta(state, self, "debt", 3, cause, titleFor("SHIELD DEBT"), "The shield is financed.");
+  } else if (type === "navmod") {
+    applyDelta(state, self, "treasury", -5, cause, titleFor("NAVAL YARD"), "Keels cost money.");
+    later(state, power, "navy", 7, "NEW HULLS", "The modernization finally floats.");
+  } else if (type === "airmod") {
+    applyDelta(state, self, "treasury", -5, cause, titleFor("AIR YARD"), "Airframes cost money.");
+    later(state, power, "air", 7, "NEW WINGS", "The modernization finally flies.");
+  } else if (type === "spaceexp") {
+    applyDelta(state, self, "space", 6, cause, titleFor("SPACE FORCE EXPANSION"), "More birds, more bills.");
+    applyDelta(state, self, "treasury", -5, cause, titleFor("ORBIT UPKEEP"), "Satellites are a subscription.");
+    applyDelta(state, self, "intel", 2, cause, titleFor("WIDER WATCH"), "The map gets louder.");
+  } else if (type === "ceasefire") {
+    state.tension = clamp(state.tension - 8);
+    state.hostility = clamp(state.hostility - 5);
+    applyDelta(state, self, "legitimacy", 2, cause, titleFor("CEASEFIRE"), "The shooting pauses.");
+    applyDelta(state, self, "sovereignty", -2, cause, titleFor("CONCESSION"), "Someone had to give.");
+  } else if (type === "amphibious") {
+    applyDelta(state, self, "navy", -3, cause, titleFor("LANDING FLEET"), "The beach takes a toll.");
+    applyDelta(state, self, "oil", -4, cause, titleFor("LANDING FUEL"), "The boats drink diesel.");
+    resolveBattle(state, power, target.id, "clash", cause);
+  } else if (type === "drones") {
+    if (target.id === self.id) {
+      applyDelta(state, self, "air", 6, cause, titleFor("DRONE LINE"), "The swarm rolls off tonight.");
+      applyDelta(state, self, "chips", -3, cause, titleFor("DRONE BILL"), "The swarm ate silicon.");
+      return;
+    }
+    applyDelta(state, target, "army", -4, cause, `${target.short} DRONE PRESSURE`, "The cheap sky is crowded.");
+    applyDelta(state, self, "chips", -3, cause, titleFor("DRONE BILL"), "The swarm ate silicon.");
+    state.tension = clamp(state.tension + 6);
+  } else if (type === "cyberwar") {
+    applyDelta(state, target, "energy", -6, cause, `${target.short} GRID BLACKOUT`, "The lights take a vote.");
+    applyDelta(state, target, "gdp", -4, cause, `${target.short} GDP DIP`, "Factories blink.");
+    applyDelta(state, self, "chips", -3, cause, titleFor("ZERO DAY"), "The exploit is spent.");
+  } else if (type === "sof") {
+    applyDelta(state, self, "intel", -2, cause, titleFor("MOLE"), "Quiet teams are not free.");
+    applyDelta(state, target, "intel", -4, cause, `${target.short} BLIND SPOT`, "Someone in the building is listening.");
+    if (!target.hidden.includes("INFILTRATED")) target.hidden.push("INFILTRATED");
+  } else if (type === "artillery") {
+    applyDelta(state, target, "unrest", 6, cause, `${target.short} PROXY UNREST`, "The streets get a new sponsor.");
+    applyDelta(state, self, "gold", -3, cause, titleFor("PROXY BILL"), "Deniability has a receipt.");
+    if (!target.hidden.includes("INSURGENT")) target.hidden.push("INSURGENT");
+  }
+}
+
+function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationId, kind: BattleReport["kind"], cause: string) {
+  const a = state.nations[attacker];
+  const d = state.nations[defenderId] || state.nations[state.players.find((p) => p.power !== attacker)?.power || defenderId];
+  const aHp = clamp(combatPower(a));
+  const dHp = clamp(combatPower(d));
+  const swing = (nextRng(state) - 0.45) * 16;
+  const aEnd = clamp(aHp - 6 - Math.max(0, dHp - aHp) * 0.2 + swing);
+  const dEnd = clamp(dHp - 8 - Math.max(0, aHp - dHp) * 0.25 - swing);
+  a.readiness = aEnd;
+  d.readiness = dEnd;
+  state.tension = clamp(state.tension + 12);
+  state.hostility = clamp(state.hostility + 10);
+  const friendly = a.allies.includes(d.id) || d.allies.includes(a.id);
+  if (friendly) {
+    a.allies = a.allies.filter((id) => id !== d.id);
+    d.allies = d.allies.filter((id) => id !== a.id);
+    applyDelta(state, a, "legitimacy", -10, cause, `${a.short} BETRAYS AN ALLY`, "The treaty is ash. Capitals start counting knives.");
+    applyDelta(state, d, "unrest", 8, cause, `${d.short} ALLIANCE SHOCK`, "Yesterday's friend is on the wire.");
+    state.heat = clamp((state.heat ?? 18) + 24);
+    state.hostility = clamp(state.hostility + 14);
+  }
+  const verdict = aEnd >= dEnd ? `${a.short} holds the field` : `${d.short} holds the field`;
+  const callout = friendly
+    ? "FRIENDLY FIRE"
+    : kind === "blockade" ? "SEA LANES CHOKE" : kind === "airstrike" ? "SKY GOES LOUD" : "LINES COLLIDE";
+  state.battle = {
+    attacker,
+    defender: d.id,
+    kind,
+    attackerHp: aHp,
+    defenderHp: dHp,
+    attackerEnd: aEnd,
+    defenderEnd: dEnd,
+    verdict,
+    callout,
+    skin: eraPack(state.era).battleSkin,
+  };
+  emit(state, {
+    kind: "battle",
+    title: callout,
+    body: verdict,
+    nationIds: [attacker, d.id],
+    causes: cause ? [cause] : [],
+    factors: [factor("readiness clash", aEnd - aHp, "direct")],
+    visibility: "public",
+    deltas: [delta(attacker, "readiness", aHp, aEnd), delta(d.id, "readiness", dHp, dEnd)],
+  });
+}
+
+function economyTick(state: MatchState) {
+  const watched = new Set(state.players.map((p) => p.power));
+  for (const n of Object.values(state.nations)) {
+    const loud = n.kind === "power" || watched.has(n.id);
+    const tick = (field: keyof Nation, d: number, title: string, body: string) => {
+      if (loud) applyDelta(state, n, field, d, "", title, body);
+      else bump(n, field, d);
+    };
+    const tradeDrag = n.sanctions.length * 2 + Object.values(n.tariffs).reduce((a, b) => a + (b || 0), 0) * 0.02;
+    const energyNeed = n.compute * 0.08 + n.industry * 0.05 + n.ai * 0.04;
+    if (n.oil < 35 || n.energy < energyNeed) tick("industry", -3, `${n.short} OIL/GRID BROWNOUT`, "Industry waits on fuel and the grid.");
+    if (n.rareEarths < 30) tick("chips", -3, `${n.short} EARTHS SHORT`, "Fabs stall without magnets and metals.");
+    if (n.chips < 30) tick("ai", -2, `${n.short} CHIP DROUGHT`, "The model waits on silicon.");
+    if (n.grain < 35 || n.meat < 35) tick("unrest", 2, `${n.short} EMPTY PLATE`, "Kitchens vote before parliaments.");
+    if (n.meds < 30 || n.vaccines < 30) tick("legitimacy", -2, `${n.short} CLINIC PANIC`, "Medicine is a legitimacy technology.");
+    tick("gdp", n.industry * 0.02 + n.trade * 0.01 - n.inflation * 0.02, `${n.short} GDP`, "The number the cameras love.");
+    tick("inflation", (n.debt > 70 ? 1.5 : 0) + tradeDrag * 0.2 - 0.4, `${n.short} prices`, "Background inflation drift.");
+    tick("currency", n.inflation > 40 ? -2 : 0.4, `${n.short} currency`, "Confidence follows prices.");
+    tick("prosperity", n.industry * 0.02 + n.food * 0.01 + n.grain * 0.01 - n.inflation * 0.03, `${n.short} prosperity`, "Kitchens keep score.");
+    tick("legitimacy", n.prosperity > 55 ? 0.6 : -0.8, `${n.short} mood`, "The public reads the shelves.");
+    tick("unrest", n.legitimacy < 40 ? 1.5 : -0.4, `${n.short} unrest`, "Patience is a resource.");
+    if (n.kind === "neutral") {
+      const powers = state.players.map((pl) => ({ p: pl.power, v: n.lean[pl.power] || 40 }));
+      for (const pid of Object.keys(n.lean).sort()) {
+        if (!powers.some((x) => x.p === pid)) powers.push({ p: pid, v: n.lean[pid] || 40 });
+      }
+      powers.sort((a, b) => b.v - a.v || a.p.localeCompare(b.p));
+      if (powers.length > 1 && powers[0].v - powers[1].v < 6 && nextRng(state) > 0.7) {
+        n.lean[powers[1].p] = clamp((n.lean[powers[1].p] || 40) + 3);
+        if (loud) {
+          emit(state, {
+            kind: "neutral",
+            title: `${n.short} bargains`,
+            body: `${n.name} plays both rooms.`,
+            nationIds: [n.id],
+            causes: [],
+            factors: [factor("neutral agency", 3, "uncertain")],
+            visibility: "public",
+            deltas: [],
+          });
+        }
+      }
+    }
+  }
+  state.globalTrade = clamp(state.globalTrade + (state.tension > 60 ? -2 : 1) - state.hostility * 0.02);
+}
+
+function applyDelayed(state: MatchState) {
+  const due = state.delayed.filter((d) => d.turn <= state.turn);
+  state.delayed = state.delayed.filter((d) => d.turn > state.turn);
+  for (const fx of due) {
+    if (fx.apply === "grudge") {
+      fireGrudge(state, fx);
+      continue;
+    }
+    if (fx.apply === "regime") {
+      tickRegime(state, fx);
+      continue;
+    }
+    if (fx.apply === "wildcard") {
+      tickWildcard(state, fx);
+      continue;
+    }
+    const n = state.nations[fx.nationId];
+    if (!n) continue;
+    applyDelta(state, n, fx.field as keyof Nation, fx.delta, fx.eventId, fx.title, fx.body);
+  }
+}
+
+function maybeRareOrHook(state: MatchState, power: PowerId): CrisisCard | null {
+  if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
+    const deck = eraPack(state.era).crises;
+    if (deck.length && nextRng(state) < (state.shark ? 0.82 : 0.55)) return deck[Math.floor(nextRng(state) * deck.length)];
+    return null;
+  }
+  const open = state.era === "openworld" || state.shark;
+  if (state.turn - state.lastRareTurn >= (open || state.shark ? 1 : 3)) {
+    for (const rare of RARE_EVENTS) {
+      if (state.rareFired.includes(rare.id)) continue;
+      const modernPower = power === "usa" || power === "prc" || power === "eu" || power === "rus";
+      const eligible = modernPower ? rare.eligible(state, power as any) : false;
+      const chance = wildChance(state, open ? (eligible ? 0.22 : 0.06) : rareChance(rare.rarity) * (state.mode === "campaign" ? 3 : 1.5));
+      const roll = nextRng(state);
+      if (!rareUnlocked(state)) continue;
+      if (!open && !eligible) continue;
+      if (roll <= chance) return toCrisis(rare);
+    }
+    for (const scenario of SCENARIOS) {
+      if (state.rareFired.includes(scenario.id)) continue;
+      const fits = scenario.eligible(state, power);
+      const roll = nextRng(state);
+      if (!fits) continue;
+      if (!rareUnlocked(state) && !open) continue;
+      if (roll < wildChance(state, open ? 0.28 : 0.16)) return toScenarioCrisis(scenario);
+    }
+  }
+  for (const hook of MP_HOOKS) {
+    if (state.hooksFired.includes(hook.id)) continue;
+    const modernReady = ["usa", "prc", "eu", "rus"].every((id) => state.nations[id]);
+    if (!modernReady) continue;
+    const fits = hook.when(state);
+    const roll = nextRng(state);
+    if (!fits && !open) continue;
+    if (!rareUnlocked(state) && !fits) continue;
+    if (roll < wildChance(state, open ? (fits ? 0.28 : 0.08) : 0.18)) return hookToCrisis(hook);
+  }
+  return null;
+}
+
+function checkWinner(state: MatchState) {
+  if (state.turn < state.maxTurns && !Object.values(state.nations).some((n) => n.kind === "power" && (n.legitimacy <= 8 || n.prosperity <= 8))) {
+    return;
+  }
+  if (state.era === "ufo1947") {
+    const usa = state.nations.usa;
+    const ufo = state.nations.saucers;
+    const you = state.players[0].power;
+    let kind = "influence";
+    let text = "THE DESERT KEEPS ITS SECRET. THE BALLOON KEEPS ITS WINDOWS.";
+    if (state.tension < 32 && (usa?.legitimacy || 0) > 50) {
+      kind = "peace";
+      text = "COSMIC PEACE TREATY. HUMANITY UNITES OVERNIGHT — PURELY BECAUSE THE ALIENS ASKED FOR A SUMMIT.";
+    } else if ((ufo?.readiness || 0) > 78 && state.tension > 55) {
+      kind = "military";
+      text = "SAUCER DOMINATION. THE VISITORS ANNEX THE PLANET AND MAKE EARTH A TOURIST REST STOP.";
+    } else if ((state.nations[you]?.compute || 0) > 62 && (state.nations[you]?.space || 0) > 50) {
+      kind = "economic";
+      text = "GALACTIC TRADE HEGEMONY. EARTH TRADES COFFEE AND GOLD FOR FASTER-THAN-LIGHT DRIVES.";
+    } else if ((usa?.intel || 0) > 62 && (usa?.legitimacy || 0) > 55) {
+      kind = "influence";
+      text = "TOTAL COVER-UP VICTORY. THE PLANET BELIEVES NOTHING HAPPENED. THE HANGAR DISAGREES.";
+    }
+    state.winner = { power: you, kind, text };
+    state.phase = "over";
+    return;
+  }
+  const scores = state.players.map((p) => {
+    const n = state.nations[p.power];
+    const peace = state.tension < 35 ? 12 : 0;
+    const score = n.prosperity + n.legitimacy + n.industry * 0.4 + n.currency * 0.3 + peace - n.unrest * 0.3;
+    return { p, score, n };
+  });
+  scores.sort((a, b) => b.score - a.score);
+  const top = scores[0];
+  const kind =
+    state.tension < 30 ? "peace" : top.n.readiness > 70 && state.tension > 60 ? "military" : top.n.currency > 70 ? "economic" : "influence";
+  state.winner = {
+    power: top.p.power,
+    kind,
+    text:
+      kind === "peace"
+        ? "A tense peace holds. Nobody gets a parade they can afford."
+        : `${top.n.short} finishes ahead on ${kind} terms.`,
+  };
+  state.phase = "over";
+}
+
+export function submitOrders(state: MatchState, playerId: string, orders: Order[]): { ok: boolean; error?: string } {
+  if (state.phase === "over") return { ok: false, error: "Match over" };
+  if (!state.players.some((p) => p.id === playerId)) return { ok: false, error: "Unknown player" };
+  if (state.submitted[playerId]) return { ok: false, error: "Already submitted" };
+  const play = orders.filter((o) => o.type !== "wildcard" && o.type !== "regime");
+  const extras = orders.filter((o) => o.type === "wildcard" || o.type === "regime");
+  if (!play.length || play.length > 3) return { ok: false, error: "Need 1-3 orders" };
+  if (extras.filter((o) => o.type === "regime").length && (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947")) {
+    return { ok: false, error: "Historical governments stay locked." };
+  }
+  state.pending[playerId] = orders;
+  state.submitted[playerId] = true;
+
+  const ai = state.players.find((p) => p.isAi);
+  if (ai && !state.submitted[ai.id]) {
+    const aiOrders = chooseAiOrders(state, ai.power, state.difficulty || "medium");
+    state.pending[ai.id] = aiOrders;
+    state.submitted[ai.id] = true;
+  }
+
+  const allIn = state.players.every((p) => state.submitted[p.id]);
+  if (allIn) resolveTurn(state);
+  return { ok: true };
+}
+
+export function resolveTurn(state: MatchState) {
+  state.battle = null;
+  const cause = state.log[state.log.length - 1]?.id || "";
+  const seats = state.players.map((p) => ({ power: p.power, orders: [...(state.pending[p.id] || [])] }));
+  state.lastOrders = seats;
+  for (const p of state.players) {
+    const orders = state.pending[p.id] || [];
+    for (const o of orders) applyOrder(state, p.power, o, cause);
+  }
+  for (const seat of seats) {
+    noteBullyOrders(state, seat.power, seat.orders);
+    maybeDefuseFromOrders(state, seat.power, seat.orders);
+  }
+  applyDelayed(state);
+  economyTick(state);
+  applyInertia(state, seats);
+  applyBalanceFriction(state);
+  applyShark(state, seats);
+
+  const scenarioHeads = state.headlines.filter((h) => SCENARIOS.some((s) => s.headlines.includes(h) || s.title === h || s.best === h || s.disaster === h));
+  state.headlines = [...scenarioHeads, ...buildHeadlines(state, seats)].filter((h, i, arr) => arr.indexOf(h) === i).slice(0, 3);
+  if (state.sharkJustOn) {
+    state.headlines = [SHARK_BANNER, ...state.headlines.filter((h) => h !== SHARK_BANNER)].slice(0, 3);
+  }
+  maybeUndercurrent(state);
+  state.bulletin = [
+    ...state.headlines,
+    state.battle ? state.battle.verdict : "No open clash this turn.",
+    `Turn ${state.turn} closed. Tension ${Math.round(state.tension)}.`,
+  ];
+
+  const actor = state.players[0].power;
+  state.crisis = maybeRareOrHook(state, actor) || pickCrisis(state);
+  state.turn += 1;
+  maybeTimeoutWildcard(state);
+  spawnWildcardAfterTurn(state);
+  state.pending = { p1: null, p2: null };
+  state.submitted = { p1: false, p2: false };
+  state.phase = "bulletin";
+  if (!state.history) state.history = [];
+  if (state.history.length > 48) state.history = state.history.slice(-48);
+  checkWinner(state);
+  if (!state.winner) state.phase = "orders";
+}
+
+export function publicView(state: MatchState, code: string, you?: PowerId, extra?: { rivalJoined?: boolean }): PublicMatch {
+  const waitingOn = state.players.filter((p) => !state.submitted[p.id]).map((p) => p.power);
+  return {
+    id: state.id,
+    code,
+    turn: state.turn,
+    maxTurns: state.maxTurns,
+    mode: state.mode,
+    era: state.era,
+    campaignId: state.campaignId,
+    difficulty: state.difficulty,
+    players: state.players,
+    you,
+    battleSkin: eraPack(state.era).battleSkin,
+    orderLabels: eraPack(state.era).orderLabels,
+    powerChoices: eraPack(state.era).powers.map((p) => ({ id: p.id, name: p.name })),
+    nations: Object.values(state.nations).map((n) => {
+      const intel = you ? state.nations[you]?.intel || 0 : 0;
+      return { ...n, hidden: intel >= 75 ? n.hidden : [] };
+    }),
+    headlines: state.headlines,
+    bulletin: state.bulletin,
+    crisis: state.crisis,
+    battle: state.battle,
+    winner: state.winner,
+    phase: state.phase,
+    waitingOn,
+    rivalJoined: extra?.rivalJoined ?? (state.mode !== "mp" || !!state.players[1]?.isAi),
+    lastOrders: (state.lastOrders || []).map((seat) => ({
+      power: seat.power,
+      labels: seat.orders.map((o) => o.label || o.type.toUpperCase()),
+    })),
+    tension: state.tension,
+    globalTrade: state.globalTrade,
+    worldMood: worldMood(state.heat ?? 18, state.shark),
+    shark: !!state.shark,
+    sharkJustOn: !!state.sharkJustOn,
+    log: playerHistory(state, you),
+    govSwitch: !!state.govSwitch,
+    wildcard: state.wildcard ? { id: state.wildcard.id, title: state.wildcard.title, body: state.wildcard.body } : null,
+    myWildcardVote: you ? state.wildcardVotes?.[state.players.find((p) => p.power === you)?.id || ""] || null : null,
+    lastWildcardReveal: state.lastWildcardReveal,
+  };
+}
+
+export function forceCard(state: MatchState, id: string): boolean {
+  const scenario = scenarioById(id);
+  if (scenario) {
+    state.crisis = toScenarioCrisis(scenario);
+    return true;
+  }
+  const crisis = CRISIS_DECK.find((c) => c.id === id) || DOSSIERS.find((c) => c.id === id);
+  if (crisis) {
+    state.crisis = crisis;
+    return true;
+  }
+  const rare = RARE_EVENTS.find((c) => c.id === id);
+  if (rare) {
+    state.crisis = toCrisis(rare);
+    return true;
+  }
+  const hook = MP_HOOKS.find((c) => c.id === id);
+  if (hook) {
+    state.crisis = hookToCrisis(hook);
+    return true;
+  }
+  const era = [...eraPack("ww2").crises, ...eraPack("revwar").crises].find((c) => c.id === id);
+  if (era) {
+    state.crisis = era;
+    return true;
+  }
+  return false;
+}
+
+export function scenarioPool(): string[] {
+  return [
+    ...SCENARIOS.map((s) => s.id),
+    ...CRISIS_DECK.map((s) => s.id),
+    ...DOSSIERS.map((s) => s.id),
+    ...RARE_EVENTS.map((s) => s.id),
+    ...MP_HOOKS.map((s) => s.id),
+    ...eraPack("ww2").crises.map((s) => s.id),
+    ...eraPack("revwar").crises.map((s) => s.id),
+  ];
+}
+
+export function resetMatch(state: MatchState): MatchState {
+  return createMatch({
+    mode: state.mode,
+    era: state.era,
+    vsAi: !!state.players[1].isAi,
+    campaignId: state.campaignId,
+    difficulty: state.difficulty,
+    playerPower: state.players[0].power,
+    opponentPower: state.players[1].power,
+    playerName: state.players[0].name,
+    seed: (state.seed + 17) >>> 0,
+  });
+}
+
+export { cloneNations };

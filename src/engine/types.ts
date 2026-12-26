@@ -1,0 +1,326 @@
+export type PowerId = string;
+export type NeutralId = string;
+export type NationId = string;
+export type Mode = "mp" | "sp" | "campaign";
+export type EraId = "modern" | "ww2" | "revwar" | "openworld" | "ufo1947";
+export type Difficulty = "low" | "medium" | "high";
+export type OrderType =
+  | "tariff"
+  | "sanction"
+  | "invest"
+  | "energy"
+  | "compute"
+  | "mobilize"
+  | "strike"
+  | "blockade"
+  | "airstrike"
+  | "negotiate"
+  | "aid"
+  | "intel"
+  | "rates"
+  | "stimulus"
+  | "mediate"
+  | "research"
+  | "oil"
+  | "chips"
+  | "earths"
+  | "gold"
+  | "gdp"
+  | "meat"
+  | "grain"
+  | "vaccines"
+  | "cures"
+  | "meds"
+  | "ai"
+  | "army"
+  | "navy"
+  | "air"
+  | "space"
+  | "cultural"
+  | "lawfare"
+  | "ngo"
+  | "amphibious"
+  | "missile"
+  | "sof"
+  | "cyberwar"
+  | "ewar"
+  | "drones"
+  | "artillery"
+  | "fortify"
+  | "escort"
+  | "sealanes"
+  | "airlift"
+  | "reserves"
+  | "warprod"
+  | "nofly"
+  | "armistice"
+  | "defend"
+  | "navpatrol"
+  | "airpatrol"
+  | "fleet"
+  | "borders"
+  | "procure"
+  | "exercises"
+  | "peacekeep"
+  | "humaid"
+  | "satrecon"
+  | "cyberdef"
+  | "missiledef"
+  | "navmod"
+  | "airmod"
+  | "spaceexp"
+  | "ceasefire"
+  | "raise"
+  | "regime"
+  | "wildcard"
+  | "choice";
+
+export type FactorKind = "direct" | "delayed" | "background" | "uncertain";
+
+export interface Faction {
+  id: string;
+  name: string;
+  support: number;
+  agenda: string;
+}
+
+export interface Nation {
+  id: NationId;
+  name: string;
+  short: string;
+  kind: "power" | "neutral";
+  lon: number;
+  lat: number;
+  treasury: number;
+  debt: number;
+  industry: number;
+  energy: number;
+  compute: number;
+  food: number;
+  currency: number;
+  inflation: number;
+  legitimacy: number;
+  readiness: number;
+  intel: number;
+  unrest: number;
+  trade: number;
+  sovereignty: number;
+  financeShare: number;
+  productive: number;
+  importDep: number;
+  cohesion: number;
+  integration: number;
+  reserveDom: number;
+  sanctionsHeat: number;
+  techDep: number;
+  naval: number;
+  militarySpend: number;
+  prosperity: number;
+  reform: number;
+  oil: number;
+  chips: number;
+  rareEarths: number;
+  gold: number;
+  gdp: number;
+  meat: number;
+  grain: number;
+  vaccines: number;
+  cures: number;
+  meds: number;
+  ai: number;
+  army: number;
+  navy: number;
+  air: number;
+  space: number;
+  troops: number;
+  reserves: number;
+  paramilitary: number;
+  factions: Faction[];
+  sanctions: NationId[];
+  allies: NationId[];
+  tariffs: Partial<Record<NationId, number>>;
+  lean: Partial<Record<PowerId, number>>;
+  hidden: string[];
+  liberated: boolean;
+  gov: string;
+  bornGov: string;
+}
+
+export interface Factor {
+  label: string;
+  delta: number;
+  kind: FactorKind;
+}
+
+export interface Delta {
+  nationId: NationId;
+  field: string;
+  from: number;
+  to: number;
+}
+
+export interface GameEvent {
+  id: string;
+  turn: number;
+  kind: string;
+  title: string;
+  body: string;
+  nationIds: NationId[];
+  causes: string[];
+  factors: Factor[];
+  visibility: "public" | PowerId | "hidden";
+  deltas: Delta[];
+}
+
+export interface Order {
+  type: OrderType;
+  target?: NationId;
+  amount?: number;
+  choiceId?: string;
+  cardId?: string;
+  label?: string;
+}
+
+export interface CrisisChoice {
+  id: string;
+  label: string;
+  hint: string;
+}
+
+export interface CrisisCard {
+  id: string;
+  title: string;
+  body: string;
+  source: "crisis" | "rare" | "campaign" | "hook";
+  choices: CrisisChoice[];
+}
+
+export interface WildcardOffer {
+  id: string;
+  title: string;
+  body: string;
+}
+
+export interface BattleReport {
+  attacker: NationId;
+  defender: NationId;
+  kind: "clash" | "blockade" | "airstrike" | "showdown";
+  attackerHp: number;
+  defenderHp: number;
+  attackerEnd: number;
+  defenderEnd: number;
+  verdict: string;
+  callout: string;
+  skin: string;
+}
+
+export interface PlayerSeat {
+  id: string;
+  name: string;
+  power: PowerId;
+  isAi?: boolean;
+}
+
+export interface DelayedFx {
+  turn: number;
+  eventId: string;
+  apply: string;
+  nationId: NationId;
+  field: keyof Nation | string;
+  delta: number;
+  title: string;
+  body: string;
+}
+
+export interface MatchState {
+  id: string;
+  seed: number;
+  rng: number;
+  turn: number;
+  maxTurns: number;
+  mode: Mode;
+  era: EraId;
+  campaignId?: string;
+  difficulty?: Difficulty;
+  players: PlayerSeat[];
+  nations: Record<string, Nation>;
+  log: GameEvent[];
+  history: GameEvent[];
+  pending: Record<string, Order[] | null>;
+  submitted: Record<string, boolean>;
+  lastOrders?: { power: PowerId; orders: Order[] }[];
+  crisis: CrisisCard | null;
+  wildcard: WildcardOffer | null;
+  headlines: string[];
+  bulletin: string[];
+  battle: BattleReport | null;
+  winner: { power?: PowerId; kind: string; text: string } | null;
+  tension: number;
+  globalTrade: number;
+  hostility: number;
+  heat: number;
+  shark: boolean;
+  sharkJustOn: boolean;
+  flashpoint?: boolean;
+  rareFired: string[];
+  hooksFired: string[];
+  lastRareTurn: number;
+  delayed: DelayedFx[];
+  seq: number;
+  phase: "orders" | "bulletin" | "over";
+  underCurrent: 0 | 1;
+  quietMatch: boolean;
+  lastAnomalyTurn: number;
+  debtEcho: { turn: number; nationId: string; kind: 0 | 1; stage: number } | null;
+  /** WWIII opt-in. Open World forces true. WWII / 1776 always false. */
+  govSwitch: boolean;
+  wildcardVotes?: Record<string, "yes" | "no">;
+  wildcardFired?: string[];
+  wildcardTurn?: number;
+  lastWildcardTurn?: number;
+  lastWildcardReveal?: { title: string; who: string; result: string; flavor: string; passed: boolean };
+}
+
+export interface PublicMatch {
+  id: string;
+  code: string;
+  turn: number;
+  maxTurns: number;
+  mode: Mode;
+  era: EraId;
+  campaignId?: string;
+  difficulty?: Difficulty;
+  players: PlayerSeat[];
+  you?: PowerId;
+  battleSkin?: string;
+  orderLabels?: [string, string][];
+  powerChoices?: { id: string; name: string }[];
+  nations: Nation[];
+  headlines: string[];
+  bulletin: string[];
+  crisis: CrisisCard | null;
+  wildcard?: WildcardOffer | null;
+  battle: BattleReport | null;
+  winner: MatchState["winner"];
+  phase: MatchState["phase"];
+  waitingOn: PowerId[];
+  rivalJoined?: boolean;
+  lastOrders?: { power: PowerId; labels: string[] }[];
+  tension: number;
+  globalTrade: number;
+  worldMood?: string;
+  shark?: boolean;
+  sharkJustOn?: boolean;
+  log: GameEvent[];
+  govSwitch?: boolean;
+  myWildcardVote?: "yes" | "no" | null;
+  lastWildcardReveal?: MatchState["lastWildcardReveal"];
+}
+
+export const POWERS: PowerId[] = ["usa", "prc", "eu", "rus"];
+export const POWER_NAMES: Record<PowerId, string> = {
+  usa: "United States",
+  prc: "People's Republic",
+  eu: "European Union",
+  rus: "Russian Federation",
+};

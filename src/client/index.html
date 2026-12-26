@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071018" />
+    <title>WarRoom</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <div id="tv">
+        <div id="app"></div>
+        <div id="cursor" aria-hidden="true"></div>
+      </div>
+      <div id="pad">
+        <div class="pad-modes">
+          <button type="button" id="mapHelp" class="lightbtn active">LIGHT MAP</button>
+          <button type="button" id="mapPressure" class="darkbtn">DARK MAP</button>
+        </div>
+        <div class="mini-wrap" id="miniWrap"></div>
+        <div id="padStand" class="pad-stand"></div>
+        <div id="padCrisis"></div>
+        <div class="pad-actions" id="padActions"></div>
+        <div class="pad-slots" id="padSlots"></div>
+        <p class="pad-wait" id="padWait"></p>
+        <div class="pad-share" id="padShare"></div>
+        <div class="pad-keys">
+          <button type="button" id="keyEnd">END TURN</button>
+        </div>
+        <div class="pad-hint">Tap a country, tap a move. Tap an order to undo.</div>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
