@@ -161,6 +161,13 @@ export function anthem(id: string, era = "modern") {
   }
 }
 
+export function ufoChirp() {
+  if (muted) return;
+  tone(420, 0.16, "sine", 0.03, 260);
+  tone(680, 0.18, "sine", 0.028, -220, 0.12);
+  tone(510, 0.22, "triangle", 0.022, 140, 0.26);
+}
+
 export function sfxForMove(type: string, pressure: boolean) {
   if (["grain", "aid", "invest", "gold", "tariff", "meds", "humaid"].includes(type)) return sfx("coin");
   if (["intel", "sof", "satrecon", "space"].includes(type)) return sfx("ping");

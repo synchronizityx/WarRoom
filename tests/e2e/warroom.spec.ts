@@ -43,11 +43,11 @@ test("title never dumps into a board", async ({ page }) => {
   expect(res?.ok()).toBeTruthy();
   await expect(page.getByRole("heading", { name: "WarRoom" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^WWIII/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^WWII/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^WWII / })).toBeVisible();
   await expect(page.getByRole("button", { name: /Revolution \(1776\)/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Open World/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /2-PLAYER MULTIPLAYER|ONLINE/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
   await expect(page.locator(".globe-map")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("WHY?");
   await expect(page.locator("body")).not.toContainText("v0.");
@@ -86,7 +86,7 @@ test("single player asks country then shows turn guide", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test.skip("two players create, persist, auto-update, multi-turn", async ({ browser }) => {
+test("two players create, persist, auto-update, multi-turn", async ({ browser }) => {
   const room = `T${Date.now().toString(36).slice(-4).toUpperCase()}`;
   const p1 = await browser.newContext();
   const p2 = await browser.newContext();
@@ -95,7 +95,8 @@ test.skip("two players create, persist, auto-update, multi-turn", async ({ brows
   const errA = await watchErrors(a);
   const errB = await watchErrors(b);
   await a.goto("/");
-  await a.getByRole("button", { name: /2-PLAYER MULTIPLAYER/ }).click();
+  await a.locator("#screenName").fill("Host");
+  await a.getByRole("button", { name: /^PLAY ONLINE/ }).click();
   await a.getByRole("button", { name: "Create Room" }).click();
   await a.locator("#roomName").fill(room);
   await a.getByRole("button", { name: /USA/ }).click();
@@ -103,51 +104,44 @@ test.skip("two players create, persist, auto-update, multi-turn", async ({ brows
   await expect(a.locator(".hud").getByText(`ROOM ${room}`)).toBeVisible();
 
   await b.goto(`/?room=${room}`);
-  await b.getByRole("button", { name: /PRC/ }).click();
+  await b.getByRole("button", { name: /China/ }).click();
   await b.getByRole("button", { name: "PLAY" }).click();
-  await expect(b.getByText("YOU ARE PRC")).toBeVisible();
+  await expect(b.getByText(/YOU ARE People/i)).toBeVisible();
 
   await pickCrisis(a);
-  await a.locator(".command").getByRole("button", { name: "TRADE", exact: false }).click();
+  await a.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await a.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
   await a.getByRole("button", { name: "END TURN" }).click();
   await expect(a.locator("#wait")).toContainText("Waiting");
-  await expect(a.getByRole("button", { name: "COPY TURN LINK" })).toBeVisible();
+  await expect(a.getByText("AI TURN")).toHaveCount(0);
+  await expect(a.getByRole("button", { name: "Copy Invite Link" })).toBeVisible();
 
   await b.reload();
-  await expect(b.getByText("YOU ARE PRC")).toBeVisible();
+  await expect(b.getByText(/YOU ARE People/i)).toBeVisible();
   await pickCrisis(b);
-  await b.locator(".command").getByRole("button", { name: "INVEST", exact: false }).click();
+  await b.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await b.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
   await b.getByRole("button", { name: "END TURN" }).click();
   await expect(a.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   await expect(b.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
+  await expect(a.locator(".headline")).toHaveCount(3);
 
   await a.getByRole("button", { name: "NEXT TURN" }).click();
   await b.getByRole("button", { name: "NEXT TURN" }).click();
-  const crisisA = a.locator(".crisiscard [data-choice]:visible").first();
-  if (await crisisA.count()) await crisisA.click();
-  await a.locator(".command").getByRole("button", { name: "DARK MAP" }).click();
-  await a.locator(".command").getByRole("button", { name: "GROUND OFFENSIVE" }).click();
-  await a.getByRole("button", { name: "END TURN" }).click();
-  const crisisB = b.locator(".crisiscard [data-choice]:visible").first();
-  if (await crisisB.count()) await crisisB.click();
-  await b.locator(".command").getByRole("button", { name: "PEACE", exact: false }).click();
-  await b.getByRole("button", { name: "END TURN" }).click();
-  await expect(a.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
-  await expect(a.locator(".headline")).toHaveCount(3);
-  await expect(a.locator("body")).not.toContainText("THE BOARD MOVES");
-  await a.getByRole("button", { name: "NEXT TURN" }).click();
-  await b.getByRole("button", { name: "NEXT TURN" }).click();
   await a.reload();
-  await expect(a.getByText("YOU ARE USA")).toBeVisible();
+  await expect(a.getByText(/YOU ARE United States/i)).toBeVisible();
   await b.reload();
-  await expect(b.getByText("YOU ARE PRC")).toBeVisible();
+  await expect(b.getByText(/YOU ARE People/i)).toBeVisible();
   await pickCrisis(a);
-  await a.locator(".command").getByRole("button", { name: "TRADE", exact: false }).click();
+  await a.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await a.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
   await a.getByRole("button", { name: "END TURN" }).click();
   await pickCrisis(b);
-  await b.locator(".command").getByRole("button", { name: "INVEST", exact: false }).click();
+  await b.locator(".command").getByRole("button", { name: "DEAL" }).click();
+  await b.locator(".command").getByRole("button", { name: "MAKE DEAL" }).click();
   await b.getByRole("button", { name: "END TURN" }).click();
   await expect(a.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
+  await expect(b.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   expect(errA).toEqual([]);
   expect(errB).toEqual([]);
 
@@ -188,11 +182,20 @@ test("WWII and 1776 load from the mode picker with period flags", async ({ page 
   expect(errors).toEqual([]);
 });
 
-test("room links stay on title while multiplayer is hidden", async ({ page }) => {
+test("bad room links bounce back to title", async ({ page }) => {
   await page.goto("/?room=NOPE1");
-  await expect(page.getByRole("heading", { name: "WarRoom" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^WWIII/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /2-PLAYER MULTIPLAYER|ONLINE/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
+});
+
+test("1947 stays hidden until R then the pad, then it flashes", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
+  await page.locator("[data-rgn-r]").click();
+  await expect(page.locator("body")).toHaveClass(/ufo-armed/);
+  await page.locator("#ufoPad").click();
+  await expect(page.locator("body")).toHaveClass(/ufo-flash/);
+  await expect(page.getByRole("heading", { name: "1947" })).toBeVisible({ timeout: 2000 });
 });
 
 async function assertBoard(page: Page, mobile: boolean) {
@@ -312,6 +315,7 @@ test("single-player attract mode starts after idle and any key resets", async ({
 });
 
 test.skip("first-time multiplayer loop needs no tutorial", async ({ browser }) => {
+  // Covered by the shorter two-player persist test.
   const room = `F${Date.now().toString(36).slice(-4).toUpperCase()}`;
   const p1 = await browser.newContext();
   const p2 = await browser.newContext();
@@ -354,10 +358,10 @@ test.skip("first-time multiplayer loop needs no tutorial", async ({ browser }) =
   await p2.close();
 });
 
-test.skip("multiplayer never launches attract mode", async ({ page }) => {
+test("multiplayer never launches attract mode", async ({ page }) => {
   const errors = await watchErrors(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /2-PLAYER MULTIPLAYER/ }).click();
+  await page.getByRole("button", { name: /^PLAY ONLINE/ }).click();
   await page.getByRole("button", { name: "Create Room" }).click();
   await page.waitForTimeout(11000);
   await expect(page.getByText("PRESS ANY KEY OR TAP TO PLAY")).toHaveCount(0);

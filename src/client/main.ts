@@ -1,4 +1,4 @@
-import { anthem, isMuted, setMuted, sfx, sfxForMove, unlockAudio } from "./audio.ts";
+import { anthem, isMuted, setMuted, sfx, sfxForMove, ufoChirp, unlockAudio } from "./audio.ts";
 import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
@@ -34,7 +34,7 @@ const ACTIONS = [
   { group: "DIPLOMACY", type: "negotiate", icon: "🕊️", label: "OFFER PEACE DEAL", preview: ["-Tension", "+Trust"] },
 ];
 
-interface Session { code: string; token: string; playerId: string }
+interface Session { code: string; token: string; playerId: string; mode?: string }
 
 const app = document.getElementById("app")!;
 const tv = document.getElementById("tv")!;
@@ -141,18 +141,78 @@ function applyLayout() {
   localStorage.setItem("warroom-layout", layout);
 }
 
+const MP_BASE = String(import.meta.env.VITE_MP_URL || "").replace(/\/$/, "");
+function roomPath(path: string) {
+  if (MP_BASE && path.startsWith("/api/rooms")) return MP_BASE + path;
+  return path;
+}
 function loadSession(): Session | null {
-  try { return JSON.parse(localStorage.getItem("warroom") || "null"); } catch { return null; }
+  try { return JSON.parse(sessionStorage.getItem("warroom") || localStorage.getItem("warroom") || "null"); } catch { return null; }
 }
 function saveSession(s: Session | null) {
   session = s;
-  if (s) localStorage.setItem("warroom", JSON.stringify(s));
-  else localStorage.removeItem("warroom");
+  if (s) {
+    sessionStorage.setItem("warroom", JSON.stringify(s));
+    localStorage.setItem("warroom", JSON.stringify(s));
+    if (s.mode === "mp") localStorage.setItem("warroom-last", JSON.stringify(s));
+  } else {
+    sessionStorage.removeItem("warroom");
+    localStorage.removeItem("warroom");
+  }
+}
+function lastRoom(): Session | null {
+  try { return JSON.parse(localStorage.getItem("warroom-last") || "null"); } catch { return null; }
+}
+function keepRoomQuery(code: string) {
+  const q = new URLSearchParams(location.search);
+  q.set("room", code);
+  history.replaceState({}, "", `?${q.toString()}`);
+}
+function screenName() {
+  return (localStorage.getItem("warroom-screen") || "").trim().slice(0, 18);
+}
+function saveScreenName(name: string) {
+  const clean = name.trim().slice(0, 18);
+  if (clean) localStorage.setItem("warroom-screen", clean);
+  return clean;
+}
+function parseRoomCode(raw: string) {
+  const text = (raw || "").trim();
+  const fromLink = text.toUpperCase().match(/[?&]ROOM=([A-Z0-9]{4,12})/);
+  if (fromLink) return fromLink[1];
+  return text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+}
+function nameChipHtml() {
+  const name = screenName();
+  if (!name) {
+    return `<div class="card namecard"><label for="screenName">Screen name</label><input id="screenName" maxlength="18" placeholder="Jon" autocomplete="nickname" /></div>`;
+  }
+  return `<div class="namechip"><span id="screenLabel">${name}</span><button type="button" class="ghost pencil" id="editName" aria-label="Edit screen name">✎</button><input id="screenName" class="hidden" maxlength="18" value="${name}" autocomplete="nickname" /></div>`;
+}
+function bindNameChip() {
+  const nameBox = document.getElementById("screenName") as HTMLInputElement | null;
+  const save = () => { if (nameBox) saveScreenName(nameBox.value); };
+  nameBox?.addEventListener("change", save);
+  nameBox?.addEventListener("blur", save);
+  document.getElementById("editName")?.addEventListener("click", () => {
+    nameBox?.classList.remove("hidden");
+    document.getElementById("screenLabel")?.classList.add("hidden");
+    document.getElementById("editName")?.classList.add("hidden");
+    nameBox?.focus();
+    nameBox?.select();
+  });
+  return nameBox;
+}
+function liveSocketUrl(path: string) {
+  const abs = roomPath(path);
+  if (/^https?:/i.test(abs)) return abs.replace(/^http/i, "ws");
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${location.host}${abs}`;
 }
 async function api(path: string, opts: RequestInit = {}) {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (session?.token) headers["x-warroom-token"] = session.token;
-  const res = await fetch(path, { ...opts, headers });
+  const res = await fetch(roomPath(path), { ...opts, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || res.statusText);
   return data;
@@ -829,7 +889,7 @@ function titleScreen() {
   attractGen += 1;
   attract = false;
   clearAttractTimers();
-  document.body.classList.remove("attract");
+  document.body.classList.remove("attract", "ufo-armed", "ufo-glitch", "ufo-flash");
   document.getElementById("attractBanner")?.remove();
   stopLive();
   match = null;
@@ -842,8 +902,10 @@ function titleScreen() {
       <div class="logo-row">${warroomEmblem()}<div class="tag">TWO FRIENDS. ONE PLANET.</div></div>
       ${titleMap()}
       <p class="tagline">Three moves. Thirty seconds. Then the world answers.</p>
+      ${nameChipHtml()}
+      <button class="primary play-online" data-mode="mp"><b>PLAY ONLINE</b><span>Create a room, copy the invite, friend joins.</span></button>
+      ${lastRoom() ? `<button class="rejoin" id="rejoin">REJOIN LAST ROOM</button>` : ""}
       <div class="modes">
-        <!-- TOMORROW: restore 2-PLAYER MULTIPLAYER here. See src/frameworks/multiplayer/placeholder.ts -->
         <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
         <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
         <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
@@ -862,7 +924,17 @@ function titleScreen() {
     if (debugTaps >= 7) debug = true;
     titleScreen();
   };
-  app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => modeScreen((b as HTMLElement).dataset.mode!)));
+  const nameBox = bindNameChip();
+  app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    if (nameBox) saveScreenName(nameBox.value);
+    modeScreen((b as HTMLElement).dataset.mode!);
+  }));
+  document.getElementById("rejoin")?.addEventListener("click", () => {
+    const last = lastRoom();
+    if (!last) return;
+    saveSession(last);
+    void resumeMatch();
+  });
   document.getElementById("cont")?.addEventListener("click", resumeMatch);
   document.getElementById("settings")?.addEventListener("click", settingsScreen);
   app.querySelector("[data-rgn-r]")?.addEventListener("click", (e) => {
@@ -870,6 +942,7 @@ function titleScreen() {
     e.stopPropagation();
     rgnArmed = true;
     onlineArmed = false;
+    document.body.classList.add("ufo-armed");
     sfx("ping");
   });
   app.querySelector("[data-rgn-s]")?.addEventListener("click", (e) => {
@@ -888,10 +961,16 @@ function titleScreen() {
     }
     if (!rgnArmed) return;
     rgnArmed = false;
-    document.body.classList.add("ufo-glitch");
-    sfx("card");
+    document.body.classList.remove("ufo-armed");
+    document.body.classList.add("ufo-glitch", "ufo-flash");
+    const signal = document.createElement("div");
+    signal.className = "ufo-signal";
+    signal.textContent = "SIGNAL INTERCEPTED // 1947";
+    tv.appendChild(signal);
+    ufoChirp();
     window.setTimeout(() => {
-      document.body.classList.remove("ufo-glitch");
+      document.body.classList.remove("ufo-glitch", "ufo-flash");
+      signal.remove();
       modeScreen("ufo");
     }, 720);
   });
@@ -933,30 +1012,34 @@ function modeScreen(kind: string) {
     app.innerHTML = `
       <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
       <div class="screen">
-        <div class="card"><h2>2-Player Multiplayer</h2><p class="muted">Create a room or join with a code. Share the link in Discord.</p></div>
-        <div class="card"><label>Room code</label><input id="roomName" maxlength="8" placeholder="OPTIONAL CODE" autocomplete="off" /></div>
+        <div class="card"><h2>Online</h2><p class="muted">Create a room, or paste a code or invite link to join.</p></div>
+        ${nameChipHtml()}
+        <div class="card"><label for="roomName">Room name or invite link</label><input id="roomName" maxlength="80" placeholder="Optional. Blank makes a short code." autocomplete="off" /></div>
         <button class="primary" id="create">Create Room</button>
         <button id="join">Join Room</button>
         ${rgnStamp()}
       </div>`;
     document.getElementById("back")!.onclick = titleScreen;
+    const mpName = bindNameChip();
     document.getElementById("create")!.onclick = () => {
+      if (mpName) saveScreenName(mpName.value);
       draft.joining = false;
-      draft.room = ((document.getElementById("roomName") as HTMLInputElement).value || "").trim().toUpperCase();
+      draft.room = parseRoomCode((document.getElementById("roomName") as HTMLInputElement).value || "");
       countryScreen(false);
     };
     document.getElementById("join")!.onclick = () => {
+      if (mpName) saveScreenName(mpName.value);
       draft.joining = true;
-      draft.room = ((document.getElementById("roomName") as HTMLInputElement).value || "").trim().toUpperCase();
-      if (!draft.room) { flash = "Enter a room code to join."; modeScreen("mp"); return; }
-      countryScreen(true);
+      draft.room = parseRoomCode((document.getElementById("roomName") as HTMLInputElement).value || "");
+      if (!draft.room) { flash = "Paste a room code or invite link."; modeScreen("mp"); return; }
+      void openJoin(draft.room);
     };
     return;
   }
   app.innerHTML = `
     <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
     <div class="screen">
-      <div class="card"><h2>${kind === "sp" ? "WWIII Mode" : kind === "camp" ? "Campaign" : kind === "ww2" ? "WWII" : kind === "revwar" ? "Revolution (1776)" : kind === "ufo" ? "1947" : "Open World"}</h2><p class="muted">${kind === "sp" ? "Serious flagship. Player vs AI now. Online later. No tap-boost." : kind === "open" ? "Starts grounded for your flag. Then the map can wander. Clash taps can nudge power up to 1.3x." : ""}</p></div>
+      <div class="card"><h2>${kind === "sp" ? "WWIII Mode" : kind === "camp" ? "Campaign" : kind === "ww2" ? "WWII" : kind === "revwar" ? "Revolution (1776)" : kind === "ufo" ? "1947" : "Open World"}</h2><p class="muted">${kind === "sp" ? "Serious flagship. Player vs AI. No tap-boost." : kind === "open" ? "Starts grounded for your flag. Then the map can wander. Clash taps can nudge power up to 1.3x." : ""}</p></div>
       <div class="card"><h3>AI difficulty</h3><div class="diff">
         <button data-d="low">Low</button><button data-d="medium" class="active">Med</button><button data-d="high">High</button>
       </div></div>
@@ -975,6 +1058,22 @@ function modeScreen(kind: string) {
   };
 }
 
+async function openJoin(code: string) {
+  draft.kind = "mp";
+  draft.room = code;
+  draft.joining = true;
+  try {
+    const peek = await api(`/api/rooms/${code}`);
+    if (peek.mode !== "mp") throw new Error("That room is not multiplayer.");
+    if (peek.rivalJoined) throw new Error("Room full.");
+    draft.era = peek.era || "modern";
+    countryScreen(true);
+  } catch (err: any) {
+    flash = err.message || "Room not found.";
+    titleScreen();
+  }
+}
+
 function countryScreen(joining = false) {
   draft.joining = joining;
   screen = "country";
@@ -984,7 +1083,7 @@ function countryScreen(joining = false) {
     <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
     <div class="screen">
       <div class="card"><h2>Choose your country</h2><p class="muted">Tap a flag, then press Play.</p></div>
-      ${draft.kind === "mp" && !joining ? `<div class="card"><label>Room code</label><input id="roomName" maxlength="8" value="${draft.room || ""}" placeholder="OPTIONAL CODE" /></div>` : ""}
+      ${draft.kind === "mp" && !joining ? `<div class="card"><label>Room name</label><input id="roomName" maxlength="12" value="${draft.room || ""}" placeholder="OPTIONAL" /></div>` : ""}
       <div class="countries ${draft.era === "openworld" ? "world" : ""}">
         ${list.map((p) => `<button class="country" data-p="${p.id}">${nationMarks(p.id, draft.era === "openworld" ? 40 : 72, draft.era === "openworld" ? 26 : 48, draft.era === "openworld" ? 28 : 44)}<b>${p.name}</b><small>${leaderName(p.id, draft.era)}</small>${draft.era === "openworld" ? "" : `<span>${p.strength}</span>`}</button>`).join("")}
       </div>
@@ -1011,10 +1110,10 @@ function countryScreen(joining = false) {
     document.body.classList.remove("attract");
     try {
       if (joining) {
-        const data = await api(`/api/rooms/${draft.room}/join`, { method: "POST", body: JSON.stringify({ power }) });
-        saveSession({ code: data.code, token: data.token, playerId: data.playerId });
+        const data = await api(`/api/rooms/${draft.room}/join`, { method: "POST", body: JSON.stringify({ power, name: screenName() || "Player 2" }) });
+        saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: "mp" });
         match = data.match;
-        history.replaceState({}, "", `?room=${data.code}`);
+        keepRoomQuery(data.code);
       } else {
         const roomName = (document.getElementById("roomName") as HTMLInputElement | null)?.value.trim().toUpperCase();
         const data = await api("/api/rooms", {
@@ -1024,14 +1123,15 @@ function countryScreen(joining = false) {
             era: draft.era,
             vsAi: draft.kind !== "mp",
             power,
+            name: screenName() || "Player 1",
             difficulty: draft.difficulty,
             campaignId: draft.campaignId || undefined,
             code: roomName || undefined,
           }),
         });
-        saveSession({ code: data.code, token: data.token, playerId: data.playerId });
+        saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: draft.kind === "mp" ? "mp" : "sp" });
         match = data.match;
-        if (draft.kind === "mp") history.replaceState({}, "", `?room=${data.code}`);
+        if (draft.kind === "mp") keepRoomQuery(data.code);
       }
       selected = [];
       recap = false;
@@ -1050,11 +1150,12 @@ async function resumeMatch() {
     match = await api(`/api/rooms/${session!.code}`);
     draft.era = match.era;
     draft.kind = match.mode === "mp" ? "mp" : "sp";
-    if (match.mode === "mp") history.replaceState({}, "", `?room=${session!.code}`);
+    if (match.mode === "mp") keepRoomQuery(session!.code);
     gameScreen();
     startLive();
   } catch {
     saveSession(null);
+    localStorage.removeItem("warroom-last");
     flash = "That match is gone. Start a new one.";
     titleScreen();
   }
@@ -1074,14 +1175,23 @@ function iHaveSubmitted() {
   return Array.isArray(match.waitingOn) && !match.waitingOn.includes(me.id);
 }
 function ordersLocked() {
-  return !!(aiTurn || iHaveSubmitted() || match?.winner);
+  if (!match || match.winner) return !!match?.winner;
+  if (iHaveSubmitted()) return true;
+  if (match.mode === "mp") return false;
+  return !!aiTurn;
+}
+function waitBanner() {
+  if (!match || match.winner) return "";
+  if (match.mode === "mp" && (match.rivalJoined === false || iHaveSubmitted())) return "WAITING FOR RIVAL...";
+  if (ordersLocked()) return "AI TURN — RESOLVING...";
+  return "";
 }
 function waitCopy() {
   if (!match) return "";
   if (match.winner) return match.winner.text;
   if (boardNote) return boardNote;
   if (match.mode !== "mp") return "";
-  if (match.rivalJoined === false) return "Waiting for your rival to join. Copy the Discord link.";
+  if (match.rivalJoined === false) return "Waiting for your rival to join. Copy the invite link.";
   if (iHaveSubmitted()) return "Orders sealed. Waiting for the other player.";
   return "";
 }
@@ -1120,10 +1230,10 @@ function gameScreen() {
         <button class="ghost" id="leave">Leave</button>
       </div>
     </div>
-    ${locked && !match.winner ? `<div class="ai-banner" id="aiBanner">AI TURN — RESOLVING...</div>` : ""}
+    ${waitBanner() ? `<div class="ai-banner" id="aiBanner">${waitBanner()}</div>` : ""}
     <div class="ticker"><span>WORLD NEWS · ${headline} · TURN ${match.turn} · ${rival ? stageOf(rival).label + " WITH " + displayName(rival.id) : "WAITING"}</span></div>
     <div class="hud">
-      <b>${match.winner ? "MATCH OVER" : locked ? "AI TURN — RESOLVING..." : "YOUR TURN — PICK YOUR MOVES"}</b>
+      <b>${match.winner ? "MATCH OVER" : waitBanner() || "YOUR TURN — PICK YOUR MOVES"}</b>
       <b>TURN ${match.turn}</b>
       <b>${selected.length}/3 ORDERS</b>
       <b>${match.shark ? "🦈 SHARK MODE" : match.worldMood || "BUSINESS AS USUAL"}</b>
@@ -1151,7 +1261,7 @@ function gameScreen() {
     <div class="slots">${[0, 1, 2].map((i) => `<button class="slot ${selected[i] ? "filled" : ""}" data-undo="${i}" ${locked ? "disabled" : ""}>${selected[i] ? labelOf(selected[i]) + " · UNDO" : "Order " + (i + 1)}</button>`).join("")}</div>
     <div class="endrow">${match.winner ? `<button class="primary" id="rematch">PLAY AGAIN</button>` : `<button class="primary" id="end" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "END TURN"}</button>`}</div>
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
-    ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><h3>Discord invite</h3><p>Room code: <b>${match.code}</b></p><p class="muted" id="invite">${location.origin}/?room=${match.code}</p><button id="copy">Copy Discord link</button><button class="primary" id="copyTurn">COPY TURN LINK</button></div>` : ""}
+    ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
     </div>`;
   document.getElementById("leave")!.onclick = () => { saveSession(null); history.replaceState({}, "", "/"); titleScreen(); };
@@ -1582,7 +1692,7 @@ async function endTurn() {
     return;
   }
   boardNote = "";
-  aiTurn = true;
+  aiTurn = match.mode !== "mp";
   gameScreen();
   let orders = selected;
   const selectedPressure = orders.some((o) => PRESSURE_MOVES.some((m) => m.type === o.type));
@@ -1730,7 +1840,15 @@ async function refresh() {
 function startLive() {
   stopLive();
   if (!session) return;
-  try { es = new EventSource(`/api/rooms/${session.code}/stream`); es.onmessage = () => refresh(); } catch { /* poll */ }
+  if (MP_BASE) {
+    try {
+      const sock = new WebSocket(liveSocketUrl(`/api/rooms/${session.code}/ws`));
+      sock.onmessage = () => refresh();
+      es = { close: () => sock.close() } as EventSource;
+    } catch { /* poll */ }
+  } else {
+    try { const stream = new EventSource(roomPath(`/api/rooms/${session.code}/stream`)); stream.onmessage = () => refresh(); } catch { /* poll */ }
+  }
   pollTimer = window.setInterval(refresh, 2000);
 }
 function stopLive() {
@@ -1798,16 +1916,14 @@ async function boot() {
   });
   window.addEventListener("resize", () => applyLayout());
   try { campaigns = await api("/api/campaigns"); } catch { campaigns = []; }
+  const roomQ = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
+  if (session && roomQ && session.code !== roomQ) saveSession(null);
   if (session) {
     await resumeMatch();
     return;
   }
-  const roomQ = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
-  if (roomQ && localStorage.getItem("warroom-online") === "1") {
-    draft.kind = "mp";
-    draft.room = roomQ;
-    draft.joining = true;
-    countryScreen(true);
+  if (roomQ) {
+    await openJoin(roomQ);
     return;
   }
   titleScreen();

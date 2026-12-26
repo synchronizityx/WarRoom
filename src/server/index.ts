@@ -208,7 +208,7 @@ const server = http.createServer(async (req, res) => {
         opponentPower,
         playerName: body.name || "Player 1",
       });
-      const roomCode = String(body.code || code()).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || code();
+      const roomCode = String(body.code || code()).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });
       const t = token();
       const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set() };

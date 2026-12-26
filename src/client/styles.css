@@ -373,9 +373,54 @@ body.shake-hard #tv { animation: shakeHard .32s linear; }
   display: block; width: 100%; height: 56px; margin: 0; padding: 0;
   background: transparent; border: 0; box-shadow: none; cursor: default;
 }
-body.ufo-glitch #tv {
+body.ufo-armed .rgn-stamp {
+  animation: ufoArmed .7s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px #7dffb3);
+}
+body.ufo-glitch #tv,
+body.ufo-flash #tv {
   animation: ufoGlitch .72s steps(2, end);
   filter: contrast(1.35) saturate(1.4);
+}
+body.ufo-flash #tv::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 80%, rgba(125,255,179,.55), transparent 55%);
+  animation: ufoFlash .72s ease-out;
+}
+.play-online { width: 100%; min-height: 84px; text-align: left; }
+.play-online span { color: #3a2a08; }
+.rejoin { width: 100%; text-align: center; border-radius: 999px; border-color: #7eb6ff; }
+.namechip { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.namechip span { font-weight: 800; letter-spacing: .04em; }
+.pencil { min-height: 36px; padding: 4px 10px; font-size: 18px; }
+.namecard { margin: 8px 0; }
+.namecard input, .namechip input, .screen input { width: 100%; margin-top: 6px; padding: 8px; background: #0b1220; color: #f7f1df; border: 1px solid #d4b45a; }
+.namechip input { margin-top: 0; }
+.ufo-signal {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 8px 14px;
+  border: 1px solid #7dffb3;
+  color: #d7ffe8;
+  background: rgba(4, 20, 12, .88);
+  letter-spacing: .12em;
+  font-weight: 700;
+  animation: ufoFlash .72s ease-out;
+}
+@keyframes ufoArmed {
+  0%, 100% { opacity: .7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes ufoFlash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes ufoGlitch {
   0% { filter: none; transform: none; }
