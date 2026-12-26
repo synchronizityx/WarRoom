@@ -164,7 +164,7 @@ export function flagInner(id: string, era = "modern"): string {
     TWN: `<rect width="60" height="40" fill="#fe0000"/><rect width="30" height="20" fill="#000095"/>${star(15, 10, 7)}`,
     NAT: `<rect width="60" height="40" fill="#1f4d3a"/><circle cx="30" cy="20" r="10" fill="none" stroke="#d4b45a" stroke-width="2.2"/><circle cx="30" cy="20" r="3.2" fill="#d4b45a"/>`,
     ATA: `<rect width="60" height="40" fill="#e8f4ff"/><path d="M10 28 L30 8 L50 28 Z" fill="#5b8db8"/>`,
-    UFO: `<rect width="60" height="40" fill="#071018"/><ellipse cx="30" cy="22" rx="20" ry="7" fill="#9aa7b8"/><ellipse cx="30" cy="18" rx="10" ry="6" fill="#7dd3fc"/><circle cx="22" cy="22" r="1.4" fill="#f0c14b"/><circle cx="30" cy="23" r="1.4" fill="#f0c14b"/><circle cx="38" cy="22" r="1.4" fill="#f0c14b"/>`,
+    UFO: `<rect width="60" height="40" fill="#04140c"/><ellipse cx="30" cy="23" rx="22" ry="8" fill="#7dffb3" opacity=".35"/><ellipse cx="30" cy="22" rx="20" ry="7" fill="#9aa7b8"/><ellipse cx="30" cy="18" rx="10" ry="6" fill="#7dffb3"/><circle cx="22" cy="22" r="1.4" fill="#eafff2"/><circle cx="30" cy="23" r="1.4" fill="#eafff2"/><circle cx="38" cy="22" r="1.4" fill="#eafff2"/>`,
   };
 
   if (HAND[key]) return HAND[key];

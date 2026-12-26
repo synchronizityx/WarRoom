@@ -1,6 +1,7 @@
 import { chooseAiOrders } from "./ai.ts";
 import { campaignById } from "./campaigns.ts";
 import { CRISIS_DECK, cloneCrisis, pickCrisis } from "./crises.ts";
+import { isUsPolicy, maybeUsPolicy } from "./usPolicy.ts";
 import { applyDossierChoice, DOSSIERS, isDossier } from "./dossiers.ts";
 import { applyEraOpening, eraPack, oppositePower } from "./eras.ts";
 import { MP_HOOKS, hookToCrisis } from "./hooks.ts";
@@ -364,9 +365,170 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   }
 }
 
+function applyPuertoRicoStatehood(state: MatchState, power: PowerId, choiceId: string, cause: string) {
+  const usa = state.nations.usa;
+  const pri = state.nations.pri;
+  if (!usa || !pri) return;
+  const bumpBoth = (field: keyof Nation, d: number, title: string, body: string) => {
+    applyDelta(state, usa, field, d, cause, title, body);
+    applyDelta(state, pri, field, d, cause, title, body);
+  };
+  pri.allies = Array.from(new Set([...(pri.allies || []), "usa"]));
+  usa.allies = Array.from(new Set([...(usa.allies || []), "pri"]));
+  pri.lean.usa = 88;
+  pri.name = "Puerto Rico";
+  bumpBoth("gdp", choiceId === "admit" ? 8 : 6, "PUERTO RICO VOTES FOR STATEHOOD", "The vote lands clean. Both economies get a lift.");
+  bumpBoth("legitimacy", 7, "THE NEW STATE IS SEATED", "San Juan and the mainland treat the handoff as workable.");
+  bumpBoth("industry", 6, "FACTORIES ADD SHIFTS", "Medical and manufacturing lines keep running.");
+  bumpBoth("meds", 7, "CLINICS SHARE THE NEW BUDGET", "Hospitals on the island and the mainland share supply.");
+  bumpBoth("unrest", -8, "THE TRANSITION STAYS ORDERLY", "The vote does not spill into a street fight.");
+  bumpBoth("prosperity", 6, "PAYCHECKS MOVE WITH THE UNION", "Wages and contracts follow the new state.");
+  if (choiceId === "handoff") applyDelta(state, usa, "treasury", -4, cause, "CAREFUL HANDOFF", "Washington pays the transition bill.");
+  state.globalTrade = clamp(state.globalTrade + 4);
+  emit(state, {
+    kind: "choice",
+    title: "PUERTO RICO JOINS AS THE 51ST STATE",
+    body: "The handoff goes well for the island, the mainland, and nearby trade. GDP, clinics, factories, and confidence all rise.",
+    nationIds: ["usa", "pri", power],
+    causes: cause ? [cause] : [],
+    factors: [factor("statehood", 1, "direct")],
+    visibility: "public",
+    deltas: [],
+  });
+}
+
+function applyUsPolicy(state: MatchState, power: PowerId, cardId: string, choiceId: string, cause: string) {
+  const usa = state.nations.usa;
+  if (!usa) return;
+  const bumpUsa = (field: keyof Nation, d: number, title: string, body: string) => applyDelta(state, usa, field, d, cause, title, body);
+  const cool = (id: string, n: number) => {
+    const nation = state.nations[id];
+    if (!nation) return;
+    nation.lean.usa = clamp((nation.lean.usa || 44) - n);
+  };
+  const warm = (id: string, n: number) => {
+    const nation = state.nations[id];
+    if (!nation) return;
+    nation.lean.usa = clamp((nation.lean.usa || 44) + n);
+  };
+
+  if (cardId === "us-tariffs") {
+    if (choiceId === "pursue") {
+      bumpUsa("industry", 6, "TARIFF ROUND LIFTS HOME PLANTS", "Protected lines add shifts.");
+      bumpUsa("inflation", 5, "SHELF PRICES FOLLOW THE TARIFF", "Importers pass the new cost along.");
+      bumpUsa("trade", -4, "PARTNERS REPRICE THE ROUND", "Some cargo waits on the new schedule.");
+      cool("can", 6); cool("eu", 5); cool("mex", 5); cool("jpn", 4);
+      state.globalTrade = clamp(state.globalTrade - 3);
+    } else if (choiceId === "narrow") {
+      bumpUsa("industry", 3, "KEY SECTORS GET A TARIFF FLOOR", "A shorter list still helps a few plants.");
+      bumpUsa("inflation", 2, "A NARROWER PRICE BUMP", "Most shelves barely move.");
+      cool("can", 2); cool("eu", 2);
+    } else {
+      bumpUsa("trade", 4, "TALKS KEEP THE OLD RATES", "Cargo keeps moving while negotiators work.");
+      bumpUsa("legitimacy", 2, "PARTNERS STAY AT THE TABLE", "Allied capitals call the pause workable.");
+      warm("can", 3); warm("eu", 3); warm("mex", 2);
+    }
+  }
+
+  if (cardId === "us-nato") {
+    const eu = state.nations.eu;
+    if (choiceId === "press") {
+      bumpUsa("readiness", 4, "ALLIES MOVE MONEY TO DEFENSE", "The deadline pulls more kits onto the line.");
+      if (eu) applyDelta(state, eu, "militarySpend", 6, cause, "EUROPE RAISES THE DEFENSE LINE", "Budgets shift toward the pledge.");
+      if (eu) applyDelta(state, eu, "cohesion", -4, cause, "CAPITALS ARGUE THE CLOCK", "Some allies call the timeline too short.");
+      cool("eu", 5); cool("gbr", 3); cool("fra", 4); cool("deu", 4);
+      state.tension = clamp(state.tension + 3);
+    } else if (choiceId === "phase") {
+      bumpUsa("readiness", 2, "A PHASED SPENDING TARGET", "The buildup is slower and easier to fund.");
+      if (eu) applyDelta(state, eu, "militarySpend", 3, cause, "A LONGER ALLIANCE CLOCK", "More capitals can meet the target.");
+      warm("eu", 2);
+    } else {
+      bumpUsa("legitimacy", 3, "THE CURRENT PLEDGE STANDS", "Allies keep their existing plans.");
+      if (eu) applyDelta(state, eu, "cohesion", 3, cause, "NO NEW DEADLINE", "The alliance avoids a budget fight.");
+      warm("eu", 3); warm("gbr", 2);
+    }
+  }
+
+  if (cardId === "us-arctic") {
+    if (choiceId === "bid") {
+      bumpUsa("rareEarths", 6, "ARCTIC MINERAL ACCESS OPENS", "New offtake talks cover radar metals.");
+      bumpUsa("energy", 4, "NORTHERN SITES JOIN THE MAP", "Ports and fuel stores get a second look.");
+      cool("dnk", 7); cool("grl", 6); cool("eu", 4); cool("can", 3);
+      state.tension = clamp(state.tension + 2);
+    } else if (choiceId === "joint") {
+      bumpUsa("rareEarths", 3, "A SHARED ARCTIC VENTURE", "Minerals move under a joint contract.");
+      bumpUsa("energy", 2, "JOINT NORTHERN SITES", "Radar and ports stay a shared project.");
+      warm("dnk", 2); warm("grl", 2);
+    } else {
+      bumpUsa("legitimacy", 2, "CURRENT ARCTIC TALKS CONTINUE", "No new bid lands on the table.");
+      warm("dnk", 3); warm("grl", 3); warm("can", 2);
+    }
+  }
+
+  if (cardId === "us-panama") {
+    const pan = state.nations.pan;
+    if (choiceId === "terms") {
+      bumpUsa("trade", 5, "CANAL TERMS FAVOR FASTER TRANSIT", "Cargo desks like the shorter wait.");
+      bumpUsa("navy", 3, "FLEETS GET A CLEARER LANE", "Transit rules tilt toward allied hulls.");
+      if (pan) applyDelta(state, pan, "sovereignty", -4, cause, "PANAMA GUARDS THE CANAL CHARTER", "The canal authority defends local control.");
+      cool("pan", 7); cool("prc", 3);
+      state.globalTrade = clamp(state.globalTrade + 2);
+    } else if (choiceId === "package") {
+      bumpUsa("trade", 3, "A COMMERCIAL CANAL PACKAGE", "Fees buy smoother passage.");
+      bumpUsa("treasury", -4, "THE PACKAGE HAS A PRICE", "Washington pays for the new terms.");
+      if (pan) applyDelta(state, pan, "treasury", 4, cause, "PANAMA BANKS THE PACKAGE", "The canal keeps local operators in the deal.");
+      warm("pan", 2);
+    } else {
+      bumpUsa("legitimacy", 2, "CURRENT TRANSIT RULES STAND", "No new canal fight this week.");
+      warm("pan", 3);
+    }
+  }
+
+  if (cardId === "us-energy") {
+    if (choiceId === "expand") {
+      bumpUsa("energy", 7, "NEW LEASES LIFT OUTPUT", "More barrels and gas reach the market.");
+      bumpUsa("industry", 3, "CHEAPER FUEL FEEDS THE PLANTS", "Factories feel the lower input cost.");
+      bumpUsa("oil", 5, "EXPORT TERMINALS FILL", "More cargo leaves the Gulf.");
+      cool("sau", 4); cool("can", 3); cool("rus", 2);
+    } else if (choiceId === "local") {
+      bumpUsa("energy", 4, "OUTPUT RISES WITH LOCAL DEALS", "Towns and buyers stay in the contracts.");
+      bumpUsa("legitimacy", 2, "THE PACE STAYS NEGOTIATED", "The expansion has a local signature.");
+      bumpUsa("oil", 2, "A STEADIER BARREL", "Supply rises without a shock.");
+    } else {
+      bumpUsa("trade", 2, "CURRENT OUTPUT HOLDS", "Buyers keep the contracts they already have.");
+      warm("sau", 2); warm("can", 2);
+    }
+  }
+
+  if (!state.rareFired.includes(cardId)) state.rareFired.push(cardId);
+  state.lastRareTurn = state.turn;
+  emit(state, {
+    kind: "choice",
+    title: cardId === "us-tariffs" ? "TARIFF ROUND SETTLED FOR NOW"
+      : cardId === "us-nato" ? "ALLIANCE SPENDING TALK CLOSES"
+      : cardId === "us-arctic" ? "ARCTIC BID GETS AN ANSWER"
+      : cardId === "us-panama" ? "CANAL TERMS GET AN ANSWER"
+      : "ENERGY EXPANSION GETS AN ANSWER",
+    body: "Money, access, or goodwill moved. The next strike is still on the table.",
+    nationIds: ["usa", power],
+    causes: cause ? [cause] : [],
+    factors: [factor(choiceId, 0, "direct")],
+    visibility: "public",
+    deltas: [],
+  });
+}
+
 function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choiceId: string, cause: string) {
   const self = state.nations[power];
   const choice = card.choices.find((c) => c.id === choiceId) || card.choices[0];
+  if (card.id === "pr-statehood") {
+    applyPuertoRicoStatehood(state, power, choiceId, cause);
+    return;
+  }
+  if (isUsPolicy(card.id)) {
+    applyUsPolicy(state, power, card.id, choiceId, cause);
+    return;
+  }
   if (isDossier(card.id)) {
     applyDossierChoice(state, power, card.id, choiceId, cause);
     if (card.source === "rare" && !state.rareFired.includes(card.id)) {
@@ -1003,7 +1165,7 @@ export function resolveTurn(state: MatchState) {
   ];
 
   const actor = state.players[0].power;
-  state.crisis = cloneCrisis(maybeRareOrHook(state, actor) || pickCrisis(state));
+  state.crisis = cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state));
   state.turn += 1;
   maybeTimeoutWildcard(state);
   spawnWildcardAfterTurn(state);

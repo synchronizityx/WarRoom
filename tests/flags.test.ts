@@ -103,4 +103,12 @@ describe("rosters", () => {
       expect(s.nations[id], id).toBeTruthy();
     }
   });
+
+  it("puts catalog map countries on the WWIII board so hover is not stuck on the USA", () => {
+    const s = createMatch({ mode: "sp", era: "modern", vsAi: true, playerPower: "usa", opponentPower: "prc", seed: 3 });
+    for (const id of ["mex", "arg", "zaf", "bra", "can"]) {
+      expect(s.nations[id], id).toBeTruthy();
+      expect(s.nations[id].name).not.toBe("United States");
+    }
+  });
 });

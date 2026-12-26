@@ -218,6 +218,17 @@ export const WWIII_DECK: CrisisCard[] = [
     ],
   },
   {
+    id: "pr-statehood",
+    title: "Puerto Rico Votes For 51st Statehood",
+    body: "San Juan votes yes. Congress has the bill, clinics have staff, and island factories already ship to the mainland. Admit the new state, fund a careful handoff, or seat the delegation and keep the transition orderly. Each path can raise output, care, and confidence on both sides.",
+    source: "crisis",
+    choices: [
+      { id: "admit", label: "Admit The 51st State", hint: "GDP, morale, medicine, and factories rise for both." },
+      { id: "handoff", label: "Fund A Careful Handoff", hint: "Treasury helps. Stability and output still rise." },
+      { id: "parade", label: "Seat The Delegation", hint: "A public welcome. Trade and legitimacy climb." },
+    ],
+  },
+  {
     id: "tool-embargo",
     title: "Chip Tool Embargo Tightens",
     body: "Export licenses for advanced lithography tools stall. Fabs that feed phones, cars, and missiles all share the same bottleneck. Comply and eat the lag, license a narrower set, or race a domestic substitute that is not ready.",
@@ -284,6 +295,7 @@ function crisisScore(state: MatchState, card: CrisisCard): number {
   if (card.id === "sahel-base" && (actor.intel >= 45 || actor.air >= 50)) score += 5;
   if (card.id === "tool-embargo" && (actor.chips < 50 || actor.techDep > 50)) score += 7;
   if (state.era === "modern" && WWIII_DECK.some((c) => c.id === card.id)) score += 3;
+  if ((state.era === "modern" || state.era === "openworld") && card.id === "pr-statehood" && state.nations.pri && !state.nations.pri.allies?.includes("usa")) score += 12;
   if (state.era === "openworld") {
     if (card.id === "port" && actor.trade < 52) score += 4;
     if (card.id === "winter" && actor.energy < 50) score += 4;
@@ -327,7 +339,7 @@ export function pickCrisis(state: MatchState): CrisisCard {
     if (wild.length) pool = wild;
     state.flashpoint = false;
   } else if ((state.heat ?? 18) < 40) {
-    const calm = pool.filter((c) => ["bond", "port", "chips", "currency", "winter", "factory", "loophole", "tool-embargo", "black-sea-grain"].includes(c.id) || c.id.startsWith("dossier-") || (openSpin && c.id.startsWith("ow-")));
+    const calm = pool.filter((c) => ["bond", "port", "chips", "currency", "winter", "factory", "loophole", "tool-embargo", "black-sea-grain", "pr-statehood"].includes(c.id) || c.id.startsWith("dossier-") || (openSpin && c.id.startsWith("ow-")));
     if (calm.length) pool = calm;
   }
   const ranked = pool.map((card) => ({ card, score: crisisScore(state, card) })).sort((a, b) => b.score - a.score);

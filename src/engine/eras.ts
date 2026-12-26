@@ -1,6 +1,6 @@
 import type { CrisisCard, EraId, MatchState, Nation } from "./types.ts";
 import { createNations, fac, makeNation } from "./nations.ts";
-import { attachRoster, worldNations } from "./roster.ts";
+import { worldNations } from "./roster.ts";
 
 export interface EraPack {
   id: EraId;
@@ -269,7 +269,7 @@ function ufoNations(): Record<string, Nation> {
       factions: [fac("army", "Army Air Forces", 62, "recover the wreckage"), fac("press", "Hometown Papers", 48, "print the balloon")],
     }),
     makeNation({
-      id: "saucers", name: "The Visitors", short: "UFO", kind: "power", lon: -105, lat: 34,
+      id: "saucers", name: "Zeta Reticuli", short: "GRAY", kind: "power", lon: -105, lat: 34,
       industry: 40, energy: 88, treasury: 50, readiness: 80, air: 92, intel: 86, legitimacy: 30, troops: 12, reserves: 4, space: 95,
       factions: [fac("crew", "Flight Crew", 70, "do not get photographed"), fac("scout", "Scout Craft", 55, "probe the desert")],
     }),
@@ -343,7 +343,7 @@ export const ERAS: Record<EraId, EraPack> = {
       { id: "isr", name: "Israel" },
     ],
     orderLabels: MODERN_ORDERS,
-    nations: () => attachRoster(createNations()),
+    nations: () => worldNations(createNations()),
     crises: [],
     opening: "WWIII MODE. PLAYER VS AI. THE MAP IS LISTENING.",
   },
@@ -415,7 +415,7 @@ export const ERAS: Record<EraId, EraPack> = {
       { id: "usa", name: "United States, 1947" },
       { id: "ussr", name: "Soviet Union" },
       { id: "uk", name: "United Kingdom" },
-      { id: "saucers", name: "The Visitors" },
+      { id: "saucers", name: "Zeta Reticuli" },
     ],
     orderLabels: [
       ["intel", "Radar"],

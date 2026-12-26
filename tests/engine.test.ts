@@ -13,6 +13,9 @@ import {
   forecastBattle,
   maybeSpinOpenWorld,
   OPEN_WORLD_DECK,
+  US_POLICY_DECK,
+  isUsPolicy,
+  maybeUsPolicy,
   publicView,
   runQaBatches,
   submitOrders,
@@ -65,6 +68,7 @@ describe("WarRoom engine", () => {
     const s = createMatch({ mode: "sp", era: "ufo1947", playerPower: "saucers", opponentPower: "usa", seed: 1947, vsAi: true });
     expect(s.era).toBe("ufo1947");
     expect(s.nations.saucers).toBeTruthy();
+    expect(s.nations.saucers.name).toBe("Zeta Reticuli");
     expect(s.nations.uk.kind).toBe("power");
     expect(s.govSwitch).toBe(false);
     s.crisis = null;
@@ -402,6 +406,60 @@ describe("WarRoom engine", () => {
     };
     expect(submitOrders(s, "p1", [{ type: "choice", choiceId: "flip", cardId: "dossier-wire" }]).ok).toBe(true);
     expect(s.nations.prc.hidden.some((t) => t === "BLACKMAILED" || t === "SUBVERTED")).toBe(true);
+  });
+
+  it("makes Puerto Rico statehood likely and good for both sides", () => {
+    const s = createMatch({ mode: "sp", era: "modern", playerPower: "usa", opponentPower: "prc", seed: 51, vsAi: true });
+    expect(s.nations.pri).toBeTruthy();
+    const gdpUsa = s.nations.usa.gdp;
+    const gdpPri = s.nations.pri.gdp;
+    const medsPri = s.nations.pri.meds;
+    s.crisis = {
+      id: "pr-statehood",
+      title: "Puerto Rico Votes For 51st Statehood",
+      body: "San Juan votes yes.",
+      source: "crisis",
+      choices: [{ id: "admit", label: "Admit The 51st State", hint: "Both sides gain." }],
+    };
+    expect(submitOrders(s, "p1", [{ type: "choice", choiceId: "admit" }]).ok).toBe(true);
+    expect(s.nations.pri.allies).toContain("usa");
+    expect(s.nations.usa.allies).toContain("pri");
+    expect(s.nations.usa.gdp).toBeGreaterThan(gdpUsa);
+    expect(s.nations.pri.gdp).toBeGreaterThan(gdpPri);
+    expect(s.nations.pri.meds).toBeGreaterThan(medsPri);
+    expect(s.log.some((e) => /51ST STATE/.test(e.title))).toBe(true);
+  });
+
+  it("keeps US policy cards occasional, even-handed, and out of historical modes", () => {
+    expect(US_POLICY_DECK).toHaveLength(5);
+    for (const card of US_POLICY_DECK) {
+      expect(card.body).not.toMatch(/trump|maga|socialis|idiot|evil|puppet/i);
+      expect(card.choices).toHaveLength(3);
+    }
+    const ww2 = createMatch({ mode: "sp", era: "ww2", playerPower: "usa", opponentPower: "ger", seed: 9, vsAi: true });
+    ww2.turn = 5;
+    expect(maybeUsPolicy(ww2)).toBeNull();
+    let saw = 0;
+    for (let seed = 1; seed <= 80; seed++) {
+      const s = createMatch({ mode: "sp", era: "modern", playerPower: "usa", opponentPower: "prc", seed, vsAi: true });
+      s.turn = 4;
+      s.crisis = null;
+      s.rareFired = [];
+      s.lastRareTurn = -9;
+      if (maybeUsPolicy(s)) saw += 1;
+    }
+    expect(saw).toBeGreaterThan(4);
+    expect(saw).toBeLessThan(30);
+
+    const s = createMatch({ mode: "sp", era: "modern", playerPower: "usa", opponentPower: "prc", seed: 12, vsAi: true });
+    const industry = s.nations.usa.industry;
+    const inflation = s.nations.usa.inflation;
+    s.crisis = { ...US_POLICY_DECK[0], choices: US_POLICY_DECK[0].choices.map((c) => ({ ...c })) };
+    expect(submitOrders(s, "p1", [{ type: "choice", choiceId: "pursue" }]).ok).toBe(true);
+    expect(s.nations.usa.industry).toBeGreaterThan(industry);
+    expect(s.nations.usa.inflation).toBeGreaterThan(inflation);
+    expect(isUsPolicy("us-tariffs")).toBe(true);
+    expect(s.rareFired).toContain("us-tariffs");
   });
 
   it("asks nothing of the engine when you strike an ally — the betrayal just lands", () => {

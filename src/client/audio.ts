@@ -1,5 +1,6 @@
 let audioCtx: AudioContext | null = null;
-let muted = localStorage.getItem("warroom-mute") === "1";
+let muted = false;
+try { muted = localStorage.getItem("warroom-mute") === "1"; } catch { muted = false; }
 let lastHover = 0;
 
 export function isMuted() {
@@ -8,7 +9,7 @@ export function isMuted() {
 
 export function setMuted(next: boolean) {
   muted = next;
-  localStorage.setItem("warroom-mute", next ? "1" : "0");
+  try { localStorage.setItem("warroom-mute", next ? "1" : "0"); } catch { /* node tests */ }
 }
 
 export function unlockAudio() {
@@ -67,7 +68,7 @@ function noise(dur: number, gain = 0.03, delay = 0) {
 
 export type Sfx =
   | "tap" | "hover" | "lock" | "dark" | "light" | "confirm" | "news" | "boom" | "launch"
-  | "coin" | "ping" | "end" | "undo" | "card" | "shake";
+  | "coin" | "ping" | "end" | "undo" | "card" | "shake" | "win";
 
 export function sfx(kind: Sfx) {
   if (kind === "hover") {
@@ -91,10 +92,73 @@ export function sfx(kind: Sfx) {
   }
   if (kind === "launch") { noise(0.22, 0.04); tone(180, 0.24, "sawtooth", 0.04, 520); }
   if (kind === "boom") { noise(0.28, 0.05); tone(62, 0.3, "sawtooth", 0.06, -28); tone(130, 0.16, "square", 0.03); }
-  if (kind === "end") { tone(70, 0.16, "square", 0.06); tone(110, 0.12, "triangle", 0.035, -20, 0.08); tone(48, 0.22, "sawtooth", 0.04, 0, 0.12); }
+  if (kind === "end") { tone(262, 0.12, "triangle", 0.04); tone(330, 0.14, "triangle", 0.035, 0, 0.05); tone(392, 0.18, "sine", 0.03, 0, 0.1); }
+  if (kind === "win") { tone(392, 0.12, "triangle", 0.045); tone(494, 0.14, "triangle", 0.035, 0, 0.08); tone(587, 0.24, "sine", 0.04, 0, 0.16); }
   if (kind === "undo") tone(280, 0.07, "triangle", 0.03, -90);
   if (kind === "card") { tone(260, 0.08, "triangle", 0.03, 220); tone(520, 0.1, "sine", 0.02, 0, 0.05); }
   if (kind === "shake") tone(90, 0.08, "square", 0.03);
+}
+
+type Motif = [number, number][];
+const N = { C4: 262, D4: 294, E4: 330, F4: 349, Fs4: 370, G4: 392, A4: 440, Bb4: 466, B4: 494, C5: 523, D5: 587, E5: 659, G3: 196, A3: 220, Bb3: 233 };
+const MOTIFS: Record<string, Motif> = {
+  ssb: [[N.G4, 0.12], [N.E4, 0.12], [N.C4, 0.16], [N.E4, 0.12], [N.G4, 0.12], [N.C5, 0.2]],
+  ocanada: [[N.C4, 0.12], [N.F4, 0.12], [N.F4, 0.12], [N.F4, 0.16], [N.G4, 0.14]],
+  gstk: [[N.G4, 0.14], [N.G4, 0.14], [N.A4, 0.14], [N.Fs4, 0.2]],
+  marseillaise: [[N.G4, 0.1], [N.C4, 0.12], [N.C4, 0.12], [N.D4, 0.12], [N.E4, 0.18]],
+  soviet: [[N.C4, 0.14], [N.C4, 0.1], [N.G4, 0.16], [N.E4, 0.12], [N.F4, 0.16]],
+  internationale: [[N.C4, 0.12], [N.F4, 0.12], [N.F4, 0.12], [N.G4, 0.12], [N.A4, 0.18]],
+  volunteers: [[N.G4, 0.1], [N.G4, 0.1], [N.G4, 0.1], [N.E4, 0.12], [N.C5, 0.2]],
+  roc: [[N.G4, 0.12], [N.A4, 0.12], [N.C5, 0.14], [N.A4, 0.12], [N.G4, 0.18]],
+  kimigayo: [[N.D4, 0.16], [N.E4, 0.14], [N.G4, 0.16], [N.A4, 0.2]],
+  deutschland: [[N.G4, 0.12], [N.G4, 0.12], [N.A4, 0.12], [N.A4, 0.12], [N.B4, 0.18]],
+  jana: [[N.D4, 0.1], [N.E4, 0.1], [N.Fs4, 0.1], [N.G4, 0.12], [N.A4, 0.18]],
+  hatikvah: [[N.D4, 0.14], [N.D4, 0.1], [N.F4, 0.14], [N.A4, 0.22]],
+  yankee: [[N.C4, 0.1], [N.C4, 0.1], [N.D4, 0.1], [N.E4, 0.1], [N.C4, 0.16]],
+  britannia: [[N.G4, 0.12], [N.A4, 0.12], [N.B4, 0.12], [N.C5, 0.18]],
+  maple: [[N.C4, 0.12], [N.E4, 0.12], [N.G4, 0.14], [N.E4, 0.12], [N.C4, 0.16]],
+  axisbrass: [[N.G3, 0.12], [N.C4, 0.12], [N.E4, 0.12], [N.G4, 0.18]],
+  henri: [[N.G4, 0.12], [N.C5, 0.12], [N.B4, 0.12], [N.C5, 0.18]],
+  wilhelmus: [[N.C4, 0.12], [N.F4, 0.12], [N.F4, 0.12], [N.G4, 0.12], [N.A4, 0.16]],
+  marcha: [[N.C4, 0.1], [N.E4, 0.1], [N.G4, 0.12], [N.C5, 0.18]],
+  giovinezza: [[N.C4, 0.1], [N.E4, 0.1], [N.G4, 0.12], [N.E4, 0.1], [N.C5, 0.16]],
+  inno: [[N.E4, 0.1], [N.G4, 0.1], [N.C5, 0.14], [N.B4, 0.1], [N.A4, 0.16]],
+  advance: [[N.C4, 0.12], [N.E4, 0.12], [N.G4, 0.12], [N.C5, 0.18]],
+  istiklal: [[N.A4, 0.12], [N.G4, 0.12], [N.F4, 0.12], [N.E4, 0.16]],
+  cara: [[N.E4, 0.1], [N.G4, 0.1], [N.C5, 0.12], [N.B4, 0.16]],
+  grays: [[N.A4, 0.16], [N.E5, 0.18], [N.Bb4, 0.2]],
+};
+
+const ERA_MOTIF: Record<string, Record<string, string>> = {
+  modern: { usa: "ssb", can: "ocanada", gbr: "gstk", uk: "gstk", fra: "marseillaise", france: "marseillaise", rus: "soviet", ussr: "soviet", prc: "volunteers", china: "volunteers", jpn: "kimigayo", deu: "deutschland", ger: "deutschland", india: "jana", isr: "hatikvah", aus: "advance", ita: "inno", tur: "istiklal", turkey: "istiklal", eu: "marseillaise" },
+  openworld: { usa: "ssb", can: "ocanada", gbr: "gstk", uk: "gstk", fra: "marseillaise", rus: "soviet", prc: "volunteers", jpn: "kimigayo", deu: "deutschland", india: "jana", isr: "hatikvah", aus: "advance", ita: "inno", tur: "istiklal", mex: "ssb", bra: "advance" },
+  ww2: { usa: "ssb", uk: "gstk", can: "maple", aus: "gstk", ussr: "soviet", ger: "axisbrass", ita: "axisbrass", jpn: "kimigayo", china: "roc", france: "marseillaise", fra: "marseillaise", spain: "cara", turkey: "istiklal" },
+  revwar: { patriots: "yankee", crown: "britannia", loyal: "gstk", france: "henri", spain: "marcha", dutch: "wilhelmus", rus: "gstk", chn: "kimigayo", tur: "istiklal" },
+  ufo1947: { usa: "ssb", ussr: "soviet", uk: "gstk", can: "gstk", china: "roc", chn: "roc", saucers: "grays" },
+};
+
+export function motifKey(id: string, era = "modern") {
+  const pack = ERA_MOTIF[era] || ERA_MOTIF.modern;
+  return pack[(id || "").toLowerCase()] || "";
+}
+
+export function anthem(id: string, era = "modern") {
+  if (muted) return;
+  const key = motifKey(id, era);
+  const notes = MOTIFS[key];
+  if (!notes) { sfx("lock"); return; }
+  if (key === "grays") {
+    tone(440, 0.18, "sine", 0.03, 220);
+    tone(660, 0.2, "sine", 0.025, -180, 0.16);
+    tone(520, 0.22, "triangle", 0.02, 90, 0.34);
+    return;
+  }
+  const wave: OscillatorType = era === "revwar" ? "sine" : era === "ww2" ? "square" : "triangle";
+  let t = 0;
+  for (const [freq, dur] of notes) {
+    tone(freq, dur, wave, era === "ww2" ? 0.028 : 0.034, 0, t);
+    t += dur * 0.92;
+  }
 }
 
 export function sfxForMove(type: string, pressure: boolean) {

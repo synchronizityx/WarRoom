@@ -1,5 +1,6 @@
-import { isMuted, setMuted, sfx, sfxForMove, unlockAudio } from "./audio.ts";
+import { anthem, isMuted, setMuted, sfx, sfxForMove, unlockAudio } from "./audio.ts";
 import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
+import { leaderName, leaderSvg } from "./leaders.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
@@ -14,6 +15,12 @@ function eraNow() {
 }
 function flagSvg(id: string, w = 72, h = 48) {
   return rawFlag(id, w, h, eraNow());
+}
+function faceSvg(id: string, size = 36) {
+  return leaderSvg(id, eraNow(), size);
+}
+function nationMarks(id: string, flagW = 56, flagH = 36, face = 36) {
+  return `${faceSvg(id, face)}${flagSvg(id, flagW, flagH)}`;
 }
 
 const ACTIONS = [
@@ -82,6 +89,7 @@ let battleWait: Promise<void> | null = null;
 let rgnArmed = false;
 let verb: "attack" | "build" | "deal" | "covert" | null = null;
 let hoverCountry: string | null = null;
+let aiTurn = false;
 let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
 let onlineArmed = localStorage.getItem("warroom-online") === "1";
 const HELP_MOVES = [
@@ -183,14 +191,23 @@ function powersFor(era: string): Power[] {
     { id: "usa", name: "United States, 1947", strength: "Pentagon, Area 51, and a press office. Weakness: the truth." },
     { id: "ussr", name: "Soviet Union", strength: "Closed files and a long memory. Weakness: cows keep floating." },
     { id: "uk", name: "United Kingdom", strength: "Radar chain and dry wit. Weakness: the weather is not weather." },
-    { id: "saucers", name: "The Visitors", strength: "They fly. They do not file flight plans." },
+    { id: "saucers", name: "Zeta Reticuli", strength: "GRAYS. They fly. They do not file flight plans." },
   ];
   return MODERN;
+}
+function landPlace(id: string) {
+  const era = match?.era || draft.era || "modern";
+  return LAND.find((f) => isoToNation(f.iso, era) === id) || null;
 }
 function displayName(id: string) {
   return match?.nations.find((n: any) => n.id === id)?.name
     || powersFor(match?.era || draft.era).find((p) => p.id === id)?.name
+    || landPlace(id)?.name
     || id.toUpperCase();
+}
+function nationById(id: string | null | undefined) {
+  if (!id || !match) return null;
+  return match.nations.find((n: any) => n.id === id) || null;
 }
 function armyLabel(n: any) {
   const t = n?.troops || 80;
@@ -549,9 +566,9 @@ function standingHtml() {
   const me = youNation();
   const rival = rivalNation();
   return `<div class="standing">
-    <div class="stand-id">${flagSvg(me.id, 22, 14)}<b>${displayName(me.id)}</b><em>${stageOf(me).label}</em></div>
+    <div class="stand-id">${nationMarks(me.id, 22, 14, 22)}<b>${displayName(me.id)}</b><em>${stageOf(me).label}</em></div>
     <div class="stand-bars">${barRow("TENSION", match.tension, "red")}${barRow("TRADE", match.globalTrade, "green")}</div>
-    <div class="stand-id rival">${rival ? `${flagSvg(rival.id, 22, 14)}<b>${displayName(rival.id)}</b><em>${stageOf(rival).label}</em>` : "<b>WAITING</b>"}</div>
+    <div class="stand-id rival">${rival ? `${nationMarks(rival.id, 22, 14, 22)}<b>${displayName(rival.id)}</b><em>${stageOf(rival).label}</em>` : "<b>WAITING</b>"}</div>
   </div>${victoryHtml()}`;
 }
 function moveIcon(type: string) {
@@ -562,22 +579,27 @@ function moveButtons(moves: { type: string; label: string; cost: string }[]) {
 }
 function focusBannerHtml() {
   if (!match) return "";
-  const focus = match.nations.find((n: any) => n.id === (hoverCountry || pickedCountry)) || youNation();
-  const stage = stageOf(focus);
+  const focusId = hoverCountry || pickedCountry;
+  const focus = nationById(focusId) || (!focusId ? youNation() : null);
   const preview = previewMove
     ? previewMove.label
     : "Click a country. Then ATTACK, BUILD, DEAL, or COVERT.";
-  return `<div class="focus-banner" id="focusChip">${flagSvg(focus.id, 56, 36)}<div><b>${displayName(focus.id)}</b><em>${stage.label}</em><span data-preview>${preview}</span>${forceHtml(focus)}</div></div>`;
+  if (!focus) {
+    const name = displayName(focusId || "");
+    return `<div class="focus-banner" id="focusChip">${nationMarks(focusId || "", 56, 36, 44)}<div><b>${name}</b><small>${leaderName(focusId || "", eraNow())}</small><em>MAP</em><span data-preview>${preview}</span></div></div>`;
+  }
+  const stage = stageOf(focus);
+  return `<div class="focus-banner" id="focusChip">${nationMarks(focus.id, 56, 36, 44)}<div><b>${displayName(focus.id)}</b><small>${leaderName(focus.id, eraNow())}</small><em>${stage.label}</em><span data-preview>${preview}</span>${forceHtml(focus)}</div></div>`;
 }
 function landMarkup(era: string, meId: string) {
   return LAND.map((f) => {
     const nid = isoToNation(f.iso, era);
-    const exists = !!(nid && match?.nations.some((n: any) => n.id === nid));
-    const id = exists ? nid! : "";
+    const id = nid || "";
     const hot = id && id === pickedCountry ? "hot" : "";
     const home = id && id === meId ? "home" : "";
-    const label = id ? displayName(id) : (f.iso || "");
-    return `<path class="land ${hot} ${home}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
+    const foreign = id && id !== meId ? "foreign" : "";
+    const label = f.name || (id ? displayName(id) : (f.iso || ""));
+    return `<path class="land ${hot} ${home} ${foreign}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
   }).join("");
 }
 function countryPins(era: string) {
@@ -640,14 +662,15 @@ function verbMoves() {
 }
 function commandStripHtml() {
   const moves = verbMoves();
+  const locked = ordersLocked() ? "disabled" : "";
   return `<div class="command simple">
     <div class="verbbar">
-      <button type="button" data-verb="attack" class="darkbtn ${verb === "attack" ? "active" : ""}">ATTACK</button>
-      <button type="button" data-verb="build" class="${verb === "build" ? "active" : ""}">BUILD</button>
-      <button type="button" data-verb="deal" class="lightbtn ${verb === "deal" ? "active" : ""}">DEAL</button>
-      <button type="button" data-verb="covert" class="${verb === "covert" ? "active" : ""}">COVERT</button>
+      <button type="button" data-verb="attack" class="darkbtn ${verb === "attack" ? "active" : ""}" ${locked}>ATTACK</button>
+      <button type="button" data-verb="build" class="${verb === "build" ? "active" : ""}" ${locked}>BUILD</button>
+      <button type="button" data-verb="deal" class="lightbtn ${verb === "deal" ? "active" : ""}" ${locked}>DEAL</button>
+      <button type="button" data-verb="covert" class="${verb === "covert" ? "active" : ""}" ${locked}>COVERT</button>
     </div>
-    ${moves.length ? `<div class="pad-actions">${moves.map((m) => `<button data-pick="${m.type}" data-label="${m.label}" data-cost="${m.cost}"><span class="ico">${moveIcon(m.type)}</span>${m.label}</button>`).join("")}</div>` : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`}
+    ${moves.length ? `<div class="pad-actions">${moves.map((m) => `<button data-pick="${m.type}" data-label="${m.label}" data-cost="${m.cost}" ${locked}><span class="ico">${moveIcon(m.type)}</span>${m.label}</button>`).join("")}</div>` : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`}
   </div>`;
 }
 function buildYardHtml() { return ""; }
@@ -682,7 +705,11 @@ function setStage(kind: "menu" | "game") {
   document.body.classList.toggle("menu", kind === "menu");
   document.body.classList.remove("era-modern", "era-ww2", "era-revwar", "era-openworld", "era-ufo1947");
   if (kind === "game" && match?.era) document.body.classList.add(`era-${match.era}`);
-  if (kind === "menu") document.querySelectorAll(".battle, .forecast").forEach((el) => el.remove());
+  if (kind === "menu") {
+    document.querySelectorAll(".battle, .forecast").forEach((el) => el.remove());
+    document.body.classList.remove("ai-turn", "resolving");
+    aiTurn = false;
+  }
   if (kind === "menu") {
     for (const id of ["padCrisis", "padActions", "padSlots", "padStand", "padWait", "padShare"]) {
       const el = document.getElementById(id);
@@ -959,7 +986,7 @@ function countryScreen(joining = false) {
       <div class="card"><h2>Choose your country</h2><p class="muted">Tap a flag, then press Play.</p></div>
       ${draft.kind === "mp" && !joining ? `<div class="card"><label>Room code</label><input id="roomName" maxlength="8" value="${draft.room || ""}" placeholder="OPTIONAL CODE" /></div>` : ""}
       <div class="countries ${draft.era === "openworld" ? "world" : ""}">
-        ${list.map((p) => `<button class="country" data-p="${p.id}">${flagSvg(p.id, draft.era === "openworld" ? 40 : 72, draft.era === "openworld" ? 26 : 48)}<b>${p.name}</b>${draft.era === "openworld" ? "" : `<span>${p.strength}</span>`}</button>`).join("")}
+        ${list.map((p) => `<button class="country" data-p="${p.id}">${nationMarks(p.id, draft.era === "openworld" ? 40 : 72, draft.era === "openworld" ? 26 : 48, draft.era === "openworld" ? 28 : 44)}<b>${p.name}</b><small>${leaderName(p.id, draft.era)}</small>${draft.era === "openworld" ? "" : `<span>${p.strength}</span>`}</button>`).join("")}
       </div>
       ${flash ? `<p class="flash">${flash}</p>` : ""}
       <button class="primary" id="play">PLAY</button>
@@ -974,6 +1001,7 @@ function countryScreen(joining = false) {
     draft.power = power;
     app.querySelectorAll("[data-p]").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
+    anthem(power, draft.era);
     bumpAttract();
   }));
   if (!joining && draft.kind !== "mp") armAttract();
@@ -1045,6 +1073,9 @@ function iHaveSubmitted() {
   const me = youNation();
   return Array.isArray(match.waitingOn) && !match.waitingOn.includes(me.id);
 }
+function ordersLocked() {
+  return !!(aiTurn || iHaveSubmitted() || match?.winner);
+}
 function waitCopy() {
   if (!match) return "";
   if (match.winner) return match.winner.text;
@@ -1075,18 +1106,24 @@ function gameScreen() {
   crisisFlipKey = crisisKey;
   const relation = focus.id === me.id ? "This is your country." : `${focus.name} is ${stage.label.toLowerCase()} right now.`;
   const headline = (match.headlines && match.headlines[0]) || "THE BOARD IS LISTENING.";
+  const locked = ordersLocked();
+  document.body.classList.toggle("ai-turn", locked && !match.winner);
   app.innerHTML = `
     <div class="gameboard">
     <div class="top">
       <div>
         <button type="button" class="brand homebrand" id="homeLogo">WARROOM</button>
-        <div class="you">${flagSvg(me.id, 28, 18)} YOU ARE ${displayName(me.id)} · VS ${displayName(rival?.id || "")}</div>
+        <div class="you">${nationMarks(me.id, 28, 18, 28)} YOU ARE ${displayName(me.id)} · ${leaderName(me.id, eraNow())} · VS ${displayName(rival?.id || "")}</div>
       </div>
-      <button class="ghost" id="leave">Leave</button>
+      <div class="top-actions">
+        <button type="button" class="ghost" id="sfxToggle">${isMuted() ? "SFX OFF" : "SFX ON"}</button>
+        <button class="ghost" id="leave">Leave</button>
+      </div>
     </div>
+    ${locked && !match.winner ? `<div class="ai-banner" id="aiBanner">AI TURN — RESOLVING...</div>` : ""}
     <div class="ticker"><span>WORLD NEWS · ${headline} · TURN ${match.turn} · ${rival ? stageOf(rival).label + " WITH " + displayName(rival.id) : "WAITING"}</span></div>
     <div class="hud">
-      <b>${match.winner ? "MATCH OVER" : iHaveSubmitted() ? "ORDERS SEALED — WAITING" : "YOUR TURN — PICK YOUR MOVES"}</b>
+      <b>${match.winner ? "MATCH OVER" : locked ? "AI TURN — RESOLVING..." : "YOUR TURN — PICK YOUR MOVES"}</b>
       <b>TURN ${match.turn}</b>
       <b>${selected.length}/3 ORDERS</b>
       <b>${match.shark ? "🦈 SHARK MODE" : match.worldMood || "BUSINESS AS USUAL"}</b>
@@ -1100,7 +1137,7 @@ function gameScreen() {
     ${commandStripHtml()}
     <div class="endrow"><button id="statsToggle">${showStats ? "HIDE STATS" : "STATS"}</button></div>
     ${showStats ? `<div class="card focuscard" style="margin:0 12px">
-      <h3>${flagSvg(focus.id, 36, 24)} ${focus.name}</h3>
+      <h3>${nationMarks(focus.id, 36, 24, 32)} ${focus.name} · ${leaderName(focus.id, eraNow())}</h3>
       <p class="stage" style="color:${stage.color}">${stage.label}</p>
       <p class="icons">${conditionIcons(focus)}</p>
       <p class="muted">${armyLabel(focus)} active · ${relation}</p>
@@ -1110,14 +1147,20 @@ function gameScreen() {
       <p class="muted">${focus.hidden?.length ? "Hidden: " + focus.hidden.join(", ") : "No hidden condition is confirmed. Audit if something feels off."}</p>
     </div>` : ""}
     ${counterHtml()}
-    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">CRISIS CARD</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}"><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
-    <div class="slots">${[0, 1, 2].map((i) => `<button class="slot ${selected[i] ? "filled" : ""}" data-undo="${i}">${selected[i] ? labelOf(selected[i]) + " · UNDO" : "Order " + (i + 1)}</button>`).join("")}</div>
-    <div class="endrow">${match.winner ? `<button class="primary" id="rematch">PLAY AGAIN</button>` : `<button class="primary" id="end" ${iHaveSubmitted() ? "disabled" : ""}>${iHaveSubmitted() ? "WAITING" : "END TURN"}</button>`}</div>
+    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">CRISIS CARD</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
+    <div class="slots">${[0, 1, 2].map((i) => `<button class="slot ${selected[i] ? "filled" : ""}" data-undo="${i}" ${locked ? "disabled" : ""}>${selected[i] ? labelOf(selected[i]) + " · UNDO" : "Order " + (i + 1)}</button>`).join("")}</div>
+    <div class="endrow">${match.winner ? `<button class="primary" id="rematch">PLAY AGAIN</button>` : `<button class="primary" id="end" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "END TURN"}</button>`}</div>
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><h3>Discord invite</h3><p>Room code: <b>${match.code}</b></p><p class="muted" id="invite">${location.origin}/?room=${match.code}</p><button id="copy">Copy Discord link</button><button class="primary" id="copyTurn">COPY TURN LINK</button></div>` : ""}
     </div>
     </div>`;
   document.getElementById("leave")!.onclick = () => { saveSession(null); history.replaceState({}, "", "/"); titleScreen(); };
+  document.getElementById("sfxToggle")?.addEventListener("click", () => {
+    unlockAudio();
+    setMuted(!isMuted());
+    if (!isMuted()) sfx("tap");
+    gameScreen();
+  });
   document.getElementById("homeLogo")?.addEventListener("click", () => { history.replaceState({}, "", "/"); titleScreen(); });
   document.getElementById("statsToggle")?.addEventListener("click", () => { showStats = !showStats; sfx("tap"); gameScreen(); });
   document.getElementById("end")?.addEventListener("click", endTurn);
@@ -1165,13 +1208,14 @@ function bindMapPicks(root: ParentNode) {
     });
     el.addEventListener("click", () => {
       const id = (el as HTMLElement).dataset.n;
-      if (id) {
+      if (ordersLocked()) return;
+      if (id && nationById(id)) {
         pickedCountry = id;
         hoverCountry = id;
         pending = null;
         previewMove = null;
         zoomToNation(id);
-        sfx("lock");
+        anthem(id, eraNow());
         gameScreen();
       }
     });
@@ -1179,6 +1223,7 @@ function bindMapPicks(root: ParentNode) {
 }
 function bindCommand(root: ParentNode) {
   root.querySelectorAll("[data-verb]").forEach((b) => b.addEventListener("click", () => {
+    if (ordersLocked()) return;
     verb = ((b as HTMLElement).dataset.verb as typeof verb) || null;
     setMood(verb === "attack" || verb === "covert" ? "pressure" : "help");
     pending = null;
@@ -1199,6 +1244,7 @@ function bindCommand(root: ParentNode) {
     b.addEventListener("pointerenter", showPreview);
     b.addEventListener("focus", showPreview);
     b.addEventListener("click", () => {
+      if (ordersLocked()) return;
       const type = (b as HTMLElement).dataset.pick!;
       const label = (b as HTMLElement).dataset.label!;
       sfxForMove(type, mapMood === "pressure");
@@ -1251,7 +1297,7 @@ function renderPad() {
   const padStand = document.getElementById("padStand");
   if (padStand) padStand.innerHTML = `${standingHtml()}${focusBannerHtml()}`;
   const moves = verbMoves();
-  actions.innerHTML = moves.length ? moveButtons(moves) : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`;
+  actions.innerHTML = moves.length ? moveButtons(moves).replaceAll("<button ", ordersLocked() ? "<button disabled " : "<button ") : `<p class="muted">Pick ATTACK, BUILD, DEAL, or COVERT.</p>`;
   document.getElementById("padMore")?.remove();
   const crisisBox = document.getElementById("padCrisis");
   if (crisisBox) {
@@ -1335,9 +1381,9 @@ function paintForecast() {
   overlay.innerHTML = `<div class="forecast-card" role="dialog" aria-label="Battle forecast">
     <p class="muted">BATTLE FORECAST · ${battleForecast.label}</p>
     <div class="forecast-split">
-      <div class="battle-side">${flagSvg(me.id, 64, 42)}<h3>${displayName(me.id)}</h3>${forecastUnitsHtml(me, kind)}<div class="ubar"><i style="width:${standard.attackerHp}%"></i></div></div>
+      <div class="battle-side">${nationMarks(me.id, 64, 42, 56)}<h3>${displayName(me.id)}</h3><p class="leader-name">${leaderName(me.id, eraNow())}</p>${forecastUnitsHtml(me, kind)}<div class="ubar"><i style="width:${standard.attackerHp}%"></i></div></div>
       <div class="forecast-odds ${standard.odds.toLowerCase()}"><b>${standard.odds}</b><span>YOU ${standard.attackerHp} · THEM ${standard.defenderHp}</span></div>
-      <div class="battle-side">${flagSvg(foe.id, 64, 42)}<h3>${displayName(foe.id)}</h3>${forecastUnitsHtml(foe, kind)}<div class="ubar foe"><i style="width:${standard.defenderHp}%"></i></div></div>
+      <div class="battle-side foe">${nationMarks(foe.id, 64, 42, 56)}<h3>${displayName(foe.id)}</h3><p class="leader-name">${leaderName(foe.id, eraNow())}</p>${forecastUnitsHtml(foe, kind)}<div class="ubar foe"><i style="width:${standard.defenderHp}%"></i></div></div>
     </div>
     <p class="forecast-loss">EXPECTED LOSSES · YOU -${standard.attackerTroopsLost} · THEM -${standard.defenderTroopsLost}</p>
     <div class="forecast-btns">
@@ -1357,7 +1403,10 @@ function paintForecast() {
     const stance = ((b as HTMLElement).dataset.stance === "allout" ? "allout" : "standard") as "standard" | "allout";
     const pick = battleForecast;
     clearForecast();
-    if (pick) addOrder(pick.type, pick.label, pick.target, stance);
+    if (pick) {
+      anthem(youNation()?.id || "", eraNow());
+      addOrder(pick.type, pick.label, pick.target, stance);
+    }
   }));
 }
 function queueOrder(type: string, label?: string, targetOverride?: string) {
@@ -1375,7 +1424,7 @@ function queueOrder(type: string, label?: string, targetOverride?: string) {
   addOrder(type, label, target);
 }
 function addOrder(type: string, label?: string, targetOverride?: string, stance?: "standard" | "allout") {
-  if (iHaveSubmitted()) return;
+  if (ordersLocked()) return;
   allyPrompt = null;
   const target = targetOverride || pickedCountry || rivalNation()?.id;
   if (selected.length >= 3) {
@@ -1420,6 +1469,8 @@ async function rematch() {
   match = await api(`/api/rooms/${session.code}/reset`, { method: "POST", body: "{}" });
   selected = [];
   recap = false;
+  aiTurn = false;
+  document.body.classList.remove("ai-turn", "resolving");
   battleShown = "";
   newsHeard = "";
   pending = null;
@@ -1440,11 +1491,6 @@ async function showTurnResult() {
     else shake(false);
     await new Promise((r) => window.setTimeout(r, match.battle ? 120 : 900));
     document.body.classList.remove("resolving");
-  }
-  if (match.battle) {
-    recap = false;
-    gameScreen();
-    return;
   }
   recap = true;
   recapScreen();
@@ -1492,7 +1538,7 @@ function recapScreen() {
   app.innerHTML = `
     <div class="newsflash">
     ${sharkBannerHtml()}
-    <div class="top"><div class="brand">WARROOM</div><div class="you">${flagSvg(youNation().id, 28, 18)} YOU ARE ${displayName(youNation().id)}</div></div>
+    <div class="top"><div class="brand">WARROOM</div><div class="you">${nationMarks(youNation().id, 28, 18, 28)} YOU ARE ${displayName(youNation().id)} · ${leaderName(youNation().id, eraNow())}</div></div>
     <div class="screen">
       <div class="card">
         <p class="muted">BREAKING NEWS</p>
@@ -1509,13 +1555,13 @@ function recapScreen() {
     </div>
     </div>`;
   const newsKey = `${match.turn}-${headlines[0]}`;
-  if (newsHeard !== newsKey) { newsHeard = newsKey; sfx("news"); }
+  if (newsHeard !== newsKey) { newsHeard = newsKey; sfx(match.winner ? "win" : "news"); }
   app.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => {
     openHeadline = Number((b as HTMLElement).dataset.h);
     recapScreen();
   }));
   document.getElementById("copyTurn")?.addEventListener("click", () => copyTurnLink());
-  document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; gameScreen(); };
+  document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; document.body.classList.remove("ai-turn"); gameScreen(); };
   paintAttractBanner();
   document.getElementById("rematch")?.addEventListener("click", rematch);
   maybeBattle();
@@ -1536,6 +1582,8 @@ async function endTurn() {
     return;
   }
   boardNote = "";
+  aiTurn = true;
+  gameScreen();
   let orders = selected;
   const selectedPressure = orders.some((o) => PRESSURE_MOVES.some((m) => m.type === o.type));
   try {
@@ -1550,8 +1598,8 @@ async function endTurn() {
     sfx("end");
     if (selectedPressure) { sfx("launch"); shake(true); }
     if (recap) await showTurnResult();
-    else gameScreen();
-  } catch (err: any) { alert(err.message); }
+    else { aiTurn = false; document.body.classList.remove("ai-turn"); gameScreen(); }
+  } catch (err: any) { aiTurn = false; document.body.classList.remove("ai-turn"); alert(err.message); gameScreen(); }
 }
 
 function mashClash(): Promise<number> {
@@ -1562,9 +1610,9 @@ function mashClash(): Promise<number> {
     const foe = rivalNation();
     overlay.innerHTML = `<button type="button" class="skipbattle">SKIP</button>
       <div class="battle-split">
-        <div class="battle-side">${flagSvg(me.id, 72, 48)}<h3>${displayName(me.id)}</h3>${clashArt("clash", "openworld")}</div>
+        <div class="battle-side">${nationMarks(me.id, 72, 48, 56)}<h3>${displayName(me.id)}</h3><p class="leader-name">${leaderName(me.id, eraNow())}</p>${clashArt("clash", "openworld")}</div>
         <div class="battle-mid"><div class="boom">CLASH</div><h3>TAP TO SYNC</h3><p class="mashboost">1.0x</p><p class="muted">Open World only. Cap 1.3x.</p></div>
-        <div class="battle-side">${flagSvg(foe?.id || "", 72, 48)}<h3>${displayName(foe?.id || "")}</h3>${forceHtml(foe)}</div>
+        <div class="battle-side foe">${nationMarks(foe?.id || "", 72, 48, 56)}<h3>${displayName(foe?.id || "")}</h3><p class="leader-name">${leaderName(foe?.id || "", eraNow())}</p>${forceHtml(foe)}</div>
       </div>`;
     document.getElementById("shell")!.appendChild(overlay);
     let taps = 0;
@@ -1620,9 +1668,9 @@ function maybeBattle(): Promise<void> {
     const atkUnitEnd = Math.round(match.battle.attackerUnitEnd ?? atk[unit] ?? 0);
     const defUnitEnd = Math.round(match.battle.defenderUnitEnd ?? def?.[unit] ?? 0);
     overlay.innerHTML = `<button type="button" class="skipbattle">SKIP</button><div class="battle-split">
-      <div class="battle-side">${flagSvg(atk.id, 72, 48)}<h3>${displayName(atk.id)}</h3>${clashArt(match.battle.kind, match.era || "modern")}<p class="muted">${unitWord(match.battle.kind)} ${atkUnit} → ${atkUnitEnd}</p><div class="ubar"><i data-bar="atk" style="width:${Math.max(8, (atkStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${atkLoss}</p></div>
+      <div class="battle-side">${nationMarks(atk.id, 72, 48, 56)}<h3>${displayName(atk.id)}</h3><p class="leader-name">${leaderName(atk.id, eraNow())}</p>${clashArt(match.battle.kind, match.era || "modern")}<p class="muted">${unitWord(match.battle.kind)} ${atkUnit} → ${atkUnitEnd}</p><div class="ubar"><i data-bar="atk" style="width:${Math.max(8, (atkStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${atkLoss}</p></div>
       <div class="battle-mid"><div class="boom">CLASH</div><h3>${match.battle.callout}</h3><p>${match.battle.skin || ""}</p><p class="dmg verdict">${match.battle.verdict}</p><p class="muted wavehint">SKIP OR TAP TO RETURN TO THE MAP</p></div>
-      <div class="battle-side">${flagSvg(def?.id || "", 72, 48)}<h3>${displayName(def?.id || "")}</h3>${forecastUnitsHtml(def, match.battle.kind)}<p class="muted">${unitWord(match.battle.kind)} ${defUnit} → ${defUnitEnd}</p><div class="ubar foe"><i data-bar="def" style="width:${Math.max(8, (defStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${defLoss}</p></div>
+      <div class="battle-side foe">${nationMarks(def?.id || "", 72, 48, 56)}<h3>${displayName(def?.id || "")}</h3><p class="leader-name">${leaderName(def?.id || "", eraNow())}</p>${forecastUnitsHtml(def, match.battle.kind)}<p class="muted">${unitWord(match.battle.kind)} ${defUnit} → ${defUnitEnd}</p><div class="ubar foe"><i data-bar="def" style="width:${Math.max(8, (defStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${defLoss}</p></div>
     </div>`;
     document.getElementById("shell")!.appendChild(overlay);
     sfx("launch");
