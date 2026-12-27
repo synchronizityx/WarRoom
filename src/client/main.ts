@@ -2,11 +2,11 @@ import { anthem, isMuted, setMuted, sfx, sfxForMove, titleSting, ufoChirp, unloc
 import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
+import { titleGlobeSvg } from "./globe.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
 import { localApi } from "./localApi.ts";
-import { titleGlobeSvg } from "./globe.ts";
 import { defaultSeatName, hardwareHash, healDeviceId } from "./identity.ts";
 import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePendingOrder, writeSlot } from "./locker.ts";
 import { inProgressSolo, mergeLockers, slotForMode, type SaveLocker } from "../shared/saves.ts";
@@ -104,6 +104,11 @@ let spectateSkip = false;
 let confirmFlashUntil = 0;
 let dockTab: "actions" | "market" | "gov" | null = "actions";
 let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+let pulseNation: { id: string; tone: "good" | "trade" | "diplo" | "build" | "strike" } | null = null;
+let mapPan: { x: number; y: number; vx: number; vy: number; moved: boolean } | null = null;
+let suppressMapClick = false;
+let zoomAnim = 0;
+let endingTurn = false;
 let onlineArmed = localStorage.getItem("warroom-online") === "1";
 let deviceId = "";
 let profileId = localStorage.getItem("warroom-profile") || "";
@@ -417,11 +422,17 @@ function shake(hard = false) {
 }
 function popPreview(type: string, target: string) {
   const table: Record<string, { text: string; good: boolean }[]> = {
-    grain: [{ text: "+FOOD", good: true }, { text: "+TRADE", good: true }],
-    aid: [{ text: "+LEAN", good: true }, { text: "-GOLD", good: false }],
-    invest: [{ text: "+INDUSTRY", good: true }, { text: "-GOLD", good: false }],
+    grain: [{ text: "TRADE PACT", good: true }, { text: "+GDP", good: true }],
+    aid: [{ text: "AID", good: true }, { text: "+STABILITY", good: true }],
+    invest: [{ text: "+GDP", good: true }, { text: "+INDUSTRY", good: true }],
     intel: [{ text: "+INTEL", good: true }],
-    negotiate: [{ text: "-TENSION", good: true }],
+    negotiate: [{ text: "ALLIED +", good: true }, { text: "-TENSION", good: true }],
+    ceasefire: [{ text: "CEASEFIRE", good: true }, { text: "-TENSION", good: true }],
+    meds: [{ text: "+STABILITY", good: true }],
+    humaid: [{ text: "RELIEF", good: true }, { text: "+STABILITY", good: true }],
+    defend: [{ text: "+SHIELD", good: true }],
+    raise: [{ text: "+ARMY", good: true }],
+    cultural: [{ text: "+INFLUENCE", good: true }],
     strike: [{ text: "CLASH", good: false }, { text: "+TENSION", good: false }],
     air: [{ text: "AIR HIT", good: false }, { text: "+TENSION", good: false }],
     navy: [{ text: "FLEET OUT", good: true }, { text: "-TRADE", good: false }],
@@ -429,6 +440,12 @@ function popPreview(type: string, target: string) {
     gold: [{ text: "+GOLD", good: true }],
   };
   livePops = (table[type] || [{ text: type.toUpperCase(), good: mapMood !== "pressure" }]).map((p) => ({ ...p, id: target }));
+  const tone = ["grain"].includes(type) ? "trade"
+    : ["negotiate", "ceasefire", "aid", "humaid", "meds"].includes(type) ? "diplo"
+    : ["invest", "raise", "defend", "gold"].includes(type) ? "build"
+    : ["strike", "air", "navy", "blockade", "missile", "drones"].includes(type) ? "strike"
+    : "good";
+  pulseNation = { id: target, tone };
 }
 function paintPops() {
   const box = document.getElementById("mapBox");
@@ -697,41 +714,40 @@ function nationBox(id: string, era: string) {
   }));
 }
 let spectateFocus: { actor: string; target: string; headline: string } | null = null;
-function zoomToNation(id: string | null) {
-  if (!id || !match) {
-    mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
-    return;
-  }
-  const box = nationBox(id, match.era || "modern");
+function nationView(id: string) {
+  const box = nationBox(id, match?.era || "modern");
   const pad = 28;
   const w = Math.max(90, box.maxX - box.minX + pad * 2);
   const h = Math.max(60, box.maxY - box.minY + pad * 2);
-  mapView = {
+  return {
     x: Math.max(0, box.minX - pad),
     y: Math.max(0, box.minY - pad),
     w: Math.min(MAP_W, w),
     h: Math.min(MAP_H, h),
   };
 }
-function mapViewBox() {
-  return `${mapView.x} ${mapView.y} ${mapView.w} ${mapView.h}`;
+function clampView(view: { x: number; y: number; w: number; h: number }) {
+  const w = Math.min(MAP_W, Math.max(80, view.w));
+  const h = Math.min(MAP_H, Math.max(50, view.h));
+  return {
+    x: Math.max(0, Math.min(MAP_W - w, view.x)),
+    y: Math.max(0, Math.min(MAP_H - h, view.y)),
+    w,
+    h,
+  };
 }
-function paintMapView() {
-  document.querySelectorAll("svg.map").forEach((svg) => svg.setAttribute("viewBox", mapViewBox()));
-}
-function animateZoomOut() {
+function animateView(end: { x: number; y: number; w: number; h: number }, dur = 280) {
   const start = { ...mapView };
-  const end = { x: 0, y: 0, w: MAP_W, h: MAP_H };
-  if (start.w >= MAP_W * 0.98 && start.h >= MAP_H * 0.98) {
-    mapView = end;
-    pickedCountry = null;
+  const token = ++zoomAnim;
+  if (Math.abs(start.w - end.w) < 1 && Math.abs(start.x - end.x) < 1 && Math.abs(start.y - end.y) < 1) {
+    mapView = { ...end };
     paintMapView();
     return Promise.resolve();
   }
   return new Promise<void>((resolve) => {
     const t0 = performance.now();
-    const dur = 320;
     const step = (now: number) => {
+      if (token !== zoomAnim) { resolve(); return; }
       const t = Math.min(1, (now - t0) / dur);
       const e = 1 - (1 - t) ** 3;
       mapView = {
@@ -742,13 +758,36 @@ function animateZoomOut() {
       };
       paintMapView();
       if (t < 1) requestAnimationFrame(step);
-      else {
-        pickedCountry = null;
-        resolve();
-      }
+      else resolve();
     };
     requestAnimationFrame(step);
   });
+}
+function zoomToNation(id: string | null) {
+  if (!id || !match) {
+    mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+    return;
+  }
+  mapView = nationView(id);
+}
+function resetWorldView() {
+  pickedCountry = null;
+  hoverCountry = null;
+  pulseNation = null;
+  void animateView({ x: 0, y: 0, w: MAP_W, h: MAP_H }, 300).then(() => {
+    if (screen === "game") gameScreen();
+  });
+}
+function mapViewBox() {
+  return `${mapView.x} ${mapView.y} ${mapView.w} ${mapView.h}`;
+}
+function paintMapView() {
+  document.querySelectorAll("svg.map").forEach((svg) => svg.setAttribute("viewBox", mapViewBox()));
+}
+function animateZoomOut() {
+  pickedCountry = null;
+  hoverCountry = null;
+  return animateView({ x: 0, y: 0, w: MAP_W, h: MAP_H }, 320);
 }
 function nearestNation(d: string) {
   const p = pathPoint(d);
@@ -832,10 +871,11 @@ function landMarkup(era: string, meId: string) {
     const foreign = id && id !== meId ? "foreign" : "";
     const acting = id && spectateFocus?.actor === id ? "acting" : "";
     const targeted = id && spectateFocus?.target === id ? "targeted" : "";
+    const pulsed = id && pulseNation?.id === id ? `pulse-${pulseNation.tone}` : "";
     const dim = id && (locked || crisisNeed) && id !== pickedCountry ? "dim" : "";
     const valid = id && !locked && !crisisNeed ? "valid" : "";
     const label = f.name || (id ? displayName(id) : (f.iso || ""));
-    return `<path class="land ${hot} ${home} ${foreign} ${acting} ${targeted} ${dim} ${valid}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
+    return `<path class="land ${hot} ${home} ${foreign} ${acting} ${targeted} ${pulsed} ${dim} ${valid}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
   }).join("") + infectionMarkup();
 }
 function infectionMarkup() {
@@ -946,6 +986,13 @@ function warroomEmblem() {
 }
 function titleMap() {
   return `<div class="globe-map" aria-hidden="true">${titleGlobeSvg()}</div>`;
+}
+function closeActionMenus() {
+  verb = null;
+  pending = null;
+  previewMove = null;
+  allyPrompt = null;
+  dockTab = null;
 }
 function coldOpenSeen() {
   try { return sessionStorage.getItem("warroom-open") === "1"; } catch { return false; }
@@ -1506,7 +1553,7 @@ function phoneDockHtml(locked: boolean) {
     : dockTab === "gov"
       ? `${crisis}${govHtml()}${wildcardHtml()}${resentmentHtml()}`
       : `${commandStripHtml("dock-command")}`;
-  const open = dockTab || needsCrisis() ? "open" : "";
+  const open = dockTab ? "open" : "";
   return `<div class="dock ${open}" id="phoneDock">
     <div class="dock-tabs">
       <button type="button" data-dock="actions" class="${dockTab === "actions" ? "active" : ""}">ACTIONS</button>
@@ -1597,7 +1644,7 @@ function gameScreen() {
     ${sharkBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
-    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg>${spectateBannerHtml()}</div>
+    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg><button type="button" class="world-reset" id="worldReset">WORLD</button>${spectateBannerHtml()}</div>
     ${phoneDockHtml(locked)}
     <div class="deck">
     ${resentmentHtml()}
@@ -1651,7 +1698,17 @@ function gameScreen() {
   bindStrikeYard(app);
   renderPad();
   bindDeluxe();
+  bindMapCamera();
+  document.getElementById("worldReset")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resetWorldView();
+  });
   paintPops();
+  if (pulseNation) {
+    const stamp = pulseNation;
+    window.setTimeout(() => { if (pulseNation === stamp) pulseNation = null; }, 900);
+  }
   rememberStages();
   app.querySelectorAll("[data-ord], [data-quick]").forEach((b) => b.addEventListener("click", () => addOrder((b as HTMLElement).dataset.ord || (b as HTMLElement).dataset.quick!)));
   app.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
@@ -1661,6 +1718,7 @@ function gameScreen() {
     boardNote = "";
     confirmFlashUntil = Date.now() + 800;
     sfx("crisis");
+    closeActionMenus();
     gameScreen();
     maybeAutoEnd();
   }));
@@ -1725,6 +1783,7 @@ function bindMapPicks(root: ParentNode) {
       paintHoverTip();
     });
     el.addEventListener("click", () => {
+      if (suppressMapClick) { suppressMapClick = false; return; }
       const id = (el as HTMLElement).dataset.n;
       if (ordersLocked()) return;
       if (id && nationById(id)) {
@@ -1738,6 +1797,54 @@ function bindMapPicks(root: ParentNode) {
       }
     });
   });
+}
+function bindMapCamera() {
+  const box = document.getElementById("mapBox");
+  const dock = document.getElementById("phoneDock");
+  dock?.addEventListener("pointerdown", (e) => e.stopPropagation());
+  dock?.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+  if (!box) return;
+  box.addEventListener("pointerdown", (e) => {
+    if ((e.target as HTMLElement | null)?.closest("button, .dock, #phoneDock")) return;
+    if (mapView.w >= MAP_W * 0.98) return;
+    mapPan = { x: e.clientX, y: e.clientY, vx: mapView.x, vy: mapView.y, moved: false };
+    try { box.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (!mapPan) return;
+    const dx = e.clientX - mapPan.x;
+    const dy = e.clientY - mapPan.y;
+    if (!mapPan.moved && Math.hypot(dx, dy) < 8) return;
+    mapPan.moved = true;
+    suppressMapClick = true;
+    const rect = box.getBoundingClientRect();
+    mapView = clampView({
+      x: mapPan.vx - (dx / Math.max(1, rect.width)) * mapView.w,
+      y: mapPan.vy - (dy / Math.max(1, rect.height)) * mapView.h,
+      w: mapView.w,
+      h: mapView.h,
+    });
+    paintMapView();
+  });
+  const endPan = () => { mapPan = null; };
+  box.addEventListener("pointerup", endPan);
+  box.addEventListener("pointercancel", endPan);
+  box.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = box.getBoundingClientRect();
+    const factor = e.deltaY > 0 ? 1.12 : 0.88;
+    const nextW = Math.min(MAP_W, Math.max(90, mapView.w * factor));
+    const nextH = Math.min(MAP_H, Math.max(50, mapView.h * factor));
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height);
+    mapView = clampView({
+      x: mapView.x + (mapView.w - nextW) * px,
+      y: mapView.y + (mapView.h - nextH) * py,
+      w: nextW,
+      h: nextH,
+    });
+    paintMapView();
+  }, { passive: false });
 }
 function bindCommand(root: ParentNode) {
   root.querySelectorAll("[data-verb]").forEach((b) => b.addEventListener("click", () => {
@@ -1835,6 +1942,7 @@ function renderPad() {
       boardNote = "";
       confirmFlashUntil = Date.now() + 800;
       sfx("crisis");
+      closeActionMenus();
       gameScreen();
       maybeAutoEnd();
     }));
@@ -1957,6 +2065,7 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   const target = targetOverride || pickedCountry || rivalNation()?.id;
   if (selected.length >= 3) {
     boardNote = "THREE ORDERS MAX";
+    closeActionMenus();
     gameScreen();
     return;
   }
@@ -1967,6 +2076,7 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   confirmFlashUntil = Date.now() + 800;
   sfx("pip");
   if (target) popPreview(type, target);
+  closeActionMenus();
   gameScreen();
   document.querySelectorAll(".action-pips i.on").forEach((el, i, all) => {
     if (i === all.length - 1) el.classList.add("drop");
@@ -1976,7 +2086,11 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   maybeAutoEnd();
 }
 function maybeAutoEnd() {
-  if (selected.length >= 3 && !needsCrisis() && !ordersLocked()) void endTurn();
+  if (selected.length >= 3 && !needsCrisis() && !ordersLocked() && !endingTurn) {
+    window.setTimeout(() => {
+      if (selected.length >= 3 && !needsCrisis() && !ordersLocked() && !endingTurn) void endTurn();
+    }, 380);
+  }
 }
 async function passTurn() {
   await endTurn(true);
@@ -2238,19 +2352,25 @@ function recapScreen() {
 async function endTurn(pass = false) {
   if (!session || match?.winner) return;
   if (!attract && screen !== "game") return;
-  if (iHaveSubmitted()) return;
+  if (endingTurn || iHaveSubmitted()) return;
+  endingTurn = true;
   if (!pass && needsCrisis()) {
     boardNote = "Pick a crisis choice first.";
+    endingTurn = false;
     gameScreen();
     return;
   }
   if (!pass && selected.length < 3) {
     boardNote = "Finish three orders, or press PASS TURN.";
+    endingTurn = false;
     gameScreen();
     return;
   }
   boardNote = "";
+  closeActionMenus();
   aiTurn = match.mode !== "mp";
+  sfx("confirm");
+  sfx("lock");
   await animateZoomOut();
   gameScreen();
   let orders = [...extras, ...selected];
@@ -2287,6 +2407,7 @@ async function endTurn(pass = false) {
     boardNote = err.message;
     gameScreen();
   }
+  endingTurn = false;
 }
 
 function mashClash(): Promise<number> {
@@ -2521,7 +2642,7 @@ async function boot() {
       if (battleForecast) { clearForecast(); return; }
       if (document.querySelector(".battle")) { document.querySelector(".battle")?.dispatchEvent(new Event("click")); return; }
       if (allyPrompt) { allyPrompt = null; gameScreen(); return; }
-      if (screen === "game" && (pickedCountry || mapView.w < MAP_W)) { pickedCountry = null; hoverCountry = null; zoomToNation(null); gameScreen(); return; }
+      if (screen === "game" && (pickedCountry || mapView.w < MAP_W)) { resetWorldView(); return; }
       goBack();
       return;
     }
