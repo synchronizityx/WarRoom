@@ -327,7 +327,7 @@ export interface PublicMatch {
   phase: MatchState["phase"];
   waitingOn: PowerId[];
   rivalJoined?: boolean;
-  lastOrders?: { power: PowerId; labels: string[] }[];
+  lastOrders?: { power: PowerId; labels: string[]; orders?: { type: string; target?: string; label?: string }[] }[];
   tension: number;
   globalTrade: number;
   worldMood?: string;

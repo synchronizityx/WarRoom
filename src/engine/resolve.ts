@@ -1216,6 +1216,7 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     lastOrders: (state.lastOrders || []).map((seat) => ({
       power: seat.power,
       labels: seat.orders.map((o) => o.label || o.type.toUpperCase()),
+      orders: seat.orders.map((o) => ({ type: o.type, target: o.target, label: o.label || o.type.toUpperCase() })),
     })),
     tension: state.tension,
     globalTrade: state.globalTrade,

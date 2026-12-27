@@ -1,4 +1,4 @@
-import { anthem, isMuted, setMuted, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio } from "./audio.ts";
+import { anthem, isMuted, setMuted, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip } from "./audio.ts";
 import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
@@ -23,7 +23,7 @@ function faceSvg(id: string, size = 36) {
   return leaderSvg(id, eraNow(), size);
 }
 function nationMarks(id: string, flagW = 56, flagH = 36, face = 36) {
-  return `${faceSvg(id, face)}${flagSvg(id, flagW, flagH)}`;
+  return `<span class="voiceface" data-voice="${id}" role="button" tabindex="0" aria-label="${leaderName(id, eraNow())}">${faceSvg(id, Math.max(face, 28))}</span>${flagSvg(id, flagW, flagH)}`;
 }
 
 const ACTIONS = [
@@ -94,6 +94,10 @@ let extras: { type: string; choiceId?: string; target?: string; label?: string }
 let verb: "attack" | "build" | "deal" | "covert" | null = null;
 let hoverCountry: string | null = null;
 let aiTurn = false;
+let spectating = false;
+let spectateSkip = false;
+let confirmFlashUntil = 0;
+let dockTab: "actions" | "market" | "gov" | null = "actions";
 let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
 let onlineArmed = localStorage.getItem("warroom-online") === "1";
 const HELP_MOVES = [
@@ -139,11 +143,15 @@ function wantsPcMouse() {
   const win = /Windows/i.test(navigator.userAgent);
   return fine && (win || window.innerWidth >= 960);
 }
+function isPhonePortrait() {
+  return window.innerWidth < 960 && window.innerHeight >= window.innerWidth;
+}
 function applyLayout() {
   if (wantsPcMouse() && layout !== "direct") layout = "pc";
   else if (!wantsPcMouse() && layout === "pc") layout = "dual";
   document.body.classList.toggle("direct", layout === "direct" || wantsPcMouse());
   document.body.classList.toggle("pcmouse", wantsPcMouse());
+  document.body.classList.toggle("phone", isPhonePortrait());
   localStorage.setItem("warroom-layout", layout);
 }
 
@@ -328,8 +336,8 @@ function paintPops() {
     const el = document.createElement("div");
     el.className = `pop ${pop.good ? "up" : "down"}`;
     el.textContent = pop.text;
-    el.style.left = `${(x / MAP_W) * 100}%`;
-    el.style.top = `${(y / MAP_H) * 100}%`;
+    el.style.left = `${((x - mapView.x) / mapView.w) * 100}%`;
+    el.style.top = `${((y - mapView.y) / mapView.h) * 100}%`;
     el.style.animationDelay = `${i * 80}ms`;
     box.appendChild(el);
   });
@@ -583,6 +591,7 @@ function nationBox(id: string, era: string) {
     maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
   }));
 }
+let spectateFocus: { actor: string; target: string; headline: string } | null = null;
 function zoomToNation(id: string | null) {
   if (!id || !match) {
     mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
@@ -601,6 +610,40 @@ function zoomToNation(id: string | null) {
 }
 function mapViewBox() {
   return `${mapView.x} ${mapView.y} ${mapView.w} ${mapView.h}`;
+}
+function paintMapView() {
+  document.querySelectorAll("svg.map").forEach((svg) => svg.setAttribute("viewBox", mapViewBox()));
+}
+function animateZoomOut() {
+  const start = { ...mapView };
+  const end = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+  if (start.w >= MAP_W * 0.98 && start.h >= MAP_H * 0.98) {
+    mapView = end;
+    pickedCountry = null;
+    paintMapView();
+    return Promise.resolve();
+  }
+  return new Promise<void>((resolve) => {
+    const t0 = performance.now();
+    const dur = 320;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / dur);
+      const e = 1 - (1 - t) ** 3;
+      mapView = {
+        x: start.x + (end.x - start.x) * e,
+        y: start.y + (end.y - start.y) * e,
+        w: start.w + (end.w - start.w) * e,
+        h: start.h + (end.h - start.h) * e,
+      };
+      paintMapView();
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        pickedCountry = null;
+        resolve();
+      }
+    };
+    requestAnimationFrame(step);
+  });
 }
 function nearestNation(d: string) {
   const p = pathPoint(d);
@@ -674,14 +717,20 @@ function focusBannerHtml() {
   return `<div class="focus-banner" id="focusChip">${nationMarks(focus.id, 56, 36, 44)}<div><b>${displayName(focus.id)}</b><small>${leaderName(focus.id, eraNow())}</small><em>${stage.label}</em><span data-preview>${preview}</span>${forceHtml(focus)}</div></div>`;
 }
 function landMarkup(era: string, meId: string) {
+  const locked = ordersLocked() || spectating;
+  const crisisNeed = needsCrisis();
   return LAND.map((f) => {
     const nid = isoToNation(f.iso, era);
     const id = nid || "";
     const hot = id && id === pickedCountry ? "hot" : "";
     const home = id && id === meId ? "home" : "";
     const foreign = id && id !== meId ? "foreign" : "";
+    const acting = id && spectateFocus?.actor === id ? "acting" : "";
+    const targeted = id && spectateFocus?.target === id ? "targeted" : "";
+    const dim = id && (locked || crisisNeed) && id !== pickedCountry ? "dim" : "";
+    const valid = id && !locked && !crisisNeed ? "valid" : "";
     const label = f.name || (id ? displayName(id) : (f.iso || ""));
-    return `<path class="land ${hot} ${home} ${foreign}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
+    return `<path class="land ${hot} ${home} ${foreign} ${acting} ${targeted} ${dim} ${valid}" data-iso="${f.iso}" data-n="${id}" d="${f.d}" fill="${stageFill(f.iso, era, f.d)}"><title>${label}</title></path>`;
   }).join("") + infectionMarkup();
 }
 function infectionMarkup() {
@@ -754,11 +803,11 @@ function verbMoves() {
   ];
   return [];
 }
-function commandStripHtml() {
+function commandStripHtml(extra = "") {
   // TODO(DELUXE-PASS-2): replace ATTACK/BUILD/DEAL/COVERT with Bible LIGHT MAP / DARK MAP / MARKET / INTEL drawers.
   const moves = verbMoves();
   const locked = ordersLocked() ? "disabled" : "";
-  return `<div class="command simple">
+  return `<div class="command simple ${extra}">
     <div class="verbbar">
       <button type="button" data-verb="attack" class="darkbtn ${verb === "attack" ? "active" : ""}" ${locked}>ATTACK</button>
       <button type="button" data-verb="build" class="${verb === "build" ? "active" : ""}" ${locked}>BUILD</button>
@@ -1255,12 +1304,55 @@ function iHaveSubmitted() {
 function ordersLocked() {
   if (!match || match.winner) return !!match?.winner;
   if (iHaveSubmitted()) return true;
+  if (spectating) return true;
   if (match.mode === "mp") return false;
   return !!aiTurn;
+}
+function pipCount() {
+  return Math.max(0, 3 - selected.length);
+}
+function pipsHtml() {
+  const left = pipCount();
+  return `<span class="pips action-pips" aria-label="Actions ${left}/3">${[0, 1, 2].map((i) => `<i class="${i < left ? "on" : "off"}"></i>`).join("")}<b>${left}/3</b></span>`;
+}
+function spectateBannerHtml() {
+  if (!spectating || !spectateFocus) return "";
+  const actor = spectateFocus.actor;
+  return `<div class="spectate" id="spectateBanner">${nationMarks(actor, 36, 24, 36)}<div><b>${displayName(actor)}</b><span>${spectateFocus.headline || "Moving"}</span></div></div>
+    <button type="button" class="skip-ai" id="skipAi">SKIP >></button>`;
+}
+function phoneDockHtml(locked: boolean) {
+  const moves = verbMoves();
+  const crisis = match?.crisis
+    ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b></button>`).join("")}</div></div>`
+    : "";
+  const drawer = dockTab === "market"
+    ? `${marketHtml() || `<p class="muted">Market opens in modern and Open World.</p>`}`
+    : dockTab === "gov"
+      ? `${crisis}${govHtml()}${wildcardHtml()}${resentmentHtml()}`
+      : `${commandStripHtml("dock-command")}`;
+  const open = dockTab || needsCrisis() ? "open" : "";
+  return `<div class="dock ${open}" id="phoneDock">
+    <div class="dock-tabs">
+      <button type="button" data-dock="actions" class="${dockTab === "actions" ? "active" : ""}">ACTIONS</button>
+      <button type="button" data-dock="market" class="${dockTab === "market" ? "active" : ""}">MARKET</button>
+      <button type="button" data-dock="gov" class="${dockTab === "gov" || needsCrisis() ? "active" : ""}">GOV</button>
+      ${match?.winner ? "" : `<button type="button" class="pass-turn" id="dockPass" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
+    </div>
+    <div class="dock-drawer">${drawer}</div>
+  </div>`;
+}
+function stateCue() {
+  if (!match || match.winner) return { cls: "", text: match?.winner ? "MATCH OVER" : "" };
+  if (spectating || aiTurn) return { cls: "ai", text: "AI POWERS MOVING" };
+  if (Date.now() < confirmFlashUntil) return { cls: "confirm", text: "ACTION CONFIRMED" };
+  if (needsCrisis()) return { cls: "crisis", text: "CRISIS CHOICE REQUIRED" };
+  return { cls: "", text: "YOUR TURN — PICK YOUR MOVES" };
 }
 function waitBanner() {
   if (!match || match.winner) return "";
   if (match.mode === "mp" && (match.rivalJoined === false || iHaveSubmitted())) return "WAITING FOR OPPONENT...";
+  if (spectating || aiTurn) return "AI POWERS MOVING";
   if (ordersLocked()) return "AI TURN — RESOLVING...";
   return "";
 }
@@ -1292,10 +1384,17 @@ function gameScreen() {
   const crisisKey = match.crisis ? `${match.turn}:${match.crisis.id}` : "";
   crisisFlip = crisisKey && crisisKey !== crisisFlipKey ? "flipin" : "";
   crisisFlipKey = crisisKey;
+  if (crisisFlip) sfx("crisis");
+  if (needsCrisis() && isPhonePortrait()) dockTab = "gov";
   const relation = focus.id === me.id ? "This is your country." : `${focus.name} is ${stage.label.toLowerCase()} right now.`;
   const headline = (match.headlines && match.headlines[0]) || "THE BOARD IS LISTENING.";
   const locked = ordersLocked();
-  document.body.classList.toggle("ai-turn", locked && !match.winner);
+  const cue = stateCue();
+  document.body.classList.toggle("ai-turn", (locked && !match.winner) || spectating);
+  document.body.classList.toggle("spectating", spectating);
+  document.body.classList.toggle("turn-ready", !locked && !needsCrisis() && !match.winner);
+  document.body.classList.toggle("crisis-need", needsCrisis() && !locked);
+  document.body.classList.toggle("action-confirm", Date.now() < confirmFlashUntil);
   app.innerHTML = `
     <div class="gameboard">
     <div class="top">
@@ -1304,16 +1403,18 @@ function gameScreen() {
         <div class="you">${nationMarks(me.id, 28, 18, 28)} YOU ARE ${displayName(me.id)} · ${leaderName(me.id, eraNow())} · VS ${displayName(rival?.id || "")}</div>
       </div>
       <div class="top-actions">
-        <button type="button" class="ghost" id="sfxToggle">${isMuted() ? "SFX OFF" : "SFX ON"}</button>
+        ${pipsHtml()}
+        <button type="button" class="ghost" id="sfxToggle">${isMuted() ? "MUTED" : "MUTE"}</button>
         <button class="ghost" id="leave">Leave</button>
       </div>
     </div>
+    <div class="state-banner ${cue.cls}" id="stateBanner">${cue.text}</div>
     ${waitBanner() ? `<div class="ai-banner" id="aiBanner">${waitBanner()}</div>` : ""}
     <div class="ticker"><span>WORLD NEWS · ${headline} · TURN ${match.turn} · ${rival ? stageOf(rival).label + " WITH " + displayName(rival.id) : "WAITING"}</span></div>
     <div class="hud">
-      <b>${match.winner ? "MATCH OVER" : waitBanner() || "YOUR TURN — PICK YOUR MOVES"}</b>
+      <b>${match.winner ? "MATCH OVER" : locked ? cue.text : "YOUR TURN — PICK YOUR MOVES"}</b>
       <b>TURN ${match.turn}</b>
-      <b>${selected.length}/3 ORDERS</b>
+      ${pipsHtml()}
       <b>${match.shark ? "🦈 SHARK MODE" : match.worldMood || "BUSINESS AS USUAL"}</b>
       ${match.mode === "mp" ? `<b>ROOM ${match.code}</b>` : ""}
       ${match.winner ? "" : `<button type="button" class="pass-turn" id="passTurn" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
@@ -1321,7 +1422,8 @@ function gameScreen() {
     ${sharkBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
-    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg></div>
+    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg>${spectateBannerHtml()}</div>
+    ${phoneDockHtml(locked)}
     <div class="deck">
     ${resentmentHtml()}
     ${govHtml()}
@@ -1357,6 +1459,15 @@ function gameScreen() {
   document.getElementById("homeLogo")?.addEventListener("click", () => { clearRoomQuery(); titleScreen(); });
   document.getElementById("statsToggle")?.addEventListener("click", () => { showStats = !showStats; sfx("tap"); gameScreen(); });
   document.getElementById("passTurn")?.addEventListener("click", () => { void passTurn(); });
+  document.getElementById("dockPass")?.addEventListener("click", () => { void passTurn(); });
+  document.querySelectorAll("[data-dock]").forEach((b) => b.addEventListener("click", () => {
+    const next = ((b as HTMLElement).dataset.dock as typeof dockTab) || "actions";
+    dockTab = dockTab === next ? null : next;
+    sfx("tap");
+    gameScreen();
+  }));
+  document.getElementById("skipAi")?.addEventListener("click", () => { spectateSkip = true; });
+  bindVoices(app);
   document.getElementById("rematch")?.addEventListener("click", rematch);
   document.getElementById("copy")?.addEventListener("click", () => copyInvite());
   document.getElementById("copyTurn")?.addEventListener("click", () => copyTurnLink());
@@ -1373,11 +1484,12 @@ function gameScreen() {
     const choice = { type: "choice", choiceId: (b as HTMLElement).dataset.choice, cardId: match.crisis.id, label: (b as HTMLElement).querySelector("b")?.textContent || "Crisis choice" };
     selected = [choice, ...selected.filter((o) => o.type !== "choice")].slice(0, 3);
     boardNote = "";
-    sfx("card");
+    confirmFlashUntil = Date.now() + 800;
+    sfx("crisis");
     gameScreen();
     maybeAutoEnd();
   }));
-  maybeBattle();
+  if (!spectating) maybeBattle();
   paintAttractBanner();
 }
 
@@ -1407,6 +1519,16 @@ function paintHoverTip(ev?: PointerEvent) {
     tip.style.left = `${Math.min(box.width - 160, Math.max(8, ev.clientX - box.left + 14))}px`;
     tip.style.top = `${Math.min(box.height - 40, Math.max(8, ev.clientY - box.top + 14))}px`;
   }
+}
+function bindVoices(root: ParentNode) {
+  root.querySelectorAll("[data-voice]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      unlockAudio();
+      voiceBlip((el as HTMLElement).dataset.voice || "");
+    });
+  });
 }
 function bindMapPicks(root: ParentNode) {
   root.querySelectorAll("[data-n]").forEach((el) => {
@@ -1536,7 +1658,8 @@ function renderPad() {
       const choice = { type: "choice", choiceId: (b as HTMLElement).dataset.choice, cardId: match.crisis.id, label: (b as HTMLElement).querySelector("b")?.textContent || "Crisis choice" };
       selected = [choice, ...selected.filter((o) => o.type !== "choice")].slice(0, 3);
       boardNote = "";
-      sfx("card");
+      confirmFlashUntil = Date.now() + 800;
+      sfx("crisis");
       gameScreen();
       maybeAutoEnd();
     }));
@@ -1564,6 +1687,7 @@ function renderPad() {
   bindMapPicks(wrap);
   bindCommand(document.getElementById("pad")!);
   bindStrikeYard(document.getElementById("pad")!);
+  bindVoices(document.getElementById("phoneDock") || document);
 }
 function isAllyOf(id: string) {
   const me = youNation();
@@ -1652,6 +1776,7 @@ function queueOrder(type: string, label?: string, targetOverride?: string) {
   addOrder(type, label, target);
 }
 function addOrder(type: string, label?: string, targetOverride?: string, stance?: "standard" | "allout") {
+  // TODO(FEATURE-VAULT): 3-selection then undo streak — queue up to 3 planned orders, allow undo before commit, then lock the streak. Saved for a future tactical mode. Current rule: every action commits immediately (set in stone).
   if (ordersLocked()) return;
   allyPrompt = null;
   const target = targetOverride || pickedCountry || rivalNation()?.id;
@@ -1664,8 +1789,13 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   selected.push({ type, target, label, stance });
   pending = null;
   previewMove = null;
+  confirmFlashUntil = Date.now() + 800;
+  sfx("pip");
   if (target) popPreview(type, target);
   gameScreen();
+  document.querySelectorAll(".action-pips i.on").forEach((el, i, all) => {
+    if (i === all.length - 1) el.classList.add("drop");
+  });
   if (target && youNation()) drawArc(youNation().id, target);
   if (mapMood === "pressure" || KINETIC.has(type)) shake(true);
   maybeAutoEnd();
@@ -1706,11 +1836,70 @@ async function rematch() {
   gameScreen();
 }
 
+function majorPowerIds() {
+  const me = youNation()?.id;
+  const fromChoices = (match?.powerChoices || []).map((p: { id: string }) => p.id);
+  const ids = (fromChoices.length ? fromChoices : ["usa", "prc", "rus", "eu", "india", "jpn", "isr"]).filter((id: string) => id && id !== me);
+  const rival = rivalNation()?.id;
+  if (rival && !ids.includes(rival)) ids.unshift(rival);
+  return ids.slice(0, 6);
+}
+function spectateHeadline(power: string, order?: { type?: string; target?: string; label?: string }) {
+  const who = (match?.nations.find((n: any) => n.id === power)?.short || power).toUpperCase();
+  const type = order?.type || "";
+  const foe = order?.target ? displayName(order.target) : displayName(rivalNation()?.id || "");
+  const lines: Record<string, string> = {
+    blockade: "Blockaded Trade Route",
+    navy: "Deployed Carrier Group",
+    strike: "Launched Ground Offensive",
+    air: "Opened Air Corridor Strike",
+    sanction: "Froze Rival Settlements",
+    invest: "Poured Credit Into Factories",
+    aid: "Shipped Emergency Aid",
+    grain: "Opened Grain Lanes",
+    intel: "Audited The Board",
+    negotiate: "Offered Talks",
+    drones: "Launched Drone Pressure",
+    cyberwar: "Hit Rival Grids",
+    choice: "Answered The Crisis",
+  };
+  return `${who} — ${lines[type] || order?.label || `Moved on ${foe}`}`;
+}
+function flavorOrder(power: string, turn: number) {
+  const types = ["invest", "aid", "navy", "intel", "negotiate", "grain"];
+  const type = types[(turn + power.length) % types.length];
+  const target = power === rivalNation()?.id ? youNation()?.id : rivalNation()?.id;
+  return { type, target, label: type.toUpperCase() };
+}
+async function playAiSpectate() {
+  if (!match || match.mode === "mp" || attract) return;
+  spectating = true;
+  spectateSkip = false;
+  aiTurn = true;
+  zoomToNation(null);
+  pickedCountry = null;
+  recap = false;
+  gameScreen();
+  const majors = majorPowerIds();
+  for (const power of majors) {
+    if (spectateSkip) break;
+    const seat = match.lastOrders?.find((s: any) => s.power === power);
+    const order = seat?.orders?.[0] || flavorOrder(power, match.turn || 1);
+    spectateFocus = { actor: power, target: order.target || "", headline: spectateHeadline(power, order) };
+    gameScreen();
+    sfxForMove(order.type || "invest", ["strike", "air", "navy", "blockade", "drones"].includes(order.type || ""));
+    if (order.target) drawArc(power, order.target);
+    await new Promise((r) => window.setTimeout(r, 650));
+  }
+  spectateFocus = null;
+  spectating = false;
+}
 async function showTurnResult() {
   const key = `${match.turn}-${(match.headlines || [])[0] || ""}`;
   if (consequencePlayed !== key) {
     consequencePlayed = key;
     recap = false;
+    await playAiSpectate();
     gameScreen();
     document.body.classList.add("resolving");
     const me = youNation();
@@ -1718,14 +1907,16 @@ async function showTurnResult() {
     if (me && rival) drawArc(me.id, rival.id);
     if (match.battle) { shake(true); await maybeBattle(); }
     else shake(false);
-    await new Promise((r) => window.setTimeout(r, match.battle ? 120 : 900));
+    await new Promise((r) => window.setTimeout(r, match.battle ? 120 : 400));
     document.body.classList.remove("resolving");
   }
   if (match.battle) {
     recap = false;
     aiTurn = false;
-    document.body.classList.remove("ai-turn", "resolving");
+    spectating = false;
+    document.body.classList.remove("ai-turn", "resolving", "spectating");
     gameScreen();
+    sfx("yourturn");
     return;
   }
   recap = true;
@@ -1861,7 +2052,7 @@ function recapScreen() {
     recapScreen();
   }));
   document.getElementById("copyTurn")?.addEventListener("click", () => copyTurnLink());
-  document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; document.body.classList.remove("ai-turn"); gameScreen(); };
+  document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; spectating = false; document.body.classList.remove("ai-turn", "spectating"); gameScreen(); sfx("yourturn"); };
   paintAttractBanner();
   document.getElementById("rematch")?.addEventListener("click", rematch);
   bindDeluxe();
@@ -1884,6 +2075,7 @@ async function endTurn(pass = false) {
   }
   boardNote = "";
   aiTurn = match.mode !== "mp";
+  await animateZoomOut();
   gameScreen();
   let orders = [...extras, ...selected];
   const selectedPressure = orders.some((o) => PRESSURE_MOVES.some((m) => m.type === o.type));
@@ -2073,7 +2265,9 @@ function bindPad() {
 async function boot() {
   // TODO(DELUXE-PASS-2): Xbox Gamepad API. Mapping lives in src/frameworks/controller/placeholder.ts. Do not add it in the Golden Cartridge pass.
   applyLayout();
-  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  const unlock = () => unlockAudio();
+  document.addEventListener("pointerdown", unlock);
+  document.addEventListener("touchstart", unlock, { passive: true });
   document.addEventListener("pointerover", (e) => {
     const t = (e.target as HTMLElement | null)?.closest("button");
     if (t) sfx("hover");

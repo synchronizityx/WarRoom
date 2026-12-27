@@ -108,5 +108,8 @@ Bible source: `C:\Users\jonat\Pictures\WarRoom\WARROOM_DELUXE_COMPLETE_BIBLE_AND
 - [ ] Recap after a wildcard turn leads with the table reveal, then the three headlines — `src/client/main.ts`
 - [ ] Local invite copy says links work on the public site until `workers.dev` is live — `src/client/main.ts`
 
+## FEATURE-VAULT
+- [ ] 3-selection then undo streak: queue up to 3 planned orders, allow undo before commit, then lock the streak. Saved for a future tactical mode. Current live rule is set-in-stone: every action commits immediately, no undo. Search `TODO(FEATURE-VAULT)` in `src/client/main.ts`.
+
 ## Resume rule
 Do the checklist top to bottom. Keep the Golden Cartridge playable the whole time. Do not rewrite a working module just to match a count until that module's line is the one being done.

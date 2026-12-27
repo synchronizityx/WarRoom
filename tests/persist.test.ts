@@ -17,11 +17,12 @@ async function waitUp() {
 }
 
 function startServer() {
-  return spawn("npx", ["tsx", "src/server/index.ts"], {
+  return spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["tsx", "src/server/index.ts"], {
     cwd: process.cwd(),
     env: { ...process.env, PORT: String(PORT) },
     stdio: "ignore",
     detached: process.platform !== "win32",
+    shell: process.platform === "win32",
   });
 }
 
