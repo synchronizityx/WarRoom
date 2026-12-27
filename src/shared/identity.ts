@@ -1,0 +1,126 @@
+export type Confidence = "high" | "medium" | "low";
+
+export interface IdentifyInput {
+  deviceId?: string;
+  hardwareHash?: string;
+  networkHash?: string;
+}
+
+export interface ProfileRecord {
+  profileId: string;
+  screenName: string;
+  deviceIds: string[];
+  hardwareHashes: string[];
+  networkHashes: string[];
+  seats: { code: string; seat: string; token: string; playerId: string }[];
+}
+
+export interface IdentifyMatch {
+  profileId: string;
+  screenName: string;
+  confidence: Confidence;
+  score: number;
+  reason: "device" | "hardware" | "network" | "hardware+network";
+  seats: ProfileRecord["seats"];
+}
+
+export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): IdentifyMatch | null {
+  const deviceHit = !!(input.deviceId && profile.deviceIds.includes(input.deviceId));
+  const hardwareHit = !!(input.hardwareHash && profile.hardwareHashes.includes(input.hardwareHash));
+  const networkHit = !!(input.networkHash && profile.networkHashes.includes(input.networkHash));
+  if (deviceHit) {
+    return {
+      profileId: profile.profileId,
+      screenName: profile.screenName,
+      confidence: "high",
+      score: 100 + (hardwareHit ? 8 : 0) + (networkHit ? 4 : 0),
+      reason: "device",
+      seats: profile.seats,
+    };
+  }
+  if (hardwareHit && networkHit) {
+    return {
+      profileId: profile.profileId,
+      screenName: profile.screenName,
+      confidence: "medium",
+      score: 62,
+      reason: "hardware+network",
+      seats: profile.seats,
+    };
+  }
+  if (hardwareHit) {
+    return {
+      profileId: profile.profileId,
+      screenName: profile.screenName,
+      confidence: "medium",
+      score: 48,
+      reason: "hardware",
+      seats: profile.seats,
+    };
+  }
+  if (networkHit) {
+    return {
+      profileId: profile.profileId,
+      screenName: profile.screenName,
+      confidence: "medium",
+      score: 36,
+      reason: "network",
+      seats: profile.seats,
+    };
+  }
+  return null;
+}
+
+export function rankMatches(input: IdentifyInput, profiles: ProfileRecord[]): IdentifyMatch[] {
+  return profiles
+    .map((p) => scoreProfile(input, p))
+    .filter((m): m is IdentifyMatch => !!m)
+    .sort((a, b) => b.score - a.score);
+}
+
+export function pickIdentifyResult(matches: IdentifyMatch[]) {
+  if (!matches.length) {
+    return { confidence: "low" as Confidence, matches: [] as IdentifyMatch[], auto: null as IdentifyMatch | null };
+  }
+  const top = matches[0];
+  const tied = matches.filter((m) => m.score === top.score);
+  if (top.confidence === "high" && tied.length === 1) {
+    return { confidence: "high" as Confidence, matches, auto: top };
+  }
+  if (top.confidence === "high") {
+    return { confidence: "high" as Confidence, matches: tied, auto: null };
+  }
+  return { confidence: "medium" as Confidence, matches: matches.filter((m) => m.confidence === "medium").slice(0, 3), auto: null };
+}
+
+export function hardwareFingerprint(parts: {
+  width: number;
+  height: number;
+  dpr: number;
+  platform: string;
+  tz: string;
+  lang: string;
+  touch: boolean;
+  webgl: string;
+}): string {
+  return [
+    Math.round(parts.width),
+    Math.round(parts.height),
+    Number(parts.dpr || 1).toFixed(2),
+    parts.platform || "unknown",
+    parts.tz || "unknown",
+    parts.lang || "unknown",
+    parts.touch ? "touch" : "mouse",
+    parts.webgl || "none",
+  ].join("|");
+}
+
+export function platformFamily(ua: string, platform: string): string {
+  const text = `${ua} ${platform}`.toLowerCase();
+  if (/iphone|ipad|ipod/.test(text)) return "ios";
+  if (/android/.test(text)) return "android";
+  if (/mac/.test(text)) return "mac";
+  if (/win/.test(text)) return "windows";
+  if (/linux/.test(text)) return "linux";
+  return "other";
+}

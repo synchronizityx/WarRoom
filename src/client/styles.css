@@ -204,12 +204,18 @@ body.darkwar .hud b { border-color: #ff8a96; }
 }
 @keyframes radarSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .cold-line, .cold-skip, .radar, .globe-map { animation: none; opacity: 1; transform: none; }
+  .cold-line, .cold-skip, .radar, .globe-map, .globe-sweep { animation: none; opacity: 1; transform: none; }
 }
 .brand { font-family: Impact, Haettenschweiler, "Arial Black", sans-serif; letter-spacing: .16em; color: var(--gold); font-size: 28px; text-shadow: 0 0 18px rgba(240,193,75,.45); }
 .tag { color: #ffe7a3; font-weight: 700; letter-spacing: .04em; }
-.globe-map { position: relative; width: min(42vw, 340px); aspect-ratio: 1; height: auto; margin: 0 auto; border: 3px solid #f0c14b; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 30%, #1d6fa8, #083454 62%, #041824); box-shadow: 0 0 0 6px rgba(240,193,75,.18), 0 18px 40px rgba(0,0,0,.45); animation: globePulse 2.6s ease-in-out infinite; }
-.globe-map svg { width: 140%; height: 140%; display: block; margin: -20% 0 0 -20%; }
+.globe-map { position: relative; width: min(42vw, 280px); aspect-ratio: 1; height: auto; margin: 0 auto; border: 0; border-radius: 50%; overflow: hidden; background: transparent; box-shadow: none; }
+.globe-map svg, .globe-svg { width: 100%; height: 100%; display: block; margin: 0; }
+.globe-sweep { transform-origin: 100px 100px; animation: radarSpin 7.5s linear infinite; }
+.sync-pill { position: fixed; right: 10px; top: max(8px, env(safe-area-inset-top)); z-index: 90; background: #0d1a2b; color: #ffe7a3; border: 1px solid #d4b45a; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.namechip { display: flex; align-items: center; gap: 6px; }
+.namechip input { flex: 1; min-height: 44px; }
+.pencil { min-width: 44px; text-align: center; padding: 8px; }
+.confirm-card { display: grid; gap: 8px; }
 @keyframes globePulse { 50% { box-shadow: 0 0 0 10px rgba(240,193,75,.28), 0 0 36px rgba(125,211,252,.45); filter: brightness(1.08); } }
 h1 { font-family: Impact, Haettenschweiler, "Arial Black", sans-serif; letter-spacing: .08em; color: #ffe08a; font-size: 36px; }
 .title-stage { max-width: 1180px; margin: 0 auto; width: 100%; }
@@ -491,6 +497,7 @@ body.shake-hard #tv { animation: shakeHard .32s linear; }
   pointer-events: none; user-select: none;
 }
 .rgn-stamp svg { display: block; }
+.screen .rgn-stamp { position: static; margin: 18px 0 0 auto; width: max-content; }
 .rgn-r, .rgn-s {
   pointer-events: auto; background: none; border: 0; padding: 0; margin: 0;
   color: inherit; font: inherit; letter-spacing: inherit; cursor: default;
@@ -582,7 +589,7 @@ body.era-ufo1947 .warstrike { background: linear-gradient(#8b1e2d, #3a0810) !imp
 @media (max-width: 900px) {
   .title-stage { grid-template-columns: 1fr; padding: 10px 12px 12px; gap: 8px; align-content: start; overflow: hidden; }
   .title-stage h1 { font-size: 40px; }
-  .globe-map { width: min(46vw, 168px); }
+  .globe-map { width: min(42vw, 156px); }
   .title-hero { gap: 6px; }
   .wordmark { font-size: 34px; }
   .tagline { font-size: 13px; }
@@ -796,7 +803,7 @@ input, select { min-height: 44px; border-radius: 12px; border: 2px solid #7aa2d6
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .title-stage { padding: 8px 12px; gap: 8px; grid-template-columns: minmax(180px, 0.8fr) minmax(240px, 1.2fr); }
-  .globe-map { width: min(28vh, 140px); }
+  .globe-map { width: min(28vh, 132px); }
   .emblem .crest { width: 48px; height: 48px; }
   .wordmark { font-size: 32px; }
   body.ingame .gameboard { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); }

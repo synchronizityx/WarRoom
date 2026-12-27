@@ -10,6 +10,7 @@ async function watchErrors(page: Page) {
 }
 
 async function enterRoom(page: Page) {
+  await page.locator("#coldOpen, .wordmark, .play-online, .hud, .country").first().waitFor({ timeout: 10000 });
   const open = page.locator("#coldOpen");
   if (await open.count()) await open.click();
   await expect(page.locator("#coldOpen")).toHaveCount(0);
@@ -17,6 +18,7 @@ async function enterRoom(page: Page) {
 
 async function startSp(page: Page) {
   await page.goto("/");
+  await page.locator("#coldOpen, .wordmark, .play-online, .hud").first().waitFor({ timeout: 10000 });
   if (await page.getByRole("button", { name: "Leave" }).count()) {
     await page.getByRole("button", { name: "Leave" }).click();
   }

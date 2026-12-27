@@ -6,6 +6,11 @@ import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
 import { localApi } from "./localApi.ts";
+import { titleGlobeSvg } from "./globe.ts";
+import { defaultSeatName, hardwareHash, healDeviceId } from "./identity.ts";
+import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePendingOrder, writeSlot } from "./locker.ts";
+import { inProgressSolo, mergeLockers, slotForMode, type SaveLocker } from "../shared/saves.ts";
+import { newId } from "../shared/hash.ts";
 
 const OFFLINE_ONLY = import.meta.env.VITE_OFFLINE_ONLY === "1";
 
@@ -100,6 +105,16 @@ let confirmFlashUntil = 0;
 let dockTab: "actions" | "market" | "gov" | null = "actions";
 let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
 let onlineArmed = localStorage.getItem("warroom-online") === "1";
+let deviceId = "";
+let profileId = localStorage.getItem("warroom-profile") || "";
+let hwHash = "";
+let identifyConfidence: "high" | "medium" | "low" = "low";
+let identifyMatches: { profileId: string; screenName: string; seats?: { code: string; token: string; playerId: string }[] }[] = [];
+let syncLabel = "";
+let liveQueued: any = null;
+let resolvingTurn = false;
+let retryTimer: number | null = null;
+let lockerCache: SaveLocker = { slots: {} };
 const HELP_MOVES = [
   { type: "grain", label: "TRADE", cost: "Spend attention so they may sell grain. Builds trade toward a peace finish." },
   { type: "aid", label: "AID", cost: "Gold leaves. Relations rise and neutrals lean your way." },
@@ -200,9 +215,13 @@ function roomInviteUrl(code: string) {
 function screenName() {
   return (localStorage.getItem("warroom-screen") || "").trim().slice(0, 18);
 }
+function shownName(playerId?: string | null) {
+  return screenName() || defaultSeatName(playerId);
+}
 function saveScreenName(name: string) {
   const clean = name.trim().slice(0, 18);
   if (clean) localStorage.setItem("warroom-screen", clean);
+  void persistSettings();
   return clean;
 }
 function parseRoomCode(raw: string) {
@@ -212,11 +231,8 @@ function parseRoomCode(raw: string) {
   return text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 }
 function nameChipHtml() {
-  const name = screenName();
-  if (!name) {
-    return `<div class="card namecard"><label for="screenName">Screen name</label><input id="screenName" maxlength="18" placeholder="Jon" autocomplete="nickname" /></div>`;
-  }
-  return `<div class="namechip"><span id="screenLabel">${name}</span><button type="button" class="ghost pencil" id="editName" aria-label="Edit screen name">✎</button><input id="screenName" class="hidden" maxlength="18" value="${name}" autocomplete="nickname" /></div>`;
+  const name = shownName(session?.playerId);
+  return `<div class="namechip"><input id="screenName" maxlength="18" value="${name}" autocomplete="nickname" aria-label="Screen name" /><button type="button" class="ghost pencil" id="editName" aria-label="Edit screen name">✎</button><span id="screenLabel" class="hidden">${name}</span></div>`;
 }
 function bindNameChip() {
   const nameBox = document.getElementById("screenName") as HTMLInputElement | null;
@@ -238,14 +254,103 @@ function liveSocketUrl(path: string) {
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
   return `${proto}//${location.host}${abs}`;
 }
+class ApiError extends Error {
+  status: number;
+  data: any;
+  constructor(status: number, message: string, data?: any) {
+    super(message);
+    this.status = status;
+    this.data = data;
+  }
+}
 async function api(path: string, opts: RequestInit = {}) {
-  if (OFFLINE_ONLY) return localApi(path, opts, session?.token);
+  if (OFFLINE_ONLY) {
+    try { return await localApi(path, opts, session?.token); }
+    catch (err: any) { throw new ApiError(err.status || 400, err.message || "Request failed"); }
+  }
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (session?.token) headers["x-warroom-token"] = session.token;
-  const res = await fetch(roomPath(path), { ...opts, headers });
+  if (profileId) headers["x-warroom-profile"] = profileId;
+  if (deviceId) headers["x-warroom-device"] = deviceId;
+  const res = await fetch(roomPath(path), { ...opts, headers, keepalive: true });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || res.statusText);
+  if (!res.ok) throw new ApiError(res.status, data.error || res.statusText, data);
   return data;
+}
+function paintSync(label: string) {
+  syncLabel = label;
+  let el = document.getElementById("syncPill");
+  if (!label) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "syncPill";
+    el.className = "sync-pill";
+    document.body.appendChild(el);
+  }
+  el.textContent = label;
+}
+async function persistSettings() {
+  const payload = { screenName: screenName(), layout, muted: isMuted() };
+  await writeSlot("settings", payload);
+  void syncCloudSaves();
+}
+async function persistSolo() {
+  if (!session || !match || match.mode === "mp") return;
+  const slot = slotForMode(draft.kind, match.era);
+  await writeSlot(slot, { session, match, draft, savedAt: Date.now() });
+  void syncCloudSaves();
+}
+async function syncCloudSaves() {
+  if (OFFLINE_ONLY || !profileId) return;
+  paintSync("SYNCING...");
+  try {
+    const local = await readMirroredLocker();
+    const cloud = await api("/api/saves");
+    const merged = mergeLockers(local, cloud);
+    await writeLocalLocker(merged);
+    lockerCache = await api("/api/saves", { method: "PUT", body: JSON.stringify(merged) });
+    await writeLocalLocker(mergeLockers(merged, lockerCache));
+    paintSync("SAVED");
+    window.setTimeout(() => { if (syncLabel === "SAVED") paintSync(""); }, 1200);
+  } catch {
+    paintSync("SYNCING...");
+    scheduleRetry();
+  }
+}
+async function hydrateSaves() {
+  lockerCache = await readMirroredLocker();
+  if (OFFLINE_ONLY || !profileId) return lockerCache;
+  try {
+    const cloud = await api("/api/saves");
+    lockerCache = mergeLockers(lockerCache, cloud);
+    await writeLocalLocker(lockerCache);
+  } catch { /* offline boot */ }
+  const settings = lockerCache.slots.settings?.payload as { screenName?: string; layout?: "dual" | "direct" | "pc" } | undefined;
+  if (settings?.screenName && !screenName()) saveScreenName(settings.screenName);
+  if (settings?.layout) layout = settings.layout;
+  return lockerCache;
+}
+function scheduleRetry() {
+  if (retryTimer) return;
+  retryTimer = window.setTimeout(() => {
+    retryTimer = null;
+    void flushPending();
+  }, 800);
+}
+async function flushPending() {
+  const pendingOrder = readPendingOrder<any>() || (await Promise.resolve(null));
+  if (pendingOrder?.code && pendingOrder?.body) {
+    try {
+      paintSync("SYNCING...");
+      const next = await api(`/api/rooms/${pendingOrder.code}/orders`, { method: "POST", body: JSON.stringify(pendingOrder.body) });
+      await writePendingOrder(null);
+      if (session?.code === pendingOrder.code) match = next;
+      paintSync("SAVED");
+    } catch {
+      scheduleRetry();
+    }
+  }
+  await syncCloudSaves();
 }
 function project(lon: number, lat: number) {
   return { x: ((lon + 180) / 360) * MAP_W, y: ((90 - lat) / 180) * MAP_H };
@@ -840,8 +945,7 @@ function warroomEmblem() {
   </div>`;
 }
 function titleMap() {
-  const land = LAND.map((f) => `<path d="${f.d}" fill="${landFill(f.iso, "modern")}" stroke="#041018" stroke-width="0.35"></path>`).join("");
-  return `<div class="globe-map" aria-hidden="true"><svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${land}</svg><i class="radar"></i></div>`;
+  return `<div class="globe-map" aria-hidden="true">${titleGlobeSvg()}</div>`;
 }
 function coldOpenSeen() {
   try { return sessionStorage.getItem("warroom-open") === "1"; } catch { return false; }
@@ -864,8 +968,7 @@ function bindColdOpen() {
     if (done) return;
     done = true;
     try { sessionStorage.setItem("warroom-open", "1"); } catch { /* private mode */ }
-    unlockAudio();
-    titleSting();
+    try { unlockAudio(); titleSting(); } catch { /* audio must never trap the cold open */ }
     el.classList.add("done");
     window.setTimeout(() => el.remove(), 380);
   };
@@ -1031,7 +1134,9 @@ function titleScreen() {
           <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
           <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
         </div>
-        ${session ? `<button id="cont">Continue Game</button>` : ""}
+        ${session || inProgressSolo(lockerCache) ? `<button id="cont">CONTINUE</button>` : ""}
+        ${identifyConfidence === "high" && identifyMatches[0] && !session ? `<button class="primary" id="welcomeBack">WELCOME BACK, ${identifyMatches[0].screenName || shownName()} — JUMP IN</button>` : ""}
+        ${identifyConfidence === "medium" && identifyMatches[0] ? `<div class="card confirm-card"><p>IS THIS ${identifyMatches[0].screenName}? JUMP BACK IN</p><button class="primary" id="confirmMe">JUMP BACK IN</button><button id="notMe">NOT ME</button></div>` : ""}
         <button id="settings">Settings</button>
         ${flash ? `<p class="flash">${flash}</p>` : ""}
         ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p></div>` : ""}
@@ -1057,7 +1162,16 @@ function titleScreen() {
     saveSession(last);
     void resumeMatch();
   });
-  document.getElementById("cont")?.addEventListener("click", resumeMatch);
+  document.getElementById("cont")?.addEventListener("click", () => { void continueGame(); });
+  document.getElementById("welcomeBack")?.addEventListener("click", () => { void jumpRecognized(identifyMatches[0]); });
+  document.getElementById("confirmMe")?.addEventListener("click", () => { void confirmIdentity(identifyMatches[0]?.profileId); });
+  document.getElementById("notMe")?.addEventListener("click", () => {
+    identifyConfidence = "low";
+    identifyMatches = [];
+    profileId = "";
+    localStorage.removeItem("warroom-profile");
+    titleScreen();
+  });
   document.getElementById("settings")?.addEventListener("click", settingsScreen);
   app.querySelector("[data-rgn-r]")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -1116,11 +1230,13 @@ function settingsScreen() {
   app.querySelectorAll("[data-layout]").forEach((b) => b.addEventListener("click", () => {
     layout = (b as HTMLElement).dataset.layout as "dual" | "direct" | "pc";
     applyLayout();
+    void persistSettings();
     settingsScreen();
   }));
   document.getElementById("mute")!.onclick = () => {
     setMuted(!isMuted());
     if (!isMuted()) sfx("tap");
+    void persistSettings();
     settingsScreen();
   };
 }
@@ -1189,10 +1305,18 @@ async function openJoin(code: string) {
   draft.kind = "mp";
   draft.room = code;
   draft.joining = true;
+  const held = session?.code === code ? session : lastRoom()?.code === code ? lastRoom() : null;
+  if (held?.token) {
+    saveSession(held);
+    try {
+      await resumeMatch();
+      return;
+    } catch { /* fall through to join */ }
+  }
   try {
     const peek = await api(`/api/rooms/${code}`);
     if (peek.mode !== "mp") throw new Error("That room is not multiplayer.");
-    if (peek.rivalJoined) throw new Error("Room full.");
+    if (peek.rivalJoined && !(held?.token)) throw new Error("Room full.");
     draft.era = peek.era || "modern";
     countryScreen(true);
   } catch (err: any) {
@@ -1237,10 +1361,11 @@ function countryScreen(joining = false) {
     document.body.classList.remove("attract");
     try {
       if (joining) {
-        const data = await api(`/api/rooms/${draft.room}/join`, { method: "POST", body: JSON.stringify({ power, name: screenName() || "Player 2" }) });
+        const data = await api(`/api/rooms/${draft.room}/join`, { method: "POST", body: JSON.stringify({ power, name: shownName("p2"), profileId }) });
         saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: "mp" });
         match = data.match;
         keepRoomQuery(data.code);
+        void bindSeat(data);
       } else {
         const roomName = (document.getElementById("roomName") as HTMLInputElement | null)?.value.trim().toUpperCase();
         const data = await api("/api/rooms", {
@@ -1250,7 +1375,8 @@ function countryScreen(joining = false) {
             era: draft.era,
             vsAi: draft.kind !== "mp",
             power,
-            name: screenName() || "Player 1",
+            name: shownName("p1"),
+            profileId,
             difficulty: draft.difficulty,
             campaignId: draft.campaignId || undefined,
             code: roomName || undefined,
@@ -1259,6 +1385,8 @@ function countryScreen(joining = false) {
         saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: draft.kind === "mp" ? "mp" : "sp" });
         match = data.match;
         if (draft.kind === "mp") keepRoomQuery(data.code);
+        else void persistSolo();
+        void bindSeat(data);
       }
       selected = [];
       recap = false;
@@ -1272,6 +1400,47 @@ function countryScreen(joining = false) {
   };
 }
 
+async function bindSeat(data: { code: string; token: string; playerId: string }) {
+  if (OFFLINE_ONLY || !profileId) return;
+  try {
+    await api("/api/bind", { method: "POST", body: JSON.stringify({ profileId, screenName: shownName(data.playerId), deviceId, hardwareHash: hwHash, seat: { code: data.code, token: data.token, playerId: data.playerId, seat: data.playerId } }) });
+  } catch { /* bind is best-effort */ }
+}
+async function continueGame() {
+  if (session) return resumeMatch();
+  const slot = inProgressSolo(lockerCache);
+  const payload = slot?.payload as { session?: Session; match?: any; draft?: typeof draft } | undefined;
+  if (payload?.session && payload.match) {
+    saveSession(payload.session);
+    match = payload.match;
+    if (payload.draft) draft = { ...draft, ...payload.draft };
+    gameScreen();
+    startLive();
+    return;
+  }
+  titleScreen();
+}
+async function jumpRecognized(hit?: { seats?: { code: string; token: string; playerId: string }[] }) {
+  const seat = hit?.seats?.[0];
+  if (!seat) { titleScreen(); return; }
+  saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
+  await resumeMatch();
+}
+async function confirmIdentity(id?: string) {
+  if (!id) return;
+  try {
+    const data = await api("/api/identify", { method: "POST", body: JSON.stringify({ deviceId, hardwareHash: hwHash, confirmProfileId: id, screenName: shownName() }) });
+    profileId = data.profileId;
+    localStorage.setItem("warroom-profile", profileId);
+    identifyConfidence = "high";
+    identifyMatches = [{ profileId, screenName: data.screenName, seats: data.seats }];
+    if (data.screenName) saveScreenName(data.screenName);
+    if (data.seats?.[0]) return jumpRecognized({ seats: data.seats });
+    titleScreen();
+  } catch {
+    titleScreen();
+  }
+}
 async function resumeMatch() {
   try {
     match = await api(`/api/rooms/${session!.code}`);
@@ -1280,11 +1449,17 @@ async function resumeMatch() {
     if (match.mode === "mp") keepRoomQuery(session!.code);
     gameScreen();
     startLive();
-  } catch {
-    saveSession(null);
-    localStorage.removeItem("warroom-last");
-    flash = "That match is gone. Start a new one.";
-    titleScreen();
+  } catch (err: any) {
+    if (err?.status === 401 || err?.status === 404) {
+      saveSession(null);
+      localStorage.removeItem("warroom-last");
+      flash = "That match is gone. Start a new one.";
+      titleScreen();
+      return;
+    }
+    flash = "Reconnecting…";
+    if (match) { gameScreen(); startLive(); }
+    else titleScreen();
   }
 }
 
@@ -1449,7 +1624,7 @@ function gameScreen() {
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
     </div>`;
-  document.getElementById("leave")!.onclick = () => { extras = []; saveSession(null); clearRoomQuery(); titleScreen(); };
+  document.getElementById("leave")!.onclick = () => { extras = []; void persistSolo(); saveSession(null); clearRoomQuery(); titleScreen(); };
   document.getElementById("sfxToggle")?.addEventListener("click", () => {
     unlockAudio();
     setMuted(!isMuted());
@@ -1895,6 +2070,7 @@ async function playAiSpectate() {
   spectating = false;
 }
 async function showTurnResult() {
+  resolvingTurn = true;
   const key = `${match.turn}-${(match.headlines || [])[0] || ""}`;
   if (consequencePlayed !== key) {
     consequencePlayed = key;
@@ -2085,15 +2261,32 @@ async function endTurn(pass = false) {
       orders = orders.map((o) => isBattleOrder(o.type, o.target, youNation()?.id) ? { ...o, boost } : o);
     }
     const prevTurn = match.turn;
-    match = await api(`/api/rooms/${session.code}/orders`, { method: "POST", body: JSON.stringify({ orders }) });
+    const clientActionId = newId();
+    const body = { orders, clientActionId, expectedTurn: prevTurn, token: session.token };
+    await writePendingOrder({ code: session.code, body });
+    paintSync("SYNCING...");
+    match = await api(`/api/rooms/${session.code}/orders`, { method: "POST", body: JSON.stringify(body) });
+    await writePendingOrder(null);
+    paintSync("SAVED");
     selected = [];
     extras = [];
     recap = match.mode !== "mp" || match.turn !== prevTurn;
     sfx("end");
     if (selectedPressure) { sfx("launch"); shake(true); }
+    resolvingTurn = !!recap;
     if (recap) await showTurnResult();
     else { aiTurn = false; document.body.classList.remove("ai-turn"); gameScreen(); }
-  } catch (err: any) { aiTurn = false; document.body.classList.remove("ai-turn"); alert(err.message); gameScreen(); }
+    resolvingTurn = false;
+    if (liveQueued) { match = liveQueued; liveQueued = null; gameScreen(); }
+    void persistSolo();
+  } catch (err: any) {
+    aiTurn = false;
+    document.body.classList.remove("ai-turn");
+    paintSync("SYNCING...");
+    scheduleRetry();
+    boardNote = err.message;
+    gameScreen();
+  }
 }
 
 function mashClash(): Promise<number> {
@@ -2210,29 +2403,32 @@ async function refresh() {
   if (!session || !match) return;
   try {
     const next = await api(`/api/rooms/${session.code}`);
+    if (resolvingTurn || document.body.classList.contains("resolving") || document.querySelector(".battle")) {
+      if ((next.stateVersion || 0) > (match.stateVersion || 0) || next.turn !== match.turn) liveQueued = next;
+      return;
+    }
+    if ((next.stateVersion || 0) < (match.stateVersion || 0) && next.turn === match.turn) return;
     if (next.turn !== match.turn) { match = next; recap = true; await showTurnResult(); return; }
     const changed =
       JSON.stringify(next.waitingOn || []) !== JSON.stringify(match.waitingOn || []) ||
       JSON.stringify(next.players || []) !== JSON.stringify(match.players || []) ||
       next.rivalJoined !== match.rivalJoined ||
       next.crisis?.id !== match.crisis?.id ||
-      !!next.winner !== !!match.winner;
+      !!next.winner !== !!match.winner ||
+      (next.stateVersion || 0) > (match.stateVersion || 0);
     match = next;
     if (screen === "game" && changed) gameScreen();
-  } catch { /* gone */ }
+  } catch { /* keep seat on transient errors */ }
 }
 function startLive() {
   stopLive();
   if (!session || OFFLINE_ONLY) return;
-  if (MP_BASE) {
-    try {
-      const sock = new WebSocket(liveSocketUrl(`/api/rooms/${session.code}/ws`));
-      sock.onmessage = () => refresh();
-      es = { close: () => sock.close() } as EventSource;
-    } catch { /* poll */ }
-  } else {
-    try { const stream = new EventSource(roomPath(`/api/rooms/${session.code}/stream`)); stream.onmessage = () => refresh(); } catch { /* poll */ }
-  }
+  try {
+    const stream = new EventSource(roomPath(`/api/rooms/${session.code}/stream`));
+    stream.onmessage = () => refresh();
+    stream.onerror = () => { stream.close(); };
+    es = stream;
+  } catch { /* poll */ }
   pollTimer = window.setInterval(refresh, 2000);
 }
 function stopLive() {
@@ -2262,8 +2458,48 @@ function bindPad() {
   document.getElementById("keyEnd")!.onclick = () => { if (screen === "game") void passTurn(); else if (screen === "news") { recap = false; gameScreen(); } };
 }
 
+async function wakeRecover() {
+  stopLive();
+  await flushPending();
+  if (session) {
+    try {
+      const next = await api(`/api/rooms/${session.code}`);
+      if (!match || (next.stateVersion || 0) >= (match.stateVersion || 0)) match = next;
+      if (screen === "game" || screen === "news") {
+        if (match.turn && recap === false) gameScreen();
+      }
+      startLive();
+    } catch (err: any) {
+      if (err?.status === 401 || err?.status === 404) {
+        saveSession(null);
+        titleScreen();
+      } else if (session) startLive();
+    }
+  }
+}
+async function recognize() {
+  if (OFFLINE_ONLY) return;
+  deviceId = await healDeviceId();
+  hwHash = await hardwareHash();
+  try {
+    const data = await api("/api/identify", { method: "POST", body: JSON.stringify({ deviceId, hardwareHash: hwHash, screenName: screenName() }) });
+    identifyConfidence = data.confidence || "low";
+    identifyMatches = data.matches?.length ? data.matches : (data.profileId ? [{ profileId: data.profileId, screenName: data.screenName, seats: data.seats }] : []);
+    if (data.profileId) {
+      profileId = data.profileId;
+      localStorage.setItem("warroom-profile", profileId);
+    }
+    if (data.screenName && !screenName() && data.confidence === "high") saveScreenName(data.screenName);
+    if (data.confidence === "high" && data.seats?.[0] && !session) {
+      const seat = data.seats[0];
+      saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
+    }
+  } catch { /* first visit */ }
+  await hydrateSaves();
+}
 async function boot() {
   // TODO(DELUXE-PASS-2): Xbox Gamepad API. Mapping lives in src/frameworks/controller/placeholder.ts. Do not add it in the Golden Cartridge pass.
+  const roomQ = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
   applyLayout();
   const unlock = () => unlockAudio();
   document.addEventListener("pointerdown", unlock);
@@ -2300,15 +2536,44 @@ async function boot() {
     e.preventDefault();
   });
   window.addEventListener("resize", () => applyLayout());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      const pendingOrder = readPendingOrder<any>();
+      if (pendingOrder?.code) beacon(roomPath(`/api/rooms/${pendingOrder.code}/orders`), pendingOrder.body);
+      if (!OFFLINE_ONLY && profileId) beacon(`/api/saves?profileId=${encodeURIComponent(profileId)}`, lockerCache);
+      void persistSolo();
+    } else {
+      void wakeRecover();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    const pendingOrder = readPendingOrder<any>();
+    if (pendingOrder?.code) beacon(roomPath(`/api/rooms/${pendingOrder.code}/orders`), pendingOrder.body);
+    if (!OFFLINE_ONLY && profileId) beacon(`/api/saves?profileId=${encodeURIComponent(profileId)}`, lockerCache);
+    void persistSolo();
+  });
+  window.addEventListener("pageshow", (ev) => { if ((ev as PageTransitionEvent).persisted) void wakeRecover(); });
+  window.addEventListener("online", () => { void wakeRecover(); });
+  await recognize();
   try { campaigns = await api("/api/campaigns"); } catch { campaigns = []; }
-  const roomQ = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
-  if (session && roomQ && session.code !== roomQ) saveSession(null);
+  if (roomQ && session && session.code !== roomQ) {
+    const last = lastRoom();
+    if (last?.code === roomQ) saveSession(last);
+  }
+  if (roomQ && !OFFLINE_ONLY) {
+    if (session?.code === roomQ && session.token) {
+      await resumeMatch();
+      return;
+    }
+    await openJoin(roomQ);
+    return;
+  }
   if (session) {
     await resumeMatch();
     return;
   }
-  if (roomQ && !OFFLINE_ONLY) {
-    await openJoin(roomQ);
+  if (identifyConfidence === "high" && identifyMatches[0]?.seats?.[0] && !roomQ) {
+    await jumpRecognized(identifyMatches[0]);
     return;
   }
   titleScreen();

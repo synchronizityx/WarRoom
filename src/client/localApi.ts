@@ -22,13 +22,15 @@ const STORE = "warroom-offline-rooms";
 const rooms = new Map<string, LocalRoom>();
 
 function nid() {
-  return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function code() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
   let out = "";
-  for (let i = 0; i < 5; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+  for (const b of bytes) out += alphabet[b % alphabet.length];
   return rooms.has(out) ? code() : out;
 }
 
@@ -72,6 +74,9 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
   const body = opts.body ? JSON.parse(String(opts.body)) : {};
 
   if (url.pathname === "/api/health") return { ok: true, name: "WarRoom" };
+  if (url.pathname === "/api/identify") return { confidence: "low", profileId: null, seats: [], matches: [] };
+  if (url.pathname === "/api/saves") return { slots: {} };
+  if (url.pathname === "/api/bind") return { ok: true };
   if (url.pathname === "/api/scenarios") return scenarioPool();
   if (url.pathname === "/api/campaigns") {
     return CAMPAIGNS.map((c) => ({ id: c.id, title: c.title, hook: c.hook, player: c.player, opponent: c.opponent }));

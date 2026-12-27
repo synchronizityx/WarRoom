@@ -1,4 +1,4 @@
-// TODO(DELUXE-PASS-2): shared rooms.ts, crypto seat tokens, 30-day TTL alarm, SSE heartbeat, spectator intel strip, host-only reset.
+import { DurableObject } from "cloudflare:workers";
 import {
   createMatch,
   eraPack,
@@ -14,9 +14,14 @@ import {
   type Order,
   type PowerId,
 } from "../src/engine/index.ts";
+import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../src/shared/dedup.ts";
+import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../src/shared/hash.ts";
+import { pickIdentifyResult, rankMatches, type ProfileRecord } from "../src/shared/identity.ts";
+import { mergeLockers, type SaveLocker, type SaveSlot } from "../src/shared/saves.ts";
 
 interface Env {
   ROOMS: DurableObjectNamespace;
+  PROFILES: DurableObjectNamespace;
   ASSETS: Fetcher;
 }
 
@@ -24,13 +29,23 @@ interface RoomDump {
   code: string;
   state: MatchState;
   tokens: Record<string, string>;
+  profiles: Record<string, string>;
+  stateVersion: number;
+  resetVotes: string[];
+  createdAt: number;
+  updatedAt: number;
 }
 
 const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "content-type,x-warroom-token",
-  "access-control-allow-methods": "GET,POST,OPTIONS",
+  "access-control-allow-headers": "content-type,x-warroom-token,x-warroom-profile,x-warroom-device",
+  "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
 };
+
+const ROOM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const ROOM_CAP = 400;
+const CREATE_WINDOW_MS = 10 * 60 * 1000;
+const CREATE_LIMIT = 12;
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -39,51 +54,129 @@ function json(status: number, body: unknown) {
   });
 }
 
-function token() {
-  return crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
-}
-
-function roomCode() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
-  const bytes = crypto.getRandomValues(new Uint8Array(5));
-  for (const b of bytes) out += alphabet[b % alphabet.length];
-  return out;
-}
-
 function seatFrom(room: RoomDump, tok?: string | null) {
   if (!tok) return undefined;
   return Object.entries(room.tokens).find(([, t]) => t === tok)?.[0];
 }
 
-function viewOf(room: RoomDump, you?: PowerId) {
-  return publicView(room.state, room.code, you, {
+function spectatorView(room: RoomDump, you?: PowerId) {
+  const view = publicView(room.state, room.code, you, {
     rivalJoined: room.state.mode !== "mp" || !!room.tokens.p2,
-  });
+  }) as Record<string, unknown>;
+  view.stateVersion = room.stateVersion;
+  if (!you) {
+    view.nations = (room.state ? Object.values(room.state.nations) : []).map((n) => ({ ...n, hidden: [] }));
+    view.lastOrders = [];
+    view.log = [];
+    view.market = null;
+    view.resentment = null;
+    view.myWildcardVote = null;
+    view.crisis = room.state.crisis ? { id: "public", title: "Crisis in play", body: "", choices: [] } : null;
+  }
+  return view;
 }
 
-export class WarRoomDO {
-  ctx: DurableObjectState;
-  sockets: Set<WebSocket>;
+async function networkSignature(req: Request): Promise<string> {
+  const ip = req.headers.get("CF-Connecting-IP") || "";
+  const cf = (req as Request & { cf?: { asn?: number; city?: string; region?: string } }).cf;
+  const raw = `${ip}|${cf?.asn ?? ""}|${cf?.city ?? ""}|${cf?.region ?? ""}`;
+  return sha256Hex(raw);
+}
 
-  constructor(ctx: DurableObjectState) {
-    this.ctx = ctx;
+export class WarRoomDO extends DurableObject<Env> {
+  sockets: Set<WritableStreamDefaultWriter<Uint8Array>>;
+  heartbeat: number | null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
     this.sockets = new Set();
+    this.heartbeat = null;
+    this.ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS room_state (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          dump TEXT NOT NULL,
+          state_version INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS actions (
+          client_action_id TEXT PRIMARY KEY,
+          seat TEXT NOT NULL,
+          turn INTEGER NOT NULL,
+          result TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+      `);
+    });
   }
 
-  async load(): Promise<RoomDump | null> {
-    return ((await this.ctx.storage.get("room")) as RoomDump | undefined) || null;
+  load(): RoomDump | null {
+    const row = this.ctx.storage.sql.exec<{ dump: string }>("SELECT dump FROM room_state WHERE id = 1").toArray()[0];
+    if (!row) return null;
+    return JSON.parse(row.dump) as RoomDump;
   }
 
-  async save(room: RoomDump) {
-    await this.ctx.storage.put("room", room);
+  persist(room: RoomDump) {
+    room.updatedAt = Date.now();
+    this.ctx.storage.sql.exec(
+      "INSERT INTO room_state (id, dump, state_version, updated_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET dump = excluded.dump, state_version = excluded.state_version, updated_at = excluded.updated_at",
+      JSON.stringify(room),
+      room.stateVersion,
+      room.updatedAt,
+    );
+  }
+
+  actions(): ActionRecord[] {
+    return this.ctx.storage.sql.exec<{ client_action_id: string; seat: string; turn: number; result: string }>(
+      "SELECT client_action_id, seat, turn, result FROM actions ORDER BY created_at ASC",
+    ).toArray().map((r) => ({
+      clientActionId: r.client_action_id,
+      seat: r.seat,
+      turn: r.turn,
+      result: JSON.parse(r.result),
+    }));
+  }
+
+  remember(action: ActionRecord) {
+    this.ctx.storage.sql.exec(
+      "INSERT OR REPLACE INTO actions (client_action_id, seat, turn, result, created_at) VALUES (?, ?, ?, ?, ?)",
+      action.clientActionId,
+      action.seat,
+      action.turn,
+      JSON.stringify(action.result),
+      Date.now(),
+    );
+    const extra = this.ctx.storage.sql.exec<{ client_action_id: string }>(
+      "SELECT client_action_id FROM actions ORDER BY created_at DESC LIMIT -1 OFFSET 40",
+    ).toArray();
+    for (const row of extra) {
+      this.ctx.storage.sql.exec("DELETE FROM actions WHERE client_action_id = ?", row.client_action_id);
+    }
+  }
+
+  async touchAlarm() {
+    await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+  }
+
+  async alarm() {
+    await this.ctx.storage.deleteAll();
   }
 
   push(room: RoomDump) {
-    const payload = JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase });
-    for (const ws of this.sockets) {
-      try { ws.send(payload); } catch { this.sockets.delete(ws); }
+    const payload = new TextEncoder().encode(`data: ${JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase, stateVersion: room.stateVersion })}\n\n`);
+    for (const writer of this.sockets) {
+      writer.write(payload).catch(() => this.sockets.delete(writer));
     }
+  }
+
+  ensureHeartbeat() {
+    if (this.heartbeat != null) return;
+    this.heartbeat = setInterval(() => {
+      const ping = new TextEncoder().encode(`: ping ${Date.now()}\n\n`);
+      for (const writer of this.sockets) {
+        writer.write(ping).catch(() => this.sockets.delete(writer));
+      }
+    }, 25000) as unknown as number;
   }
 
   async fetch(req: Request) {
@@ -91,7 +184,7 @@ export class WarRoomDO {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (url.pathname === "/create" && req.method === "POST") {
-      if (await this.load()) return json(409, { error: "Room code taken" });
+      if (this.load()) return json(409, { error: "Room code taken" });
       const body = await req.json() as Record<string, string>;
       const mode = (["mp", "sp", "campaign"].includes(body.mode) ? body.mode : "mp") as Mode;
       const era = eraPack(body.era || "modern");
@@ -107,38 +200,56 @@ export class WarRoomDO {
         difficulty: (body.difficulty || "medium") as Difficulty,
         playerPower,
         opponentPower,
-        playerName: body.name || "Player 1",
+        playerName: sanitizeScreenName(body.name, "JON"),
       });
-      const t = token();
-      const room: RoomDump = { code: body.code, state, tokens: { p1: t } };
-      if (vsAi) room.tokens.p2 = token();
-      await this.save(room);
-      return json(200, { code: room.code, token: t, playerId: "p1", match: viewOf(room, playerPower) });
+      const t = newSeatToken();
+      const room: RoomDump = {
+        code: body.code,
+        state,
+        tokens: { p1: t },
+        profiles: body.profileId ? { p1: body.profileId } : {},
+        stateVersion: 1,
+        resetVotes: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+      if (vsAi) room.tokens.p2 = newSeatToken();
+      this.persist(room);
+      await this.touchAlarm();
+      return json(200, { code: room.code, token: t, playerId: "p1", match: spectatorView(room, playerPower) });
     }
 
-    const room = await this.load();
+    const room = this.load();
     if (!room) return json(404, { error: "Room not found" });
 
     if (url.pathname === "/join" && req.method === "POST") {
+      const body = await req.json() as Record<string, string>;
+      const existing = seatFrom(room, req.headers.get("x-warroom-token") || body.token);
+      if (existing) {
+        const you = existing === "p2" ? room.state.players[1].power : room.state.players[0].power;
+        return json(200, { code: room.code, token: room.tokens[existing], playerId: existing, match: spectatorView(room, you) });
+      }
       if (room.state.mode !== "mp") return json(400, { error: "That room is not multiplayer" });
       if (room.tokens.p2) return json(409, { error: "Room full" });
-      const body = await req.json() as Record<string, string>;
       const era = eraPack(room.state.era);
       const power = (body.power || room.state.players[1].power) as PowerId;
       room.state.players[1].power = power === room.state.players[0].power ? oppositePower(era, power) : power;
-      room.state.players[1].name = body.name || "Player 2";
-      const t = token();
+      room.state.players[1].name = sanitizeScreenName(body.name, "NATE");
+      const t = newSeatToken();
       room.tokens.p2 = t;
-      await this.save(room);
+      if (body.profileId) room.profiles.p2 = body.profileId;
+      room.stateVersion += 1;
+      this.persist(room);
+      await this.touchAlarm();
       this.push(room);
-      return json(200, { code: room.code, token: t, playerId: "p2", match: viewOf(room, room.state.players[1].power) });
+      return json(200, { code: room.code, token: t, playerId: "p2", match: spectatorView(room, room.state.players[1].power) });
     }
 
     if (url.pathname === "/state" && req.method === "GET") {
       const tok = req.headers.get("x-warroom-token") || url.searchParams.get("token");
       const seat = seatFrom(room, tok);
       const you = seat === "p2" ? room.state.players[1].power : seat === "p1" ? room.state.players[0].power : undefined;
-      return json(200, viewOf(room, you));
+      return json(200, spectatorView(room, you));
     }
 
     if (url.pathname === "/wildcard" && req.method === "POST") {
@@ -148,60 +259,74 @@ export class WarRoomDO {
       if (!seat) return json(401, { error: "Bad token" });
       const result = submitWildcardVote(room.state, seat, body.vote === "yes" ? "yes" : "no");
       if (!result.ok) return json(400, result);
-      await this.save(room);
+      room.stateVersion += 1;
+      this.persist(room);
+      await this.touchAlarm();
       this.push(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
-      return json(200, viewOf(room, you));
+      return json(200, spectatorView(room, you));
     }
 
     if (url.pathname === "/orders" && req.method === "POST") {
-      const body = await req.json() as { token?: string; orders?: Order[] };
+      const body = await req.json() as { token?: string; orders?: Order[]; clientActionId?: string; expectedTurn?: number };
       const tok = req.headers.get("x-warroom-token") || body.token;
       const seat = seatFrom(room, tok);
       if (!seat) return json(401, { error: "Bad token" });
+      const dup = findAction(this.actions(), body.clientActionId);
+      if (dup) return json(200, dup.result);
+      if (turnMismatch(body.expectedTurn, room.state.turn)) {
+        return json(409, { error: "Turn already advanced", match: spectatorView(room, seat === "p2" ? room.state.players[1].power : room.state.players[0].power) });
+      }
       const result = submitOrders(room.state, seat, (body.orders || []) as Order[]);
-      if (!result.ok) return json(result.error === "Already submitted" ? 409 : 400, result);
-      await this.save(room);
-      this.push(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
-      return json(200, viewOf(room, you));
+      if (!result.ok) {
+        if (result.error === "Already submitted" && body.clientActionId) {
+          const view = spectatorView(room, you);
+          this.remember({ clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+          return json(200, view);
+        }
+        return json(result.error === "Already submitted" ? 409 : 400, result);
+      }
+      room.stateVersion += 1;
+      room.resetVotes = [];
+      this.persist(room);
+      const view = spectatorView(room, you);
+      if (body.clientActionId) this.remember({ clientActionId: body.clientActionId, seat, turn: Number(body.expectedTurn || room.state.turn), result: view });
+      await this.touchAlarm();
+      this.push(room);
+      // TODO(FEATURE-VAULT): fire a turn-ready webhook when the rival still needs to lock orders.
+      return json(200, view);
     }
 
     if (url.pathname === "/reset" && req.method === "POST") {
       const tok = req.headers.get("x-warroom-token");
       const seat = seatFrom(room, tok);
       if (!seat) return json(401, { error: "Bad token" });
+      if (room.state.mode === "mp" && room.tokens.p2 && seat !== "p1") {
+        if (!room.resetVotes.includes(seat)) room.resetVotes.push(seat);
+        if (!(room.resetVotes.includes("p1") && room.resetVotes.includes("p2"))) {
+          this.persist(room);
+          return json(202, { error: "Waiting for both seats to reset", pending: true });
+        }
+      }
       room.state = resetMatch(room.state);
-      await this.save(room);
+      room.stateVersion += 1;
+      room.resetVotes = [];
+      this.persist(room);
+      await this.touchAlarm();
       this.push(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
-      return json(200, viewOf(room, you));
-    }
-
-    if (url.pathname === "/ws") {
-      const pair = new WebSocketPair();
-      const client = pair[0];
-      const server = pair[1];
-      server.accept();
-      this.sockets.add(server);
-      server.send(JSON.stringify({ type: "hello", turn: room.state.turn }));
-      server.addEventListener("close", () => this.sockets.delete(server));
-      server.addEventListener("error", () => this.sockets.delete(server));
-      return new Response(null, { status: 101, webSocket: client });
+      return json(200, spectatorView(room, you));
     }
 
     if (url.pathname === "/stream") {
       const { readable, writable } = new TransformStream();
       const writer = writable.getWriter();
-      const encoder = new TextEncoder();
-      await writer.write(encoder.encode(`data: ${JSON.stringify({ type: "hello", turn: room.state.turn })}\n\n`));
-      const wsPair = new WebSocketPair();
-      const server = wsPair[1];
-      server.accept();
-      this.sockets.add(server);
-      server.addEventListener("message", (ev) => {
-        void writer.write(encoder.encode(`data: ${String(ev.data)}\n\n`));
-      });
+      this.sockets.add(writer);
+      this.ensureHeartbeat();
+      await writer.write(new TextEncoder().encode(`data: ${JSON.stringify({ type: "hello", turn: room.state.turn, stateVersion: room.stateVersion })}\n\n`));
+      const close = () => { this.sockets.delete(writer); };
+      req.signal.addEventListener("abort", close);
       return new Response(readable, {
         headers: { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", ...CORS },
       });
@@ -211,29 +336,276 @@ export class WarRoomDO {
   }
 }
 
+export class ProfileDO extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS profiles (
+          profile_id TEXT PRIMARY KEY,
+          screen_name TEXT NOT NULL,
+          hardware_hashes TEXT NOT NULL,
+          network_hashes TEXT NOT NULL,
+          device_ids TEXT NOT NULL,
+          seats TEXT NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS saves (
+          slot TEXT PRIMARY KEY,
+          payload TEXT NOT NULL,
+          save_version INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS meta (
+          k TEXT PRIMARY KEY,
+          v TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS creates (
+          network_hash TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+      `);
+    });
+  }
+
+  private isIndex() {
+    return this.ctx.id.name === "index";
+  }
+
+  private readProfiles(): ProfileRecord[] {
+    return this.ctx.storage.sql.exec<{
+      profile_id: string; screen_name: string; hardware_hashes: string; network_hashes: string; device_ids: string; seats: string;
+    }>("SELECT * FROM profiles").toArray().map((r) => ({
+      profileId: r.profile_id,
+      screenName: r.screen_name,
+      hardwareHashes: JSON.parse(r.hardware_hashes),
+      networkHashes: JSON.parse(r.network_hashes),
+      deviceIds: JSON.parse(r.device_ids),
+      seats: JSON.parse(r.seats),
+    }));
+  }
+
+  private writeProfile(p: ProfileRecord) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO profiles (profile_id, screen_name, hardware_hashes, network_hashes, device_ids, seats, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(profile_id) DO UPDATE SET screen_name = excluded.screen_name, hardware_hashes = excluded.hardware_hashes,
+       network_hashes = excluded.network_hashes, device_ids = excluded.device_ids, seats = excluded.seats, updated_at = excluded.updated_at`,
+      p.profileId,
+      p.screenName,
+      JSON.stringify(p.hardwareHashes),
+      JSON.stringify(p.networkHashes),
+      JSON.stringify(p.deviceIds),
+      JSON.stringify(p.seats),
+      Date.now(),
+    );
+  }
+
+  private roomCount(): number {
+    const row = this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'roomCount'").toArray()[0];
+    return Number(row?.v || 0);
+  }
+
+  async fetch(req: Request) {
+    const url = new URL(req.url);
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+    if (this.isIndex() && url.pathname === "/identify" && req.method === "POST") {
+      const body = await req.json() as { deviceId?: string; hardwareHash?: string; networkHash?: string; screenName?: string; confirmProfileId?: string };
+      const profiles = this.readProfiles();
+      if (body.confirmProfileId) {
+        const hit = profiles.find((p) => p.profileId === body.confirmProfileId);
+        if (!hit) return json(404, { error: "Unknown profile" });
+        if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
+        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+        if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
+        if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+        this.writeProfile(hit);
+        return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: [] });
+      }
+      const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash }, profiles);
+      const picked = pickIdentifyResult(ranked);
+      if (picked.auto) {
+        const hit = profiles.find((p) => p.profileId === picked.auto!.profileId)!;
+        if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) {
+          hit.networkHashes.push(body.networkHash);
+          this.writeProfile(hit);
+        }
+        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) {
+          hit.hardwareHashes.push(body.hardwareHash);
+          this.writeProfile(hit);
+        }
+        return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: picked.matches });
+      }
+      if (picked.confidence === "medium" || (picked.confidence === "high" && picked.matches.length > 1)) {
+        return json(200, {
+          confidence: picked.confidence,
+          profileId: null,
+          screenName: picked.matches[0]?.screenName || "",
+          seats: [],
+          matches: picked.matches.map((m) => ({ profileId: m.profileId, screenName: m.screenName, seats: m.seats, confidence: m.confidence })),
+        });
+      }
+      const profileId = newId();
+      const created: ProfileRecord = {
+        profileId,
+        screenName: sanitizeScreenName(body.screenName || "", "JON"),
+        deviceIds: body.deviceId ? [body.deviceId] : [],
+        hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
+        networkHashes: body.networkHash ? [body.networkHash] : [],
+        seats: [],
+      };
+      this.writeProfile(created);
+      return json(200, { confidence: "low", profileId, screenName: created.screenName, seats: [], matches: [], fresh: true });
+    }
+
+    if (this.isIndex() && url.pathname === "/bind" && req.method === "POST") {
+      const body = await req.json() as { profileId?: string; screenName?: string; deviceId?: string; hardwareHash?: string; networkHash?: string; seat?: { code: string; seat: string; token: string; playerId: string } };
+      const profiles = this.readProfiles();
+      let hit = profiles.find((p) => p.profileId === body.profileId);
+      if (!hit) {
+        hit = {
+          profileId: body.profileId || newId(),
+          screenName: sanitizeScreenName(body.screenName || "", "JON"),
+          deviceIds: [],
+          hardwareHashes: [],
+          networkHashes: [],
+          seats: [],
+        };
+      }
+      if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+      if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
+      if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+      if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
+      if (body.seat) {
+        hit.seats = hit.seats.filter((s) => s.code !== body.seat!.code);
+        hit.seats.unshift(body.seat);
+        hit.seats = hit.seats.slice(0, 8);
+      }
+      this.writeProfile(hit);
+      return json(200, { ok: true, profileId: hit.profileId, screenName: hit.screenName });
+    }
+
+    if (this.isIndex() && url.pathname === "/allow-create" && req.method === "POST") {
+      const body = await req.json() as { networkHash?: string };
+      const now = Date.now();
+      this.ctx.storage.sql.exec("DELETE FROM creates WHERE created_at < ?", now - CREATE_WINDOW_MS);
+      const recent = this.ctx.storage.sql.exec<{ n: number }>(
+        "SELECT COUNT(*) as n FROM creates WHERE network_hash = ?",
+        body.networkHash || "unknown",
+      ).one().n;
+      if (recent >= CREATE_LIMIT) return json(429, { error: "Too many rooms. Wait a few minutes." });
+      if (this.roomCount() >= ROOM_CAP) return json(429, { error: "Room cap reached" });
+      this.ctx.storage.sql.exec("INSERT INTO creates (network_hash, created_at) VALUES (?, ?)", body.networkHash || "unknown", now);
+      const nextCount = this.roomCount() + 1;
+      this.ctx.storage.sql.exec("INSERT INTO meta (k, v) VALUES ('roomCount', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", String(nextCount));
+      return json(200, { ok: true });
+    }
+
+    if (!this.isIndex() && url.pathname === "/saves" && req.method === "GET") {
+      const slots: Record<string, SaveSlot> = {};
+      for (const row of this.ctx.storage.sql.exec<{ slot: string; payload: string; save_version: number; updated_at: number }>("SELECT * FROM saves").toArray()) {
+        slots[row.slot] = { slot: row.slot, payload: JSON.parse(row.payload), saveVersion: row.save_version, updatedAt: row.updated_at };
+      }
+      return json(200, { slots });
+    }
+
+    if (!this.isIndex() && url.pathname === "/saves" && (req.method === "PUT" || req.method === "POST")) {
+      const body = await req.json() as SaveLocker;
+      const current: SaveLocker = { slots: {} };
+      for (const row of this.ctx.storage.sql.exec<{ slot: string; payload: string; save_version: number; updated_at: number }>("SELECT * FROM saves").toArray()) {
+        current.slots[row.slot] = { slot: row.slot, payload: JSON.parse(row.payload), saveVersion: row.save_version, updatedAt: row.updated_at };
+      }
+      const merged = mergeLockers(current, { slots: body.slots || {} });
+      for (const slot of Object.values(merged.slots)) {
+        this.ctx.storage.sql.exec(
+          "INSERT INTO saves (slot, payload, save_version, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(slot) DO UPDATE SET payload = excluded.payload, save_version = excluded.save_version, updated_at = excluded.updated_at",
+          slot.slot,
+          JSON.stringify(slot.payload),
+          slot.saveVersion,
+          slot.updatedAt,
+        );
+      }
+      return json(200, merged);
+    }
+
+    return json(404, { error: "Unknown profile route" });
+  }
+}
+
+function profileIndex(env: Env) {
+  return env.PROFILES.get(env.PROFILES.idFromName("index"));
+}
+
+function profileStore(env: Env, profileId: string) {
+  return env.PROFILES.get(env.PROFILES.idFromName(profileId));
+}
+
 export default {
   async fetch(req: Request, env: Env) {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname === "/api/health") return json(200, { ok: true, name: "WarRoomMP" });
+    if (url.pathname === "/api/health") return json(200, { ok: true, name: "WarRoom" });
     if (url.pathname === "/api/campaigns") return json(200, []);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
 
-    if (url.pathname === "/api/rooms" && req.method === "POST") {
+    const net = await networkSignature(req);
+
+    if (url.pathname === "/api/identify" && req.method === "POST") {
       const body = await req.json() as Record<string, string>;
-      const code = String(body.code || roomCode()).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || roomCode();
-      const id = env.ROOMS.idFromName(code);
-      const stub = env.ROOMS.get(id);
-      return stub.fetch(new Request(new URL("/create", url.origin), {
+      return profileIndex(env).fetch(new Request(new URL("/identify", url.origin), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...body, code }),
+        body: JSON.stringify({ ...body, networkHash: net }),
       }));
     }
 
-    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|reset|stream|ws))?$/i);
+    if (url.pathname === "/api/bind" && req.method === "POST") {
+      const body = await req.json() as Record<string, unknown>;
+      return profileIndex(env).fetch(new Request(new URL("/bind", url.origin), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...body, networkHash: net }),
+      }));
+    }
+
+    if (url.pathname === "/api/saves" && req.method === "GET") {
+      const profileId = req.headers.get("x-warroom-profile") || url.searchParams.get("profileId") || "";
+      if (!profileId) return json(401, { error: "No profile" });
+      return profileStore(env, profileId).fetch(new Request(new URL("/saves", url.origin), { method: "GET" }));
+    }
+
+    if (url.pathname === "/api/saves" && (req.method === "PUT" || req.method === "POST")) {
+      const profileId = req.headers.get("x-warroom-profile") || url.searchParams.get("profileId") || "";
+      if (!profileId) return json(401, { error: "No profile" });
+      return profileStore(env, profileId).fetch(new Request(new URL("/saves", url.origin), {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: await req.text(),
+      }));
+    }
+
+    if (url.pathname === "/api/rooms" && req.method === "POST") {
+      const allow = await profileIndex(env).fetch(new Request(new URL("/allow-create", url.origin), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ networkHash: net }),
+      }));
+      if (!allow.ok) return allow;
+      const body = await req.json() as Record<string, string>;
+      const requested = sanitizeRoomCode(body.code || "");
+      const code = requested || newRoomCode();
+      const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+      return stub.fetch(new Request(new URL("/create", url.origin), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...body, code, name: sanitizeScreenName(body.name, "JON") }),
+      }));
+    }
+
+    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|reset|stream))?$/i);
     if (!match) return json(404, { error: "Not found" });
-    const code = match[1].toUpperCase();
+    const code = sanitizeRoomCode(match[1]);
     const action = match[2] || "state";
     const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
     const dest = new URL(`/${action === "state" ? "state" : action}`, url.origin);

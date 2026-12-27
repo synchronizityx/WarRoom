@@ -24,6 +24,10 @@ import {
   type Order,
   type PowerId,
 } from "../engine/index.ts";
+import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../shared/dedup.ts";
+import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../shared/hash.ts";
+import { pickIdentifyResult, rankMatches, type ProfileRecord } from "../shared/identity.ts";
+import { mergeLockers, type SaveLocker } from "../shared/saves.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
@@ -38,6 +42,9 @@ interface Room {
   state: MatchState;
   tokens: Record<string, string>;
   clients: Set<http.ServerResponse>;
+  stateVersion: number;
+  actions: ActionRecord[];
+  resetVotes: string[];
 }
 
 const rooms = new Map<string, Room>();
@@ -49,6 +56,9 @@ function loadRooms() {
     try {
       const room = JSON.parse(fs.readFileSync(path.join(DATA, file), "utf8")) as Room;
       room.clients = new Set();
+      room.stateVersion = room.stateVersion || 1;
+      room.actions = room.actions || [];
+      room.resetVotes = room.resetVotes || [];
       if (!room.state.history) room.state.history = [];
       if (!room.state.lastOrders) room.state.lastOrders = [];
       if (room.state.heat == null) room.state.heat = room.state.era === "ww2" || room.state.era === "revwar" ? 62 : 18;
@@ -62,19 +72,35 @@ function loadRooms() {
 }
 
 function saveRoom(room: Room) {
-  const dump = { code: room.code, state: room.state, tokens: room.tokens };
+  const dump = { code: room.code, state: room.state, tokens: room.tokens, stateVersion: room.stateVersion, actions: room.actions, resetVotes: room.resetVotes };
   fs.writeFileSync(path.join(DATA, `${room.code}.json`), JSON.stringify(dump));
 }
 
 function code(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
-  for (let i = 0; i < 5; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+  const out = newRoomCode();
   return rooms.has(out) ? code() : out;
 }
 
 function token(): string {
-  return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  return newSeatToken();
+}
+
+const profiles = new Map<string, ProfileRecord>();
+const saves = new Map<string, SaveLocker>();
+
+function viewOf(room: Room, you?: PowerId) {
+  const view = publicView(room.state, room.code, you, {
+    rivalJoined: room.state.mode !== "mp" || !!room.tokens.p2,
+  }) as Record<string, unknown>;
+  view.stateVersion = room.stateVersion || 1;
+  if (!you) {
+    view.nations = Object.values(room.state.nations).map((n) => ({ ...n, hidden: [] }));
+    view.lastOrders = [];
+    view.log = [];
+    view.market = null;
+    view.resentment = null;
+  }
+  return view;
 }
 
 function json(res: http.ServerResponse, status: number, body: unknown) {
@@ -104,7 +130,7 @@ function readBody(req: http.IncomingMessage): Promise<any> {
 }
 
 function broadcast(room: Room) {
-  const payload = `data: ${JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase })}\n\n`;
+  const payload = `data: ${JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase, stateVersion: room.stateVersion || 1 })}\n\n`;
   for (const client of room.clients) {
     try {
       client.write(payload);
@@ -147,11 +173,6 @@ function seatFrom(room: Room, tok?: string | null) {
   return Object.entries(room.tokens).find(([, t]) => t === tok)?.[0];
 }
 
-function viewOf(room: Room, you?: PowerId) {
-  return publicView(room.state, room.code, you, {
-    rivalJoined: room.state.mode !== "mp" || !!room.tokens.p2,
-  });
-}
 
 loadRooms();
 
@@ -160,8 +181,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "access-control-allow-origin": "*",
-      "access-control-allow-headers": "content-type,x-warroom-token",
-      "access-control-allow-methods": "GET,POST,OPTIONS",
+      "access-control-allow-headers": "content-type,x-warroom-token,x-warroom-profile,x-warroom-device",
+      "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
     });
     res.end();
     return;
@@ -170,6 +191,77 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === "/api/health") {
       json(res, 200, { ok: true, name: "WarRoom" });
+      return;
+    }
+    if (url.pathname === "/api/identify" && req.method === "POST") {
+      const body = await readBody(req);
+      const networkHash = await sha256Hex(`${req.socket.remoteAddress || ""}|local`);
+      if (body.confirmProfileId) {
+        const hit = profiles.get(body.confirmProfileId);
+        if (!hit) return json(res, 404, { error: "Unknown profile" });
+        if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
+        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+        if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+        json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: [] });
+        return;
+      }
+      const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash }, [...profiles.values()]);
+      const picked = pickIdentifyResult(ranked);
+      if (picked.auto) {
+        const hit = profiles.get(picked.auto.profileId)!;
+        if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+        json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: picked.matches });
+        return;
+      }
+      if (picked.confidence !== "low") {
+        json(res, 200, { confidence: picked.confidence, profileId: null, screenName: picked.matches[0]?.screenName || "", seats: [], matches: picked.matches });
+        return;
+      }
+      const profileId = newId();
+      const created: ProfileRecord = {
+        profileId,
+        screenName: sanitizeScreenName(body.screenName || "", "JON"),
+        deviceIds: body.deviceId ? [body.deviceId] : [],
+        hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
+        networkHashes: [networkHash],
+        seats: [],
+      };
+      profiles.set(profileId, created);
+      json(res, 200, { confidence: "low", profileId, screenName: created.screenName, seats: [], matches: [], fresh: true });
+      return;
+    }
+    if (url.pathname === "/api/bind" && req.method === "POST") {
+      const body = await readBody(req);
+      const networkHash = await sha256Hex(`${req.socket.remoteAddress || ""}|local`);
+      let hit = profiles.get(body.profileId);
+      if (!hit) {
+        hit = { profileId: body.profileId || newId(), screenName: sanitizeScreenName(body.screenName || "", "JON"), deviceIds: [], hardwareHashes: [], networkHashes: [], seats: [] };
+        profiles.set(hit.profileId, hit);
+      }
+      if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+      if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
+      if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+      if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+      if (body.seat) {
+        hit.seats = hit.seats.filter((s) => s.code !== body.seat.code);
+        hit.seats.unshift(body.seat);
+      }
+      json(res, 200, { ok: true, profileId: hit.profileId, screenName: hit.screenName });
+      return;
+    }
+    if (url.pathname === "/api/saves" && req.method === "GET") {
+      const profileId = String(req.headers["x-warroom-profile"] || url.searchParams.get("profileId") || "");
+      if (!profileId) return json(res, 401, { error: "No profile" });
+      json(res, 200, saves.get(profileId) || { slots: {} });
+      return;
+    }
+    if (url.pathname === "/api/saves" && (req.method === "PUT" || req.method === "POST")) {
+      const profileId = String(req.headers["x-warroom-profile"] || url.searchParams.get("profileId") || "");
+      if (!profileId) return json(res, 401, { error: "No profile" });
+      const body = await readBody(req) as SaveLocker;
+      const merged = mergeLockers(saves.get(profileId) || { slots: {} }, { slots: body.slots || {} });
+      saves.set(profileId, merged);
+      json(res, 200, merged);
       return;
     }
     if (url.pathname === "/api/eras") {
@@ -208,12 +300,12 @@ const server = http.createServer(async (req, res) => {
         difficulty: (body.difficulty || "medium") as Difficulty,
         playerPower,
         opponentPower,
-        playerName: body.name || "Player 1",
+        playerName: sanitizeScreenName(body.name, "JON"),
       });
-      const roomCode = String(body.code || code()).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || code();
+      const roomCode = sanitizeRoomCode(body.code || "") || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });
       const t = token();
-      const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set() };
+      const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set(), stateVersion: 1, actions: [], resetVotes: [] };
       if (vsAi) room.tokens.p2 = token();
       rooms.set(roomCode, room);
       saveRoom(room);
@@ -225,14 +317,20 @@ const server = http.createServer(async (req, res) => {
       const room = rooms.get(join[1].toUpperCase());
       if (!room) return json(res, 404, { error: "Room not found" });
       if (room.state.mode !== "mp") return json(res, 400, { error: "That room is not multiplayer" });
-      if (room.tokens.p2) return json(res, 409, { error: "Room full" });
       const body = await readBody(req);
+      const existing = seatFrom(room, (req.headers["x-warroom-token"] as string) || body.token);
+      if (existing) {
+        const you = existing === "p2" ? room.state.players[1].power : room.state.players[0].power;
+        return json(res, 200, { code: room.code, token: room.tokens[existing], playerId: existing, match: viewOf(room, you) });
+      }
+      if (room.tokens.p2) return json(res, 409, { error: "Room full" });
       const era = eraPack(room.state.era);
       const power = (body.power || room.state.players[1].power) as PowerId;
       room.state.players[1].power = power === room.state.players[0].power ? oppositePower(era, power) : power;
-      room.state.players[1].name = body.name || "Player 2";
+      room.state.players[1].name = sanitizeScreenName(body.name, "NATE");
       const t = token();
       room.tokens.p2 = t;
+      room.stateVersion = (room.stateVersion || 1) + 1;
       saveRoom(room);
       broadcast(room);
       json(res, 200, { code: room.code, token: t, playerId: "p2", match: viewOf(room, room.state.players[1].power) });
@@ -273,12 +371,20 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers["x-warroom-token"] as string) || body.token;
       const seat = seatFrom(room, tok);
       if (!seat) return json(res, 401, { error: "Bad token" });
+      const dup = findAction(room.actions || [], body.clientActionId);
+      if (dup) return json(res, 200, dup.result);
+      if (turnMismatch(body.expectedTurn, room.state.turn)) {
+        return json(res, 409, { error: "Turn already advanced", match: viewOf(room, seat === "p2" ? room.state.players[1].power : room.state.players[0].power) });
+      }
       const result = submitOrders(room.state, seat, (body.orders || []) as Order[]);
       if (!result.ok) return json(res, result.error === "Already submitted" ? 409 : 400, result);
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const view = viewOf(room, you);
+      if (body.clientActionId) room.actions = rememberAction(room.actions || [], { clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
       saveRoom(room);
       broadcast(room);
-      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
-      json(res, 200, viewOf(room, you));
+      json(res, 200, view);
       return;
     }
     const reset = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/reset$/i);
@@ -288,7 +394,17 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers["x-warroom-token"] as string) || "";
       const seat = seatFrom(room, tok);
       if (!seat) return json(res, 401, { error: "Bad token" });
+      if (room.state.mode === "mp" && room.tokens.p2 && seat !== "p1") {
+        room.resetVotes = room.resetVotes || [];
+        if (!room.resetVotes.includes(seat)) room.resetVotes.push(seat);
+        if (!(room.resetVotes.includes("p1") && room.resetVotes.includes("p2"))) {
+          saveRoom(room);
+          return json(res, 202, { error: "Waiting for both seats to reset", pending: true });
+        }
+      }
       room.state = resetMatch(room.state);
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      room.resetVotes = [];
       saveRoom(room);
       broadcast(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
@@ -349,9 +465,12 @@ const server = http.createServer(async (req, res) => {
         connection: "keep-alive",
         "access-control-allow-origin": "*",
       });
-      res.write(`data: ${JSON.stringify({ type: "hello", turn: room.state.turn })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "hello", turn: room.state.turn, stateVersion: room.stateVersion || 1 })}\n\n`);
       room.clients.add(res);
-      req.on("close", () => room.clients.delete(res));
+      const beat = setInterval(() => {
+        try { res.write(`: ping ${Date.now()}\n\n`); } catch { clearInterval(beat); }
+      }, 25000);
+      req.on("close", () => { clearInterval(beat); room.clients.delete(res); });
       return;
     }
     serveStatic(req, res);
