@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsx src/server/index.ts",
-    "build": "vite build",
+    "build": "vite build --mode offline",
+    "build:online": "vite build",
+    "build:offline": "vite build --mode offline",
+    "pack:offline": "node scripts/pack-offline.mjs",
     "start": "tsx src/server/index.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",

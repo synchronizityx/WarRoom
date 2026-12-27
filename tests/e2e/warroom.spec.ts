@@ -190,11 +190,11 @@ test("WWII and 1776 load from the mode picker with period flags", async ({ page 
   await enterRoom(page);
   await page.getByRole("button", { name: /Revolution \(1776\)/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
-  await expect(page.getByRole("button", { name: /Continental Army/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Continental Patriots/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /British Empire/ })).toBeVisible();
-  await page.getByRole("button", { name: /Continental Army/ }).click();
+  await page.getByRole("button", { name: /Continental Patriots/ }).click();
   await page.getByRole("button", { name: "PLAY" }).click();
-  await expect(page.getByText("YOU ARE Continental Army")).toBeVisible();
+  await expect(page.getByText("YOU ARE Continental Patriots")).toBeVisible();
   await page.locator(".command").getByRole("button", { name: "DEAL", exact: true }).click();
   await expect(page.locator(".command").getByRole("button", { name: "MAKE DEAL" })).toBeVisible();
   await page.locator(".command").getByRole("button", { name: "ATTACK" }).click();

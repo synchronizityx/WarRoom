@@ -8,7 +8,7 @@ const base = `http://127.0.0.1:${PORT}`;
 async function waitUp() {
   for (let i = 0; i < 40; i++) {
     try {
-      const res = await fetch(base + "/");
+      const res = await fetch(base + "/api/health");
       if (res.ok) return;
     } catch { /* boot */ }
     await delay(150);
@@ -21,13 +21,19 @@ function startServer() {
     cwd: process.cwd(),
     env: { ...process.env, PORT: String(PORT) },
     stdio: "ignore",
-    shell: true,
+    detached: process.platform !== "win32",
   });
 }
 
 async function stopServer(child: ChildProcess) {
   if (!child.pid) return;
-  spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore", shell: true });
+  try {
+    if (process.platform === "win32") {
+      spawn("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore", shell: true });
+    } else {
+      process.kill(-child.pid, "SIGTERM");
+    }
+  } catch { /* already gone */ }
   await delay(600);
 }
 

@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: process.env.WARROOM_URL
     ? undefined
     : {
-        command: "npx tsx src/server/index.ts",
+        command: "npx vite build && npx tsx src/server/index.ts",
         url: "http://127.0.0.1:8787",
         reuseExistingServer: true,
         timeout: 30000,

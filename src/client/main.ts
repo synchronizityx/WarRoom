@@ -5,6 +5,9 @@ import { LAND, MAP_H, MAP_W } from "./land.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
+import { localApi } from "./localApi.ts";
+
+const OFFLINE_ONLY = import.meta.env.VITE_OFFLINE_ONLY === "1";
 
 type Power = { id: string; name: string; strength: string };
 
@@ -167,9 +170,14 @@ function lastRoom(): Session | null {
   try { return JSON.parse(localStorage.getItem("warroom-last") || "null"); } catch { return null; }
 }
 function keepRoomQuery(code: string) {
+  if (location.protocol === "file:") return;
   const q = new URLSearchParams(location.search);
   q.set("room", code);
   history.replaceState({}, "", `?${q.toString()}`);
+}
+function clearRoomQuery() {
+  if (location.protocol === "file:") return;
+  history.replaceState({}, "", "/");
 }
 function screenName() {
   return (localStorage.getItem("warroom-screen") || "").trim().slice(0, 18);
@@ -213,6 +221,7 @@ function liveSocketUrl(path: string) {
   return `${proto}//${location.host}${abs}`;
 }
 async function api(path: string, opts: RequestInit = {}) {
+  if (OFFLINE_ONLY) return localApi(path, opts, session?.token);
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (session?.token) headers["x-warroom-token"] = session.token;
   const res = await fetch(roomPath(path), { ...opts, headers });
@@ -247,7 +256,7 @@ function powersFor(era: string): Power[] {
     { id: "jpn", name: "Japan", strength: "Carriers and reach. Weakness: fuel and a China war that never ended." },
   ];
   if (era === "revwar") return [
-    { id: "patriots", name: "Continental Army", strength: "Militia, cause, and thin money. France is watching." },
+    { id: "patriots", name: "Continental Patriots", strength: "Militia, cause, and thin money. France is watching." },
     { id: "crown", name: "British Empire", strength: "Royal Navy and treasury. Weakness: distance and pride." },
   ];
   if (era === "ufo1947") return [
@@ -954,9 +963,9 @@ function titleScreen() {
         <p class="tagline">You can be right. Or you can be first. The map does not care which.</p>
       </div>
       <div class="title-menu">
-        ${nameChipHtml()}
-        <button class="primary play-online" data-mode="mp"><b>PLAY ONLINE</b><span>Create a room. Copy the invite. Let the other house answer.</span></button>
-        ${lastRoom() ? `<button class="rejoin" id="rejoin">REJOIN LAST ROOM</button>` : ""}
+        ${OFFLINE_ONLY ? "" : nameChipHtml()}
+        ${OFFLINE_ONLY ? "" : `<button class="primary play-online" data-mode="mp"><b>PLAY ONLINE</b><span>Create a room. Copy the invite. Let the other house answer.</span></button>`}
+        ${!OFFLINE_ONLY && lastRoom() ? `<button class="rejoin" id="rejoin">REJOIN LAST ROOM</button>` : ""}
         <div class="modes">
           <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
           <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
@@ -1002,13 +1011,14 @@ function titleScreen() {
   app.querySelector("[data-rgn-s]")?.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (OFFLINE_ONLY) return;
     onlineArmed = true;
     rgnArmed = false;
     localStorage.setItem("warroom-online", "1");
     sfx("ping");
   });
   document.getElementById("ufoPad")?.addEventListener("click", () => {
-    if (onlineArmed) {
+    if (!OFFLINE_ONLY && onlineArmed) {
       onlineArmed = true;
       modeScreen("mp");
       return;
@@ -1063,6 +1073,10 @@ function modeScreen(kind: string) {
   screen = "mode";
   setStage("menu");
   if (kind === "mp") {
+    if (OFFLINE_ONLY) {
+      titleScreen();
+      return;
+    }
     app.innerHTML = `
       <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
       <div class="screen">
@@ -1323,14 +1337,14 @@ function gameScreen() {
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
     </div>`;
-  document.getElementById("leave")!.onclick = () => { extras = []; saveSession(null); history.replaceState({}, "", "/"); titleScreen(); };
+  document.getElementById("leave")!.onclick = () => { extras = []; saveSession(null); clearRoomQuery(); titleScreen(); };
   document.getElementById("sfxToggle")?.addEventListener("click", () => {
     unlockAudio();
     setMuted(!isMuted());
     if (!isMuted()) sfx("tap");
     gameScreen();
   });
-  document.getElementById("homeLogo")?.addEventListener("click", () => { history.replaceState({}, "", "/"); titleScreen(); });
+  document.getElementById("homeLogo")?.addEventListener("click", () => { clearRoomQuery(); titleScreen(); });
   document.getElementById("statsToggle")?.addEventListener("click", () => { showStats = !showStats; sfx("tap"); gameScreen(); });
   document.getElementById("passTurn")?.addEventListener("click", () => { void passTurn(); });
   document.getElementById("rematch")?.addEventListener("click", rematch);
@@ -2007,7 +2021,7 @@ async function refresh() {
 }
 function startLive() {
   stopLive();
-  if (!session) return;
+  if (!session || OFFLINE_ONLY) return;
   if (MP_BASE) {
     try {
       const sock = new WebSocket(liveSocketUrl(`/api/rooms/${session.code}/ws`));
@@ -2037,7 +2051,7 @@ function clickAtCursor(detail = false) {
 }
 function goBack() {
   if (screen === "news") { recap = false; gameScreen(); return; }
-  if (screen === "game") { saveSession(null); history.replaceState({}, "", "/"); titleScreen(); return; }
+  if (screen === "game") { saveSession(null); clearRoomQuery(); titleScreen(); return; }
   if (screen === "country") { draft.joining ? titleScreen() : modeScreen(draft.kind); return; }
   if (screen === "mode") titleScreen();
 }
@@ -2089,7 +2103,7 @@ async function boot() {
     await resumeMatch();
     return;
   }
-  if (roomQ) {
+  if (roomQ && !OFFLINE_ONLY) {
     await openJoin(roomQ);
     return;
   }
