@@ -587,7 +587,9 @@ body.era-ufo1947 .warstrike { background: linear-gradient(#8b1e2d, #3a0810) !imp
   radial-gradient(circle at top, #3a1020, #070b12 60%); }
 .title-stage h1 { font-size: 56px; text-shadow: 0 0 24px rgba(240,193,75,.55); }
 @media (max-width: 900px) {
-  .title-stage { grid-template-columns: 1fr; padding: 10px 12px 12px; gap: 8px; align-content: start; overflow: hidden; }
+  .title-stage { grid-template-columns: 1fr; padding: 10px 12px 12px; gap: 8px; align-content: start; overflow: auto; }
+  .title-hero, .title-menu { min-height: auto; align-content: start; }
+  .namechip { width: 100%; }
   .title-stage h1 { font-size: 40px; }
   .globe-map { width: min(42vw, 156px); }
   .title-hero { gap: 6px; }
