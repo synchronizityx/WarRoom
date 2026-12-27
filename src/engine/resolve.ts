@@ -11,7 +11,23 @@ import { RARE_EVENTS, rareChance, toCrisis } from "./rare.ts";
 import { clamp, nextRng } from "./rng.ts";
 import { SCENARIOS, scenarioById, toScenarioCrisis } from "./scenarios.ts";
 import { maybeUndercurrent } from "./undercurrent.ts";
-import { WAR_TYPES, clampClashBoost, combatPower, forecastBattle, type BattleStance } from "./wars.ts";
+import { WAR_TYPES, clampClashBoost, forecastBattle, type BattleStance } from "./wars.ts";
+import {
+  orderUnitField,
+  buildupJobs,
+  chatterLine,
+  enqueueBuild,
+  fogNationUnits,
+  isBuildOrder,
+  normalizeUnitCommit,
+  snapshotUnits,
+  stampUnitPools,
+  tickBuildQueues,
+  unitLabel,
+  victoryTracks,
+  type CommitSize,
+  type UnitField,
+} from "./units.ts";
 import { applyBalanceFriction, applyInertia, applyShark, rareUnlocked, SHARK_BANNER, wildChance, worldMood } from "./inertia.ts";
 import { fireGrudge, maybeDefuseFromOrders, noteBullyOrders } from "./grudge.ts";
 import { applyRegimeOrder, GOV_TYPES, stampGovernments, tickRegime } from "./government.ts";
@@ -83,6 +99,7 @@ export function createMatch(opts: {
     nations: (() => {
       const board = era.nations();
       stampGovernments(board, era.id);
+      stampUnitPools(board, era.id);
       if (board[playerPower]) board[playerPower].kind = "power";
       if (board[opponentPower]) board[opponentPower].kind = "power";
       return board;
@@ -256,8 +273,14 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   } else if (order.type === "mediate") {
     state.tension = clamp(state.tension - 6);
     applyDelta(state, self, "legitimacy", 2, cause, titleFor("Mediation"), "Someone has to hold the coats.");
-  } else if (order.type === "strike" || order.type === "blockade" || order.type === "airstrike" || order.type === "missile") {
-    resolveBattle(state, power, target.id, order.type === "blockade" ? "blockade" : order.type === "airstrike" || order.type === "missile" ? "airstrike" : "clash", cause, order.stance, order.boost);
+  } else if (order.type === "strike" || order.type === "blockade" || order.type === "airstrike") {
+    resolveBattle(state, power, target.id, order.type === "blockade" ? "blockade" : order.type === "airstrike" ? "airstrike" : "clash", cause, order.stance, order.boost, order.commit, order.type);
+  } else if (order.type === "missile") {
+    if (isBuildOrder("missile", target.id, self.id) || target.id === self.id) {
+      queueSelfBuild(state, self, "missile", cause);
+      return;
+    }
+    resolveBattle(state, power, target.id, "airstrike", cause, order.stance, order.boost, order.commit, "missile");
   } else if (order.type === "fortify") {
     applyWarAbility(state, power, target.id, "defend", cause);
   } else if (order.type === "oil") {
@@ -318,29 +341,30 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
     applyDelta(state, self, "oil", -3, cause, titleFor("Power bill"), "AI eats electricity.");
     applyDelta(state, target, "ai", -3, cause, `${target.short} AI GAP`, "Their labs read your press release.");
   } else if (order.type === "army" || order.type === "raise") {
-    applyDelta(state, self, "army", 10, cause, titleFor("RAISE DIVISIONS"), "The yard prints units like a factory game.");
-    applyDelta(state, self, "troops", 220, cause, titleFor("NEW FORMATIONS"), "Armor, infantry, and a fuel bill — ready this turn.");
-    applyDelta(state, self, "readiness", 7, cause, titleFor("HOT READY"), "They can march tonight.");
+    queueSelfBuild(state, self, "raise", cause);
+    applyDelta(state, self, "readiness", 7, cause, titleFor("HOT READY"), "The yard is loud. The kits arrive next turn.");
     applyDelta(state, self, "treasury", -5, cause, titleFor("RUSH BUILD"), "Speed costs gold.");
-    applyDelta(state, target, "army", -2, cause, `${target.short} BORDER MATH`, "They count your divisions.");
+    if (target.id !== self.id) applyDelta(state, target, "army", -2, cause, `${target.short} BORDER MATH`, "They count your divisions.");
     state.tension = clamp(state.tension + 5);
   } else if (order.type === "navy") {
-    applyDelta(state, self, "navy", 8, cause, titleFor("NAVY YARD"), "Hulls leave the slipway this turn.");
-    applyDelta(state, self, "naval", 6, cause, titleFor("Sea power"), "Lanes get opinionated.");
-    if (target.id !== self.id) {
+    if (target.id === self.id) {
+      queueSelfBuild(state, self, "navy", cause);
+      applyDelta(state, self, "naval", 6, cause, titleFor("Sea power"), "Lanes get opinionated.");
+    } else {
       applyDelta(state, target, "trade", -6, cause, `${target.short} SEA LANES`, "Their cargo starts taking the long way.");
       applyDelta(state, target, "oil", -3, cause, `${target.short} TANKER RISK`, "Insurance writes the headline.");
-      resolveBattle(state, power, target.id, "blockade", cause, order.stance, order.boost);
+      resolveBattle(state, power, target.id, "blockade", cause, order.stance, order.boost, order.commit, "navy");
     }
   } else if (order.type === "air") {
-    applyDelta(state, self, "air", 8, cause, titleFor("JET LINE"), "Wings roll off the line tonight.");
-    if (target.id !== self.id) {
+    if (target.id === self.id) {
+      queueSelfBuild(state, self, "air", cause);
+    } else {
       applyDelta(state, target, "air", -4, cause, `${target.short} SKY PRESSURE`, "Their runways go on alert.");
       applyDelta(state, target, "gdp", -3, cause, `${target.short} MARKET FLINCH`, "Air raid sirens are bad for shops.");
-      resolveBattle(state, power, target.id, "airstrike", cause, order.stance, order.boost);
+      resolveBattle(state, power, target.id, "airstrike", cause, order.stance, order.boost, order.commit, "air");
     }
   } else if (WAR_TYPES.has(order.type) && order.type !== "mobilize" && order.type !== "strike" && order.type !== "blockade" && order.type !== "airstrike" && order.type !== "air") {
-    applyWarAbility(state, power, target.id, order.type, cause, order.stance, order.boost);
+    applyWarAbility(state, power, target.id, order.type, cause, order.stance, order.boost, order.commit);
     if (state.era === "ufo1947" && order.type === "defend") {
       applyDelta(state, self, "intel", 4, cause, titleFor("TIN-FOIL JAMMER"), "The saucers hate the fashion. It works.");
     }
@@ -757,7 +781,23 @@ function applyScenarioChoice(state: MatchState, power: PowerId, cardId: string, 
   state.headlines = [good ? def.headlines[1] : def.headlines[0], def.title, good ? def.best : def.disaster].slice(0, 3);
 }
 
-function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, type: Order["type"], cause: string, stance?: BattleStance, boost?: number) {
+function queueSelfBuild(state: MatchState, self: Nation, type: string, cause: string) {
+  const jobs = buildupJobs(type, state.era, state.turn);
+  if (!jobs) return;
+  enqueueBuild(self, jobs);
+  emit(state, {
+    kind: "build",
+    title: `${self.short}: BUILD QUEUE`,
+    body: `${jobs.map((j) => j.label).join(" · ")} arrive in ${jobs[0].readyTurn - state.turn} turn${jobs[0].readyTurn - state.turn === 1 ? "" : "s"}.`,
+    nationIds: [self.id],
+    causes: cause ? [cause] : [],
+    factors: [],
+    visibility: "public",
+    deltas: [],
+  });
+}
+
+function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, type: Order["type"], cause: string, stance?: BattleStance, boost?: number, commit?: CommitSize) {
   const self = state.nations[power];
   const target = state.nations[targetId] || self;
   const titleFor = (t: string) => `${self.short}: ${t}`;
@@ -845,38 +885,39 @@ function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, 
   } else if (type === "amphibious") {
     applyDelta(state, self, "navy", -3, cause, titleFor("LANDING FLEET"), "The beach takes a toll.");
     applyDelta(state, self, "oil", -4, cause, titleFor("LANDING FUEL"), "The boats drink diesel.");
-    resolveBattle(state, power, target.id, "clash", cause, stance, boost);
+    resolveBattle(state, power, target.id, "clash", cause, stance, boost, commit, "amphibious");
   } else if (type === "drones") {
     if (target.id === self.id) {
-      applyDelta(state, self, "air", 6, cause, titleFor("DRONE LINE"), "The swarm rolls off tonight.");
+      queueSelfBuild(state, self, "drones", cause);
       applyDelta(state, self, "chips", -3, cause, titleFor("DRONE BILL"), "The swarm ate silicon.");
       return;
     }
     applyDelta(state, target, "army", -4, cause, `${target.short} DRONE PRESSURE`, "The cheap sky is crowded.");
     applyDelta(state, self, "chips", -3, cause, titleFor("DRONE BILL"), "The swarm ate silicon.");
-    resolveBattle(state, power, target.id, "airstrike", cause, stance, boost);
+    resolveBattle(state, power, target.id, "airstrike", cause, stance, boost, commit, "drones");
   } else if (type === "cyberwar") {
     applyDelta(state, target, "energy", -6, cause, `${target.short} GRID BLACKOUT`, "The lights take a vote.");
     applyDelta(state, target, "gdp", -4, cause, `${target.short} GDP DIP`, "Factories blink.");
     applyDelta(state, self, "chips", -3, cause, titleFor("ZERO DAY"), "The exploit is spent.");
-    resolveBattle(state, power, target.id, "airstrike", cause, stance, boost);
+    resolveBattle(state, power, target.id, "airstrike", cause, stance, boost, commit, "cyberwar");
   } else if (type === "sof") {
     applyDelta(state, self, "intel", -2, cause, titleFor("MOLE"), "Quiet teams are not free.");
     applyDelta(state, target, "intel", -4, cause, `${target.short} BLIND SPOT`, "Someone in the building is listening.");
     if (!target.hidden.includes("INFILTRATED")) target.hidden.push("INFILTRATED");
-    resolveBattle(state, power, target.id, "clash", cause, stance, boost);
+    resolveBattle(state, power, target.id, "clash", cause, stance, boost, commit, "sof");
   } else if (type === "artillery") {
     applyDelta(state, target, "unrest", 6, cause, `${target.short} PROXY UNREST`, "The streets get a new sponsor.");
     applyDelta(state, self, "gold", -3, cause, titleFor("PROXY BILL"), "Deniability has a receipt.");
     if (!target.hidden.includes("INSURGENT")) target.hidden.push("INSURGENT");
-    resolveBattle(state, power, target.id, "clash", cause, stance, boost);
+    resolveBattle(state, power, target.id, "clash", cause, stance, boost, commit, "artillery");
   }
 }
 
-function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationId, kind: BattleReport["kind"], cause: string, stance: BattleStance = "standard", boost = 1) {
+function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationId, kind: BattleReport["kind"], cause: string, stance: BattleStance = "standard", boost = 1, commit?: CommitSize | string, orderType = "strike") {
   const a = state.nations[attacker];
   const d = state.nations[defenderId] || state.nations[state.players.find((p) => p.power !== attacker)?.power || defenderId];
-  const forecast = forecastBattle(a, d, kind, stance === "allout" ? "allout" : "standard");
+  const size = normalizeUnitCommit(commit, stance);
+  const forecast = forecastBattle(a, d, kind, size === "allin" ? "allout" : "standard", size);
   const clashBoost = clampClashBoost(state.era, boost);
   const aHp = clamp(forecast.attackerHp * clashBoost);
   const dHp = forecast.defenderHp;
@@ -888,23 +929,15 @@ function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationI
   d.readiness = dEnd;
   const atkTroops = a.troops;
   const defTroops = d.troops;
-  const unitField = forecast.unitField;
-  const atkUnit = a[unitField];
-  const defUnit = d[unitField];
+  const unitField = orderUnitField(orderType, kind) as UnitField;
+  const atkUnit = Number(a[unitField] || 0);
+  const defUnit = Number(d[unitField] || 0);
   const atkLoss = Math.round(forecast.attackerTroopsLost / clashBoost);
   const defLoss = Math.round(forecast.defenderTroopsLost * clashBoost);
   applyDelta(state, a, "troops", -atkLoss, cause, `${a.short} TROOPS SPENT`, "The order costs bodies, not just readiness.");
   applyDelta(state, d, "troops", -defLoss, cause, `${d.short} TROOPS HIT`, "The line pays for the clash.");
-  if (kind === "airstrike") {
-    applyDelta(state, a, "air", -forecast.attackerUnitLost, cause, `${a.short} WINGS SPENT`, "Sorties burn airframes.");
-    applyDelta(state, d, "air", -forecast.defenderUnitLost, cause, `${d.short} RUNWAYS HIT`, "The sky is no longer theirs.");
-  } else if (kind === "blockade") {
-    applyDelta(state, a, "navy", -forecast.attackerUnitLost, cause, `${a.short} HULLS SPENT`, "The blockade eats ships.");
-    applyDelta(state, d, "navy", -forecast.defenderUnitLost, cause, `${d.short} FLEET PINNED`, "Harbor math turns ugly.");
-  } else {
-    applyDelta(state, a, "army", -forecast.attackerUnitLost, cause, `${a.short} DIVISIONS SPENT`, "Armor does not come home clean.");
-    applyDelta(state, d, "army", -forecast.defenderUnitLost, cause, `${d.short} LINE BROKEN`, "The field takes the divisions.");
-  }
+  applyDelta(state, a, unitField, -forecast.attackerUnitLost, cause, `${a.short} ${unitLabel(state.era, unitField)} SPENT`, "The committed kits do not come home clean.");
+  applyDelta(state, d, unitField, -forecast.defenderUnitLost, cause, `${d.short} ${unitLabel(state.era, unitField)} HIT`, "The line pays in real units.");
   state.tension = clamp(state.tension + 12);
   state.hostility = clamp(state.hostility + 10);
   const friendly = a.allies.includes(d.id) || d.allies.includes(a.id);
@@ -937,11 +970,15 @@ function resolveBattle(state: MatchState, attacker: PowerId, defenderId: NationI
     defenderTroops: defTroops,
     attackerUnit: atkUnit,
     defenderUnit: defUnit,
-    attackerUnitEnd: a[unitField],
-    defenderUnitEnd: d[unitField],
-    unitField,
+    attackerUnitEnd: Number(a[unitField] || 0),
+    defenderUnitEnd: Number(d[unitField] || 0),
+    unitField: unitField === "troops" ? "army" : unitField,
     odds: forecast.odds,
     stance: forecast.stance,
+    commit: size,
+    attackerCommit: forecast.attackerCommit,
+    defenderCommit: forecast.defenderCommit,
+    unitLabel: unitLabel(state.era, unitField),
     boost: clashBoost,
   };
   emit(state, {
@@ -1140,6 +1177,10 @@ export function submitOrders(state: MatchState, playerId: string, orders: Order[
 
 export function resolveTurn(state: MatchState) {
   state.battle = null;
+  for (const n of Object.values(state.nations)) n.unitSnap = snapshotUnits(n);
+  tickBuildQueues(state.nations, state.turn, (n, field, delta, label) => {
+    applyDelta(state, n, field, delta, "", `${n.short} ${label} ARRIVE`, "The yard delivers what last turn paid for.");
+  });
   const cause = state.log[state.log.length - 1]?.id || "";
   const seats = state.players.map((p) => ({ power: p.power, orders: [...(state.pending[p.id] || [])] }));
   state.lastOrders = seats;
@@ -1203,7 +1244,8 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     powerChoices: eraPack(state.era).powers.map((p) => ({ id: p.id, name: p.name })),
     nations: Object.values(state.nations).map((n) => {
       const intel = you ? state.nations[you]?.intel || 0 : 0;
-      return { ...n, hidden: intel >= 75 ? n.hidden : [] };
+      const copy = { ...n, hidden: intel >= 75 ? n.hidden : [], buildQueue: n.id === you ? [...(n.buildQueue || [])] : [] };
+      return fogNationUnits(copy, intel, !you || n.id === you);
     }),
     headlines: state.headlines,
     bulletin: state.bulletin,
@@ -1231,6 +1273,10 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     market: publicMarket(state, you),
     govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
     resentment: resentmentLine(state, you),
+    chatter: chatterLine({ tension: state.tension, mood: worldMood(state.heat ?? 18, state.shark), turn: state.turn, shark: !!state.shark }),
+    tracks: you && state.nations[you]
+      ? victoryTracks(state.nations[you], state.nations[state.players.find((p) => p.power !== you)?.power || ""] || null, state.tension)
+      : undefined,
   };
 }
 

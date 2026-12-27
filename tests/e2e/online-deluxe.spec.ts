@@ -76,8 +76,8 @@ test("online deluxe gate: live turns, lock reload, solo autosave, globe", async 
   await expect(b.getByText("BREAKING NEWS")).toBeVisible({ timeout: 8000 });
   await a.getByRole("button", { name: "NEXT TURN" }).click();
   await b.getByRole("button", { name: "NEXT TURN" }).click();
-  await expect(a.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
-  await expect(b.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(a.getByText("YOUR TURN")).toBeVisible();
+  await expect(b.getByText("YOUR TURN")).toBeVisible();
 
   await b.reload();
   await expect(b.getByText(/YOU ARE People/i)).toBeVisible();

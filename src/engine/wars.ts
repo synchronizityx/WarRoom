@@ -39,10 +39,10 @@ export const WAR_TYPES = new Set([
   "artillery",
 ]);
 
-export function combatPower(n: { readiness: number; troops: number; reserves: number; army: number; navy: number; air: number; space: number; industry: number; compute: number; ai: number; treasury: number; energy: number; oil: number; allies: string[]; cohesion: number; id: string }) {
+export function combatPower(n: { readiness: number; troops: number; reserves: number; army: number; navy: number; air: number; space: number; industry: number; compute: number; ai: number; treasury: number; energy: number; oil: number; allies: string[]; cohesion: number; id: string; drones?: number; missiles?: number }) {
   const heads = Math.min(16, n.troops / 150);
   const bench = Math.min(8, n.reserves / 280);
-  const kit = (n.army + n.navy + n.air + n.space) / 12;
+  const kit = (n.army + n.navy + n.air + n.space + (n.drones || 0) * 0.6 + (n.missiles || 0) * 0.8) / 12;
   const plant = n.industry * 0.1;
   const tech = (n.compute + n.ai) * 0.05;
   const sustain = (n.treasury + n.energy + n.oil) * 0.035;
@@ -67,6 +67,20 @@ export function battleUnitField(kind: BattleKind): "army" | "air" | "navy" {
   return "army";
 }
 
+export type CommitSize = "small" | "medium" | "allin";
+
+export function normalizeCommit(commit?: string, stance?: string): CommitSize {
+  if (commit === "small" || commit === "medium" || commit === "allin") return commit;
+  if (stance === "allout") return "allin";
+  return "medium";
+}
+
+export function commitScale(commit: CommitSize): number {
+  if (commit === "small") return 0.55;
+  if (commit === "allin") return 1.45;
+  return 1;
+}
+
 export function isBattleOrder(type: string, target?: string, selfId?: string): boolean {
   if (selfId && target === selfId) return false;
   return ["strike", "blockade", "airstrike", "missile", "air", "navy", "amphibious", "drones", "cyberwar", "sof", "artillery"].includes(type);
@@ -77,30 +91,41 @@ export function forecastBattle(
   defender: Parameters<typeof combatPower>[0],
   kind: BattleKind,
   stance: BattleStance = "standard",
+  commit?: CommitSize | string,
 ) {
+  const size = normalizeCommit(commit, stance);
+  const usedStance: BattleStance = size === "allin" ? "allout" : stance === "allout" ? "allout" : "standard";
+  const scale = commitScale(size);
   const attackerHp = Math.max(0, Math.min(100, combatPower(attacker)));
   const defenderHp = Math.max(0, Math.min(100, combatPower(defender)));
-  const push = stance === "allout" ? 8 : 0;
+  const push = usedStance === "allout" ? 8 : size === "small" ? -2 : 0;
   const edge = attackerHp + push - defenderHp;
   const odds: BattleOdds = edge >= 8 ? "FAVORED" : edge <= -8 ? "RISKY" : "EVEN";
   const baseHit = kind === "airstrike" ? 55 : kind === "blockade" ? 28 : 95;
-  const troopHit = Math.round(baseHit * (stance === "allout" ? 1.45 : 1));
-  const attackerTroopsLost = Math.round(troopHit * (stance === "allout" ? 0.55 : 0.45));
+  const troopHit = Math.round(baseHit * scale);
+  const attackerTroopsLost = Math.round(troopHit * (usedStance === "allout" ? 0.55 : 0.45));
   const defenderTroopsLost = troopHit;
   const unitHit = kind === "airstrike" ? 5 : kind === "blockade" ? 4 : 6;
   const attackerUnitLost = kind === "airstrike" ? 3 : kind === "blockade" ? 2 : 4;
+  const frac = size === "small" ? 0.28 : size === "allin" ? 0.9 : 0.55;
+  const field = battleUnitField(kind);
+  const atkPool = Number((attacker as unknown as Record<string, number>)[field] || 0);
+  const defPool = Number((defender as unknown as Record<string, number>)[field] || 0);
   return {
     kind,
-    stance,
+    stance: usedStance,
+    commit: size,
     odds,
     edge,
     attackerHp,
     defenderHp,
     attackerTroopsLost,
     defenderTroopsLost,
-    attackerUnitLost: stance === "allout" ? attackerUnitLost + 2 : attackerUnitLost,
-    defenderUnitLost: stance === "allout" ? unitHit + 2 : unitHit,
-    unitField: battleUnitField(kind),
+    attackerUnitLost: Math.max(1, Math.round((usedStance === "allout" ? attackerUnitLost + 2 : attackerUnitLost) * scale)),
+    defenderUnitLost: Math.max(1, Math.round((usedStance === "allout" ? unitHit + 2 : unitHit) * scale)),
+    attackerCommit: Math.max(atkPool > 0 ? 1 : 0, Math.round(atkPool * frac)),
+    defenderCommit: Math.max(defPool > 0 ? 1 : 0, Math.round(defPool * Math.min(0.7, frac + 0.1))),
+    unitField: field,
   };
 }
 

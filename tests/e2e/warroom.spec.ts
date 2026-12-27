@@ -47,7 +47,7 @@ async function confirmStrike(page: Page) {
   await page.locator(".deck .command").getByRole("button", { name: "SEND TROOPS" }).click();
   await expect(page.getByText("BATTLE FORECAST")).toBeVisible();
   await expect(page.locator(".forecast-odds b")).toBeVisible();
-  await page.getByRole("button", { name: /STANDARD STRIKE/ }).click();
+  await page.getByRole("button", { name: /^MEDIUM/ }).click();
 }
 
 async function waveBattleAway(page: Page) {
@@ -93,7 +93,7 @@ test("turn 1 military attack is 1-2 clicks", async ({ page }) => {
   await page.getByRole("button", { name: "PASS TURN" }).click();
   await skipSpectate(page);
   await waveBattleAway(page);
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(page.getByText("YOUR TURN")).toBeVisible();
   await expect(page.locator("#mapBox")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -101,7 +101,7 @@ test("turn 1 military attack is 1-2 clicks", async ({ page }) => {
 test("single player asks country then shows turn guide", async ({ page }) => {
   const errors = await watchErrors(page);
   await startSp(page);
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(page.getByText("YOUR TURN")).toBeVisible();
   await page.locator("#mapBox [data-n='can']").first().hover();
   await expect(page.locator("#hoverTip")).toContainText("Canada");
   await pickCrisis(page);
@@ -245,7 +245,7 @@ async function assertBoard(page: Page, mobile: boolean, size = mobile ? { width:
   const errors = await watchErrors(page);
   await page.setViewportSize(size);
   await startSp(page);
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(page.getByText("YOUR TURN")).toBeVisible();
   const tv = page.locator("#tv");
   const box = await tv.boundingBox();
   expect(box).toBeTruthy();
@@ -328,7 +328,7 @@ test("revenge turn shows strike headlines and a battle cutscene", async ({ page 
   await expect(page.locator(".battle")).toBeVisible({ timeout: 8000 });
   await expect(page.locator(".battle")).toContainText(/holds the field|CLASH|LINES COLLIDE|SKY GOES LOUD|SEA LANES/i);
   await waveBattleAway(page);
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible();
+  await expect(page.getByText("YOUR TURN")).toBeVisible();
   await expect(page.locator("#mapBox")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("THE BOARD MOVES");
   const ticker = await page.locator(".ticker").innerText();
@@ -426,7 +426,7 @@ async function playTurn(page: Page, mobile: boolean) {
     await news.waitFor({ state: "visible", timeout: 8000 });
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* clash turns return straight to the map */ }
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
 }
 
 test("three snackable turns stay on screen on desktop and mobile", async ({ page }) => {
@@ -462,7 +462,7 @@ test("last action auto-ends the turn and zooms the map back out", async ({ page 
   await expect(page.locator(".action-pips").first()).toContainText(/[0-2]\/3/);
   await page.locator(".deck .command").getByRole("button", { name: "DEAL", exact: true }).click();
   await page.locator(".deck .command").getByRole("button", { name: "SEND AID" }).click();
-  if (await page.getByText("YOUR TURN — PICK YOUR MOVES").count()) {
+  if (await page.getByText("YOUR TURN").count()) {
     await page.locator(".deck .command").getByRole("button", { name: "DEAL", exact: true }).click();
     await page.locator(".deck .command").getByRole("button", { name: "OFFER PEACE" }).click();
   }
@@ -473,7 +473,7 @@ test("last action auto-ends the turn and zooms the map back out", async ({ page 
     await news.waitFor({ state: "visible", timeout: 8000 });
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* battle turns may return to the map */ }
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
   const view = await page.locator("#mapBox svg.map").getAttribute("viewBox");
   expect(view).toMatch(/^0 0 /);
   expect(errors).toEqual([]);

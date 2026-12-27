@@ -53,6 +53,9 @@ export function makeNation(partial: Partial<Nation> & Pick<Nation, "id" | "name"
     troops: 80,
     reserves: 40,
     paramilitary: 0,
+    drones: 18,
+    missiles: 12,
+    buildQueue: [],
     factions: [],
     sanctions: [],
     allies: [],
@@ -69,6 +72,8 @@ export function makeNation(partial: Partial<Nation> & Pick<Nation, "id" | "name"
     tariffs: { ...(partial.tariffs || {}) },
     lean: { ...(partial.lean || {}) },
     hidden: [...(partial.hidden || [])],
+    buildQueue: [...(partial.buildQueue || [])],
+    unitSnap: partial.unitSnap ? { ...partial.unitSnap } : undefined,
   };
 }
 

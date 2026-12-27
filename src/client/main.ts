@@ -1,11 +1,13 @@
 import { anthem, isMuted, setMuted, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip } from "./audio.ts";
-import { flagSvg as rawFlag, isoToNation, landFill } from "./flags.ts";
+import { flagSvg as rawFlag, hasRealFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
 import { titleGlobeSvg } from "./globe.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
+import { chatterLine, chipsFor, victoryTracks } from "../engine/units.ts";
+import type { CommitSize } from "../engine/wars.ts";
 import { localApi } from "./localApi.ts";
 import { defaultSeatName, hardwareHash, healDeviceId } from "./identity.ts";
 import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePendingOrder, writeSlot } from "./locker.ts";
@@ -561,18 +563,29 @@ function clashArt(kind: string, era = "modern") {
 }
 function forceHtml(n: any) {
   if (!n) return "";
-  const era = match?.era || "modern";
-  const troops = Math.round(n.troops || 0);
-  if (era === "ufo1947") {
-    return `<div class="forces"><span>CREW ${troops}</span><span>JETS ${Math.round(n.air || 0)}</span><span>SAUCERS ${Math.round(n.space || 0)}</span></div>`;
-  }
-  if (era === "ww2") {
-    return `<div class="forces"><span>TROOPS ${troops}K</span><span>ARMOR ${Math.round(n.army || 0)}</span><span>PLANES ${Math.round(n.air || 0)}</span><span>NAVY ${Math.round(n.navy || 0)}</span></div>`;
-  }
-  if (era === "revwar") {
-    return `<div class="forces"><span>MEN ${troops}</span><span>MILITIA ${Math.round(n.army || 0)}</span><span>SHIPS ${Math.round(n.navy || 0)}</span></div>`;
-  }
-  return `<div class="forces"><span>TROOPS ${troops}K</span><span>ARMOR ${Math.round(n.army || 0)}</span><span>JETS ${Math.round(n.air || 0)}</span><span>NAVY ${Math.round(n.navy || 0)}</span><span>DRONES ${Math.round((n.air || 0) * 0.45)}</span><span>SPACE ${Math.round(n.space || 0)}</span></div>`;
+  const me = youNation();
+  const own = !!(me && n.id === me.id);
+  const chips = chipsFor(n, match?.era || "modern", { intel: n.intelFog ? (me?.intel || 0) : 100, own });
+  return `<div class="forces">${chips.map((c) => {
+    const arrow = own && c.delta ? ` ${c.delta > 0 ? "↑" : "↓"} ${Math.round(c.value - (c.delta || 0))} -> ${Math.round(c.value)}` : "";
+    const q = c.queued ? ` +${c.queued}Q` : "";
+    return `<span>${c.label} ${c.display}${arrow}${q}</span>`;
+  }).join("")}</div>`;
+}
+function armyChipsHtml() {
+  if (!match) return "";
+  const me = youNation();
+  const focusId = pickedCountry || hoverCountry;
+  const focus = (focusId && match.nations.find((n: any) => n.id === focusId)) || me;
+  const own = !!(me && focus?.id === me.id);
+  const chips = chipsFor(focus, match.era || "modern", { intel: focus?.intelFog ? (me?.intel || 0) : 100, own });
+  const pending = own ? selected.filter((o) => ["raise", "army", "air", "navy", "drones", "missile"].includes(o.type) && (!o.target || o.target === me?.id)) : [];
+  return `<div class="army-chips" id="armyChips" aria-label="Army chips">${chips.map((c) => {
+    const delta = own && c.delta ? ` ${Math.round(c.value - c.delta)} -> ${Math.round(c.value)}` : "";
+    const pendingQ = pending.some((o) => (o.type === "raise" || o.type === "army") && (c.field === "army" || c.field === "troops") || o.type === c.field || (o.type === "air" && c.field === "air") || (o.type === "missile" && c.field === "missiles") || (o.type === "drones" && c.field === "drones") || (o.type === "navy" && c.field === "navy"));
+    const q = c.queued ? ` +${c.queued}` : pendingQ ? " +Q" : "";
+    return `<span class="chip ${c.delta ? (c.delta > 0 ? "up" : "down") : ""}">${c.label} ${c.display}${delta}${q}</span>`;
+  }).join("")}</div>`;
 }
 
 function conditionIcons(n: any) {
@@ -820,14 +833,12 @@ function victoryHtml() {
   if (!match) return "";
   const me = youNation();
   const rival = rivalNation();
-  const mil = (n: any) => Math.round(((n?.readiness || 0) + (match.tension || 0)) / 2);
-  const eco = (n: any) => Math.round(((n?.industry || 0) + (n?.prosperity || 0) + (100 - (match.tension || 0))) / 3);
-  const dip = (n: any) => Math.round(((n?.legitimacy || 0) + (100 - (match.tension || 0))) / 2);
-  return `<div class="victory">
-    ${barRow("MILITARY", mil(me), "red")}
-    ${barRow("ECONOMIC", eco(me), "green")}
-    ${barRow("DIPLOMATIC", dip(me), "gold")}
-    <span>RIVAL ${rival ? `${mil(rival)}/${eco(rival)}/${dip(rival)}` : "—"} · TURN ${match.turn}/${match.maxTurns}</span>
+  const tracks = match.tracks || victoryTracks(me, rival, match.tension || 0);
+  return `<div class="victory vtracks" id="victoryTracks">
+    ${barRow("MILITARY", tracks.military, "red")}
+    ${barRow("ECONOMIC", tracks.economic, "green")}
+    ${barRow("DIPLOMATIC", tracks.diplomatic, "gold")}
+    ${barRow("COLLAPSE", tracks.collapse, "red")}
   </div>`;
 }
 function standingHtml() {
@@ -838,7 +849,7 @@ function standingHtml() {
     <div class="stand-id">${nationMarks(me.id, 22, 14, 22)}<b>${displayName(me.id)}</b><em>${stageOf(me).label}</em></div>
     <div class="stand-bars">${barRow("TENSION", match.tension, "red")}${barRow("TRADE", match.globalTrade, "green")}</div>
     <div class="stand-id rival">${rival ? `${nationMarks(rival.id, 22, 14, 22)}<b>${displayName(rival.id)}</b><em>${stageOf(rival).label}</em>` : "<b>WAITING</b>"}</div>
-  </div>${victoryHtml()}`;
+  </div>`;
 }
 function moveIcon(type: string) {
   return MOVE_ICONS[type] || "▸";
@@ -911,15 +922,15 @@ function verbMoves() {
     return [];
   }
   if (era === "ww2") {
-    if (verb === "attack") return [{ type: "strike", label: "SEND TROOPS", cost: "Ground offensive." }, { type: "air", label: "SEND JETS", cost: "Air raid." }, { type: "navy", label: "SEND NAVY", cost: "Fleet clash." }, { type: "blockade", label: "U-BOATS", cost: "Choke convoys." }];
-    if (verb === "build") return [{ type: "raise", label: "BUILD ARMY", cost: "Divisions now." }, { type: "air", label: "BUILD PLANES", cost: "Wings now." }, { type: "navy", label: "BUILD NAVY", cost: "Hulls now." }];
+    if (verb === "attack") return [{ type: "strike", label: "SEND TROOPS", cost: "Ground offensive." }, { type: "air", label: "SEND PLANES", cost: "Air raid." }, { type: "navy", label: "SEND NAVY", cost: "Fleet clash." }, { type: "blockade", label: "U-BOATS", cost: "Choke convoys." }];
+    if (verb === "build") return [{ type: "raise", label: "BUILD ARMY", cost: "Infantry and armor arrive next turn." }, { type: "air", label: "BUILD PLANES", cost: "Wings arrive next turn." }, { type: "navy", label: "BUILD NAVY", cost: "Hulls arrive next turn." }, { type: "drones", label: "BUILD SUBS", cost: "Boats arrive next turn." }];
     if (verb === "deal") return [{ type: "aid", label: "LEND LEASE", cost: "Crates cross." }, { type: "negotiate", label: "MAKE DEAL", cost: "A channel stays open." }];
     if (verb === "covert") return [{ type: "intel", label: "CODEBREAK", cost: "Hear tomorrow." }, { type: "artillery", label: "PARTISANS", cost: "Occupied ground bites." }];
     return [];
   }
   if (era === "revwar") {
     if (verb === "attack") return [{ type: "strike", label: "SEND TROOPS", cost: "Field fight." }, { type: "navy", label: "SEND NAVY", cost: "Privateers." }, { type: "blockade", label: "BLOCKADE", cost: "Ports choke." }];
-    if (verb === "build") return [{ type: "raise", label: "BUILD ARMY", cost: "Militia now." }, { type: "navy", label: "BUILD NAVY", cost: "Frigates." }];
+    if (verb === "build") return [{ type: "raise", label: "BUILD ARMY", cost: "Regiments and militia next turn." }, { type: "navy", label: "BUILD NAVY", cost: "Ships of the line next turn." }, { type: "drones", label: "BUILD CAVALRY", cost: "Horse arrives next turn." }];
     if (verb === "deal") return [{ type: "aid", label: "MAKE DEAL", cost: "Court Paris." }, { type: "negotiate", label: "OFFER PEACE", cost: "Talk first." }];
     if (verb === "covert") return [{ type: "intel", label: "SPY RING", cost: "Quiet letters." }, { type: "cultural", label: "PAMPHLETS", cost: "Taverns repeat you." }];
     return [];
@@ -928,13 +939,14 @@ function verbMoves() {
     { type: "strike", label: "SEND TROOPS", cost: "Ground offensive." },
     { type: "air", label: "SEND JETS", cost: "Air strike." },
     { type: "navy", label: "SEND NAVY", cost: "Fleet out." },
-    { type: "missile", label: "LAUNCH MISSILES", cost: "Long reach." },
+    { type: "missile", label: "STRIKE", cost: "Long reach." },
   ];
   if (verb === "build") return [
-    { type: "raise", label: "BUILD ARMY", cost: "Troops now." },
-    { type: "air", label: "BUILD JETS", cost: "Wings now." },
-    { type: "navy", label: "BUILD NAVY", cost: "Hulls now." },
-    { type: "drones", label: "BUILD DRONES", cost: "Cheap wings." },
+    { type: "raise", label: "BUILD ARMY", cost: "Troops and armor arrive next turn." },
+    { type: "air", label: "BUILD JETS", cost: "Wings arrive next turn." },
+    { type: "navy", label: "BUILD NAVY", cost: "Hulls arrive next turn." },
+    { type: "drones", label: "BUILD DRONES", cost: "Wings arrive next turn." },
+    { type: "missile", label: "BUILD MISSILES", cost: "Brigades arrive in two turns." },
   ];
   if (verb === "deal") return [
     { type: "grain", label: "MAKE DEAL", cost: "Trade lanes." },
@@ -1566,16 +1578,17 @@ function phoneDockHtml(locked: boolean) {
 }
 function stateCue() {
   if (!match || match.winner) return { cls: "", text: match?.winner ? "MATCH OVER" : "" };
-  if (spectating || aiTurn) return { cls: "ai", text: "AI POWERS MOVING" };
+  if (spectating || aiTurn) return { cls: "ai", text: "AI RESOLVING..." };
+  if (match.mode === "mp" && (match.rivalJoined === false || iHaveSubmitted())) return { cls: "wait", text: "WAITING FOR OPPONENT..." };
   if (Date.now() < confirmFlashUntil) return { cls: "confirm", text: "ACTION CONFIRMED" };
   if (needsCrisis()) return { cls: "crisis", text: "CRISIS CHOICE REQUIRED" };
-  return { cls: "", text: "YOUR TURN — PICK YOUR MOVES" };
+  return { cls: "", text: "YOUR TURN" };
 }
 function waitBanner() {
   if (!match || match.winner) return "";
   if (match.mode === "mp" && (match.rivalJoined === false || iHaveSubmitted())) return "WAITING FOR OPPONENT...";
-  if (spectating || aiTurn) return "AI POWERS MOVING";
-  if (ordersLocked()) return "AI TURN — RESOLVING...";
+  if (spectating || aiTurn) return "AI RESOLVING...";
+  if (ordersLocked()) return "AI RESOLVING...";
   return "";
 }
 function waitCopy() {
@@ -1627,20 +1640,24 @@ function gameScreen() {
       <div class="top-actions">
         ${pipsHtml()}
         <button type="button" class="ghost" id="sfxToggle">${isMuted() ? "MUTED" : "MUTE"}</button>
+        ${match.winner ? `<button class="primary" id="quickRematch">QUICK REMATCH</button>` : `<button class="ghost" id="quickRematch">QUICK REMATCH</button>`}
         <button class="ghost" id="leave">Leave</button>
       </div>
     </div>
     <div class="state-banner ${cue.cls}" id="stateBanner">${cue.text}</div>
     ${waitBanner() ? `<div class="ai-banner" id="aiBanner">${waitBanner()}</div>` : ""}
     <div class="ticker"><span>WORLD NEWS · ${headline} · TURN ${match.turn} · ${rival ? stageOf(rival).label + " WITH " + displayName(rival.id) : "WAITING"}</span></div>
+    <div class="chatter" id="chatterTicker">${match.chatter || chatterLine({ tension: match.tension || 0, mood: match.worldMood, turn: match.turn || 1, shark: !!match.shark })}</div>
     <div class="hud">
-      <b>${match.winner ? "MATCH OVER" : locked ? cue.text : "YOUR TURN — PICK YOUR MOVES"}</b>
+      <b>${match.winner ? "MATCH OVER" : cue.text}</b>
       <b>TURN ${match.turn}</b>
       ${pipsHtml()}
       <b>${match.shark ? "🦈 SHARK MODE" : match.worldMood || "BUSINESS AS USUAL"}</b>
       ${match.mode === "mp" ? `<b>ROOM ${match.code}</b>` : ""}
       ${match.winner ? "" : `<button type="button" class="pass-turn" id="passTurn" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
     </div>
+    ${victoryHtml()}
+    ${armyChipsHtml()}
     ${sharkBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
@@ -1666,7 +1683,7 @@ function gameScreen() {
     ${counterHtml()}
     ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
     <div class="slots">${[0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("")}</div>
-    ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button></div>` : ""}
+    ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button><button class="primary" id="quickRematchDeck">QUICK REMATCH</button></div>` : ""}
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
@@ -1691,6 +1708,8 @@ function gameScreen() {
   document.getElementById("skipAi")?.addEventListener("click", () => { spectateSkip = true; });
   bindVoices(app);
   document.getElementById("rematch")?.addEventListener("click", rematch);
+  document.getElementById("quickRematch")?.addEventListener("click", rematch);
+  document.getElementById("quickRematchDeck")?.addEventListener("click", rematch);
   document.getElementById("copy")?.addEventListener("click", () => copyInvite());
   document.getElementById("copyTurn")?.addEventListener("click", () => copyTurnLink());
   bindMapPicks(app);
@@ -1746,11 +1765,14 @@ function paintHoverTip(ev?: PointerEvent) {
     tip.className = "hover-tip";
     document.getElementById("mapBox")?.appendChild(tip);
   }
-  tip.innerHTML = `${flagSvg(hoverCountry, 36, 24)}<b>${displayName(hoverCountry)}</b>`;
+  const hoverNation = match.nations.find((n: any) => n.id === hoverCountry);
+  const badge = hoverNation ? stageOf(hoverNation).label : "MAP";
+  const flag = hasRealFlag(hoverCountry, eraNow()) ? flagSvg(hoverCountry, 42, 28) : "";
+  tip.innerHTML = `${flag}${faceSvg(hoverCountry, 36)}<div><b>${displayName(hoverCountry)}</b><small>${leaderName(hoverCountry, eraNow())}</small><em class="rel-badge">${badge}</em></div>`;
   const box = document.getElementById("mapBox")?.getBoundingClientRect();
   if (box && ev) {
-    tip.style.left = `${Math.min(box.width - 160, Math.max(8, ev.clientX - box.left + 14))}px`;
-    tip.style.top = `${Math.min(box.height - 40, Math.max(8, ev.clientY - box.top + 14))}px`;
+    tip.style.left = `${Math.min(box.width - 220, Math.max(8, ev.clientX - box.left + 14))}px`;
+    tip.style.top = `${Math.min(box.height - 72, Math.max(8, ev.clientY - box.top + 14))}px`;
   }
 }
 function bindVoices(root: ParentNode) {
@@ -1981,17 +2003,20 @@ function isAllyOf(id: string) {
 const KINETIC = new Set(["strike", "air", "blockade", "amphibious", "drones", "missile", "navy", "airstrike", "sof", "cyberwar", "artillery"]);
 function unitWord(kind: string, era = match?.era || "modern") {
   if (era === "ufo1947") return kind === "airstrike" ? "JETS" : kind === "blockade" ? "SAUCERS" : "CREW";
-  if (era === "revwar") return kind === "blockade" ? "SHIPS" : "MEN";
+  if (era === "revwar") return kind === "blockade" ? "SHIPS" : kind === "drones" ? "CAVALRY" : "REGIMENTS";
   if (kind === "airstrike") return era === "ww2" ? "PLANES" : "JETS";
-  if (kind === "blockade") return "NAVY";
-  return era === "ww2" ? "ARMOR" : "TROOPS";
+  if (kind === "blockade") return era === "ww2" ? "FLEETS" : "NAVY";
+  if (kind === "drones") return era === "ww2" ? "SUBS" : "DRONES";
+  if (kind === "missile") return "MISSILES";
+  return era === "ww2" ? "ARMOR" : "ARMOR";
 }
-function forecastUnitsHtml(n: any, kind: string) {
+function forecastUnitsHtml(n: any, kind: string, commitCount?: number) {
   if (!n) return "";
   const troops = Math.round(n.troops || 0);
-  const field = kind === "airstrike" ? "air" : kind === "blockade" ? "navy" : "army";
+  const field = kind === "airstrike" || kind === "air" ? "air" : kind === "blockade" || kind === "navy" ? "navy" : kind === "drones" ? "drones" : kind === "missile" ? "missiles" : "army";
   const kit = Math.round(n[field] || 0);
-  return `<div class="forces"><span>TROOPS ${troops}</span><span>${unitWord(kind)} ${kit}</span></div>`;
+  const committed = commitCount != null ? ` · COMMIT ${commitCount}` : "";
+  return `<div class="forces"><span>TROOPS ${troops}</span><span>${unitWord(kind)} ${kit}${committed}</span></div>`;
 }
 function clearForecast() {
   battleForecast = null;
@@ -2009,21 +2034,23 @@ function paintForecast() {
   const foe = match.nations.find((n: any) => n.id === battleForecast!.target);
   if (!me || !foe) return;
   const kind = battleKindFor(battleForecast.type);
-  const standard = forecastBattle(me, foe, kind, "standard");
-  const allout = forecastBattle(me, foe, kind, "allout");
+  const small = forecastBattle(me, foe, kind, "standard", "small");
+  const medium = forecastBattle(me, foe, kind, "standard", "medium");
+  const allin = forecastBattle(me, foe, kind, "allout", "allin");
   const overlay = document.createElement("div");
   overlay.className = "forecast";
   overlay.innerHTML = `<div class="forecast-card" role="dialog" aria-label="Battle forecast">
     <p class="muted">BATTLE FORECAST · ${battleForecast.label}</p>
     <div class="forecast-split">
-      <div class="battle-side">${nationMarks(me.id, 64, 42, 56)}<h3>${displayName(me.id)}</h3><p class="leader-name">${leaderName(me.id, eraNow())}</p>${forecastUnitsHtml(me, kind)}<div class="ubar"><i style="width:${standard.attackerHp}%"></i></div></div>
-      <div class="forecast-odds ${standard.odds.toLowerCase()}"><b>${standard.odds}</b><span>YOU ${standard.attackerHp} · THEM ${standard.defenderHp}</span></div>
-      <div class="battle-side foe">${nationMarks(foe.id, 64, 42, 56)}<h3>${displayName(foe.id)}</h3><p class="leader-name">${leaderName(foe.id, eraNow())}</p>${forecastUnitsHtml(foe, kind)}<div class="ubar foe"><i style="width:${standard.defenderHp}%"></i></div></div>
+      <div class="battle-side">${nationMarks(me.id, 64, 42, 56)}<h3>${displayName(me.id)}</h3><p class="leader-name">${leaderName(me.id, eraNow())}</p>${forecastUnitsHtml(me, battleForecast.type === "drones" || battleForecast.type === "missile" ? battleForecast.type : kind, medium.attackerCommit)}<div class="ubar"><i style="width:${medium.attackerHp}%"></i></div></div>
+      <div class="forecast-odds ${medium.odds.toLowerCase()}"><b>${medium.odds}</b><span>YOU ${medium.attackerHp} · THEM ${medium.defenderHp}</span></div>
+      <div class="battle-side foe">${nationMarks(foe.id, 64, 42, 56)}<h3>${displayName(foe.id)}</h3><p class="leader-name">${leaderName(foe.id, eraNow())}</p>${forecastUnitsHtml(foe, battleForecast.type === "drones" || battleForecast.type === "missile" ? battleForecast.type : kind, medium.defenderCommit)}<div class="ubar foe"><i style="width:${medium.defenderHp}%"></i></div></div>
     </div>
-    <p class="forecast-loss">EXPECTED LOSSES · YOU -${standard.attackerTroopsLost} · THEM -${standard.defenderTroopsLost}</p>
+    <p class="forecast-loss">EXPECTED LOSSES · YOU -${medium.attackerTroopsLost} / ${medium.attackerUnitLost} ${unitWord(kind)} · THEM -${medium.defenderTroopsLost}</p>
     <div class="forecast-btns">
-      <button type="button" data-stance="standard">STANDARD STRIKE<span>Hold the plan. Lose about ${standard.attackerTroopsLost}.</span></button>
-      <button type="button" data-stance="allout" class="warstrike">ALL-OUT PUSH<span>${allout.odds} · lose about ${allout.attackerTroopsLost}.</span></button>
+      <button type="button" data-commit="small">SMALL<span>${small.odds} · commit ${small.attackerCommit} · lose about ${small.attackerTroopsLost}.</span></button>
+      <button type="button" data-commit="medium">MEDIUM<span>${medium.odds} · commit ${medium.attackerCommit} · lose about ${medium.attackerTroopsLost}.</span></button>
+      <button type="button" data-commit="allin" class="warstrike">ALL-IN<span>${allin.odds} · commit ${allin.attackerCommit} · lose about ${allin.attackerTroopsLost}.</span></button>
       <button type="button" data-cancel>CANCEL</button>
     </div>
   </div>`;
@@ -2033,14 +2060,15 @@ function paintForecast() {
     clearForecast();
     sfx("undo");
   });
-  overlay.querySelectorAll("[data-stance]").forEach((b) => b.addEventListener("click", (e) => {
+  overlay.querySelectorAll("[data-commit]").forEach((b) => b.addEventListener("click", (e) => {
     e.stopPropagation();
-    const stance = ((b as HTMLElement).dataset.stance === "allout" ? "allout" : "standard") as "standard" | "allout";
+    const commit = (((b as HTMLElement).dataset.commit || "medium") as CommitSize);
+    const stance = commit === "allin" ? "allout" : "standard";
     const pick = battleForecast;
     clearForecast();
     if (pick) {
       anthem(youNation()?.id || "", eraNow());
-      addOrder(pick.type, pick.label, pick.target, stance);
+      addOrder(pick.type, pick.label, pick.target, stance, commit);
     }
   }));
 }
@@ -2058,7 +2086,7 @@ function queueOrder(type: string, label?: string, targetOverride?: string) {
   }
   addOrder(type, label, target);
 }
-function addOrder(type: string, label?: string, targetOverride?: string, stance?: "standard" | "allout") {
+function addOrder(type: string, label?: string, targetOverride?: string, stance?: "standard" | "allout", commit?: CommitSize) {
   // TODO(FEATURE-VAULT): 3-selection then undo streak — queue up to 3 planned orders, allow undo before commit, then lock the streak. Saved for a future tactical mode. Current rule: every action commits immediately (set in stone).
   if (ordersLocked()) return;
   allyPrompt = null;
@@ -2070,7 +2098,7 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
     return;
   }
   boardNote = "";
-  selected.push({ type, target, label, stance });
+  selected.push({ type, target, label, stance, commit });
   pending = null;
   previewMove = null;
   confirmFlashUntil = Date.now() + 800;
@@ -2206,11 +2234,24 @@ async function showTurnResult() {
     spectating = false;
     document.body.classList.remove("ai-turn", "resolving", "spectating");
     gameScreen();
+    paintUnitDeltas();
     sfx("yourturn");
     return;
   }
   recap = true;
   recapScreen();
+}
+function paintUnitDeltas() {
+  const me = youNation();
+  if (!me?.unitSnap) return;
+  const chips = chipsFor(me, match?.era || "modern", { own: true, intel: 100 });
+  livePops = chips.filter((c) => c.delta).map((c) => ({
+    id: me.id,
+    text: `${c.delta! > 0 ? "+" : ""}${c.delta} ${c.label}`,
+    good: (c.delta || 0) > 0,
+  }));
+  paintPops();
+  if (chips.some((c) => c.delta)) sfx(chips.some((c) => (c.delta || 0) < 0) ? "boom" : "confirm");
 }
 function resentmentHtml() {
   if (!match?.resentment) return "";
@@ -2332,7 +2373,7 @@ function recapScreen() {
         ${match.mode === "mp" ? `<button class="primary" id="copyTurn" style="margin-top:14px">COPY TURN LINK</button>` : ""}
         <button class="primary slam" id="nextTurn" style="margin-top:14px">NEXT TURN</button>
       </div>
-      ${match.winner ? `<div class="card"><h3>Match over</h3><p>${match.winner.text}</p><button class="primary" id="rematch">PLAY AGAIN</button></div>` : ""}
+      ${match.winner ? `<div class="card"><h3>Match over</h3><p>${match.winner.text}</p><button class="primary" id="rematch">PLAY AGAIN</button><button class="primary" id="quickRematch">QUICK REMATCH</button></div>` : ""}
     </div>
     </div>`;
   const newsKey = `${match.turn}-${headlines[0]}`;
@@ -2345,6 +2386,7 @@ function recapScreen() {
   document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; spectating = false; document.body.classList.remove("ai-turn", "spectating"); gameScreen(); sfx("yourturn"); };
   paintAttractBanner();
   document.getElementById("rematch")?.addEventListener("click", rematch);
+  document.getElementById("quickRematch")?.addEventListener("click", rematch);
   bindDeluxe();
   maybeBattle();
 }
@@ -2475,10 +2517,11 @@ function maybeBattle(): Promise<void> {
     const defUnit = Math.round(match.battle.defenderUnit ?? def?.[unit] ?? 0);
     const atkUnitEnd = Math.round(match.battle.attackerUnitEnd ?? atk[unit] ?? 0);
     const defUnitEnd = Math.round(match.battle.defenderUnitEnd ?? def?.[unit] ?? 0);
+    const unitName = match.battle.unitLabel || unitWord(match.battle.kind);
     overlay.innerHTML = `<button type="button" class="skipbattle">SKIP</button><div class="battle-split">
-      <div class="battle-side">${nationMarks(atk.id, 72, 48, 56)}<h3>${displayName(atk.id)}</h3><p class="leader-name">${leaderName(atk.id, eraNow())}</p>${clashArt(match.battle.kind, match.era || "modern")}<p class="muted">${unitWord(match.battle.kind)} ${atkUnit} → ${atkUnitEnd}</p><div class="ubar"><i data-bar="atk" style="width:${Math.max(8, (atkStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${atkLoss}</p></div>
-      <div class="battle-mid"><div class="boom">CLASH</div><h3>${match.battle.callout}</h3><p>${match.battle.skin || ""}</p><p class="dmg verdict">${match.battle.verdict}</p><p class="muted wavehint">SKIP OR TAP TO RETURN TO THE MAP</p></div>
-      <div class="battle-side foe">${nationMarks(def?.id || "", 72, 48, 56)}<h3>${displayName(def?.id || "")}</h3><p class="leader-name">${leaderName(def?.id || "", eraNow())}</p>${forecastUnitsHtml(def, match.battle.kind)}<p class="muted">${unitWord(match.battle.kind)} ${defUnit} → ${defUnitEnd}</p><div class="ubar foe"><i data-bar="def" style="width:${Math.max(8, (defStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${defLoss}</p></div>
+      <div class="battle-side">${nationMarks(atk.id, 72, 48, 56)}<h3>${displayName(atk.id)}</h3><p class="leader-name">${leaderName(atk.id, eraNow())}</p>${clashArt(match.battle.kind, match.era || "modern")}<p class="casualty-float">${atk.short} ${unitName} ${atkUnit} -> ${atkUnitEnd}</p><div class="ubar"><i data-bar="atk" style="width:${Math.max(8, (atkStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${atkLoss}</p></div>
+      <div class="battle-mid"><div class="boom">CLASH</div><h3>${match.battle.callout}</h3><p>${match.battle.skin || ""}</p><p class="muted">COMMIT ${match.battle.attackerCommit || "—"} VS ${match.battle.defenderCommit || "—"}</p><p class="dmg verdict">${match.battle.verdict}</p><p class="muted wavehint">TAP ANYWHERE TO SKIP</p></div>
+      <div class="battle-side foe">${nationMarks(def?.id || "", 72, 48, 56)}<h3>${displayName(def?.id || "")}</h3><p class="leader-name">${leaderName(def?.id || "", eraNow())}</p>${clashArt(match.battle.kind, match.era || "modern")}<p class="casualty-float">${(def?.short || "")} ${unitName} ${defUnit} -> ${defUnitEnd}</p><div class="ubar foe"><i data-bar="def" style="width:${Math.max(8, (defStart / Math.max(atkStart, defStart)) * 100)}%"></i></div><p class="dmg">-${defLoss}</p></div>
     </div>`;
     document.getElementById("shell")!.appendChild(overlay);
     sfx("launch");
@@ -2515,7 +2558,9 @@ function maybeBattle(): Promise<void> {
       e.stopPropagation();
       finish();
     });
-    window.setTimeout(finish, attract ? 2000 : 2200);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) overlay.classList.add("result", "hit");
+    window.setTimeout(finish, reduce ? 350 : 2000);
   });
   return battleWait;
 }
@@ -2524,7 +2569,7 @@ async function refresh() {
   if (!session || !match) return;
   try {
     const next = await api(`/api/rooms/${session.code}`);
-    if (resolvingTurn || document.body.classList.contains("resolving") || document.querySelector(".battle")) {
+    if (resolvingTurn || document.body.classList.contains("resolving") || document.querySelector(".battle") || document.querySelector(".forecast")) {
       if ((next.stateVersion || 0) > (match.stateVersion || 0) || next.turn !== match.turn) liveQueued = next;
       return;
     }

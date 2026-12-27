@@ -21,6 +21,8 @@ import {
   submitOrders,
   submitWildcardVote,
   stampMarkets,
+  victoryTracks,
+  isAllyPair,
   applyMarketOrder,
   whyChain,
 } from "../src/engine/index.ts";
@@ -342,12 +344,16 @@ describe("WarRoom engine", () => {
     s.crisis = null;
     const troops = s.nations.usa.troops;
     expect(submitOrders(s, "p1", [{ type: "raise", target: "usa" }, { type: "strike", target: "prc" }]).ok).toBe(true);
-    expect(s.nations.usa.troops).toBeGreaterThan(troops);
+    expect(s.nations.usa.buildQueue?.length).toBeGreaterThan(0);
+    expect(s.nations.usa.troops).toBeLessThan(troops);
     expect(s.battle).toBeTruthy();
     expect(s.battle?.attacker).toBe("usa");
     expect(s.battle?.defender).toBe("prc");
     expect(s.battle?.attackerTroopsLost).toBeGreaterThan(0);
     expect(s.battle?.defenderTroopsLost).toBeGreaterThan(0);
+    s.crisis = null;
+    expect(submitOrders(s, "p1", [{ type: "invest", target: "usa" }]).ok).toBe(true);
+    expect(s.nations.usa.troops).toBeGreaterThan(s.nations.usa.unitSnap?.troops || 0);
   });
 
   it("forecasts a strike and spends more troops on an all-out push", () => {
@@ -482,6 +488,53 @@ describe("WarRoom engine", () => {
     expect(submitOrders(s, "p1", [{ type: "strike", target: "eu" }]).ok).toBe(true);
     expect(s.battle?.callout).toBe("FRIENDLY FIRE");
     expect(s.nations.usa.allies).not.toContain("eu");
+  });
+
+  it("queues unit buildup, deducts real committed losses, tracks victory, and flags ally strikes", () => {
+    const s = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 77, vsAi: true });
+    s.crisis = null;
+    const army = s.nations.usa.army;
+    const troops = s.nations.usa.troops;
+    expect(submitOrders(s, "p1", [{ type: "raise", target: "usa" }]).ok).toBe(true);
+    expect(s.nations.usa.army).toBe(army);
+    expect(s.nations.usa.troops).toBe(troops);
+    expect(s.nations.usa.buildQueue?.some((j) => j.field === "army")).toBe(true);
+    s.crisis = null;
+    expect(submitOrders(s, "p1", [{ type: "invest", target: "usa" }]).ok).toBe(true);
+    expect(s.nations.usa.army).toBeGreaterThan(army);
+    expect(s.nations.usa.troops).toBeGreaterThan(troops);
+
+    const small = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 78, vsAi: true });
+    small.crisis = null;
+    const smallArmy = small.nations.usa.army;
+    expect(submitOrders(small, "p1", [{ type: "strike", target: "prc", commit: "small" }]).ok).toBe(true);
+    const smallLoss = smallArmy - small.nations.usa.army;
+
+    const allin = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 78, vsAi: true });
+    allin.crisis = null;
+    expect(submitOrders(allin, "p1", [{ type: "strike", target: "prc", commit: "allin" }]).ok).toBe(true);
+    expect(smallArmy - allin.nations.usa.army).toBeGreaterThan(smallLoss);
+    expect(allin.battle?.attackerUnitEnd).toBeLessThan(allin.battle?.attackerUnit || 0);
+    expect(allin.nations.prc.army).toBeLessThan(createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 78, vsAi: true }).nations.prc.army);
+
+    const tracks = victoryTracks(s.nations.usa, s.nations.prc, s.tension);
+    expect(tracks.military).toBeGreaterThanOrEqual(0);
+    expect(tracks.economic).toBeLessThanOrEqual(100);
+    expect(tracks.diplomatic).toBeGreaterThanOrEqual(0);
+    const beforeCollapse = victoryTracks(s.nations.usa, s.nations.prc, s.tension).collapse;
+    s.nations.prc.legitimacy = 10;
+    s.nations.prc.prosperity = 12;
+    s.nations.prc.unrest = 80;
+    expect(victoryTracks(s.nations.usa, s.nations.prc, s.tension).collapse).toBeGreaterThan(beforeCollapse);
+
+    expect(isAllyPair(s.nations.usa, s.nations.eu)).toBe(true);
+    const ally = createMatch({ mode: "sp", playerPower: "usa", opponentPower: "prc", seed: 79, vsAi: true });
+    ally.crisis = null;
+    ally.nations.usa.allies = ["eu"];
+    ally.nations.eu.allies = ["usa"];
+    expect(isAllyPair(ally.nations.usa, ally.nations.eu)).toBe(true);
+    expect(submitOrders(ally, "p1", [{ type: "strike", target: "eu", commit: "medium" }]).ok).toBe(true);
+    expect(ally.battle?.callout).toBe("FRIENDLY FIRE");
   });
 
   it("locks a wildcard vote and moves a lean market lot", () => {

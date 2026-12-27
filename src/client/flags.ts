@@ -174,6 +174,12 @@ export function flagInner(id: string, era = "modern"): string {
   return `<rect width="60" height="40" fill="#111827"/><rect y="18" width="60" height="4" fill="#f8fafc"/>`;
 }
 
+const FLAG_FALLBACK = `<rect width="60" height="40" fill="#111827"/><rect y="18" width="60" height="4" fill="#f8fafc"/>`;
+
+export function hasRealFlag(id: string, era = "modern"): boolean {
+  return flagInner(id, era).replace(/\s+/g, " ").trim() !== FLAG_FALLBACK;
+}
+
 export function flagSvg(id: string, w = 72, h = 48, era = "modern"): string {
   const uid = `fc${++flagSeq}`;
   const inner = flagInner(id, era);

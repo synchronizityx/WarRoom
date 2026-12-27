@@ -59,15 +59,15 @@ body.pcmouse .pin:hover { filter: drop-shadow(0 0 6px #f0c14b); }
     height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
-    grid-template-rows: repeat(8, auto) minmax(0, 1fr);
+    grid-template-rows: repeat(16, auto) minmax(0, 1fr);
     overflow: hidden;
   }
-  body.ingame .top, body.ingame .state-banner, body.ingame .ai-banner, body.ingame .ticker, body.ingame .hud, body.ingame .standing, body.ingame .victory, body.ingame .focus-banner, body.ingame .legend, body.ingame .shark-alert, body.ingame .ally-prompt { grid-column: 1 / -1; }
+  body.ingame .top, body.ingame .state-banner, body.ingame .ai-banner, body.ingame .ticker, body.ingame .chatter, body.ingame .hud, body.ingame .standing, body.ingame .victory, body.ingame .army-chips, body.ingame .focus-banner, body.ingame .legend, body.ingame .shark-alert, body.ingame .ally-prompt { grid-column: 1 / -1; }
   body.ingame .legend { display: flex; padding: 4px 12px 0; font-size: 12px; }
   body.ingame .standing { padding: 4px 12px 0; }
-  body.ingame .map-wrap { grid-column: 1; grid-row: 9; margin: 8px; min-height: 0; aspect-ratio: auto; }
+  body.ingame .map-wrap { grid-column: 1; grid-row: 17; margin: 8px; min-height: 0; aspect-ratio: auto; }
   body.ingame .deck {
-    grid-column: 2; grid-row: 9;
+    grid-column: 2; grid-row: 17;
     min-height: 0; overflow: auto;
     display: flex; flex-direction: column; gap: 6px;
     padding: 0 8px 8px 0;
@@ -103,13 +103,13 @@ body.pcmouse.ingame .gameboard {
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
-  grid-template-rows: repeat(8, auto) minmax(0, 1fr);
+  grid-template-rows: repeat(16, auto) minmax(0, 1fr);
   overflow: hidden;
 }
-body.pcmouse.ingame .top, body.pcmouse.ingame .state-banner, body.pcmouse.ingame .ai-banner, body.pcmouse.ingame .ticker, body.pcmouse.ingame .hud, body.pcmouse.ingame .standing, body.pcmouse.ingame .victory, body.pcmouse.ingame .focus-banner, body.pcmouse.ingame .legend, body.pcmouse.ingame .shark-alert, body.pcmouse.ingame .ally-prompt { grid-column: 1 / -1; }
-body.pcmouse.ingame .map-wrap { grid-column: 1; grid-row: 9; margin: 8px; min-height: 0; aspect-ratio: auto; }
+body.pcmouse.ingame .top, body.pcmouse.ingame .state-banner, body.pcmouse.ingame .ai-banner, body.pcmouse.ingame .ticker, body.pcmouse.ingame .chatter, body.pcmouse.ingame .hud, body.pcmouse.ingame .standing, body.pcmouse.ingame .victory, body.pcmouse.ingame .army-chips, body.pcmouse.ingame .focus-banner, body.pcmouse.ingame .legend, body.pcmouse.ingame .shark-alert, body.pcmouse.ingame .ally-prompt { grid-column: 1 / -1; }
+body.pcmouse.ingame .map-wrap { grid-column: 1; grid-row: 17; margin: 8px; min-height: 0; aspect-ratio: auto; }
 body.pcmouse.ingame .deck {
-  grid-column: 2; grid-row: 9;
+  grid-column: 2; grid-row: 17;
   min-height: 0; overflow: auto;
   display: flex; flex-direction: column; gap: 6px;
   padding: 0 8px 8px 0;
@@ -154,6 +154,14 @@ body.darkwar .hud b { border-color: #ff8a96; }
   background: rgba(7,16,24,.92); color: #ffe7a3; font-weight: 800; font-size: 13px;
   box-shadow: 0 8px 18px rgba(0,0,0,.4);
 }
+.hover-tip small, .hover-tip .rel-badge { display: block; font-size: 11px; color: #c9d4e5; }
+.hover-tip .rel-badge { color: #ffe08a; font-style: normal; letter-spacing: .04em; }
+.chatter { padding: 3px 12px; font-size: 12px; font-weight: 700; color: #d7e6f5; background: #0b1520; border-bottom: 1px solid #24364c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.army-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 0; }
+.army-chips .chip { background: #0b1220; border: 1px solid #3d5a80; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; color: #ffe7a3; }
+.army-chips .chip.up { border-color: #3ddc84; color: #b8ffd4; }
+.army-chips .chip.down { border-color: #ff5a5a; color: #ffd0d0; }
+.casualty-float { font-weight: 900; color: #ffe08a; letter-spacing: .03em; }
 .hover-tip .flag { width: 36px; height: 24px; }
 .resent, .wildcard, .market, .govbox, .reveal { margin: 0 8px 6px; padding: 6px 8px; border: 2px solid #d4b45a; border-radius: 12px; background: #101826; }
 .market-row, .govlist { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -204,7 +212,7 @@ body.darkwar .hud b { border-color: #ff8a96; }
 }
 @keyframes radarSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .cold-line, .cold-skip, .radar, .globe-map, .globe-sweep { animation: none; opacity: 1; transform: none; }
+  .cold-line, .cold-skip, .radar, .globe-map, .globe-sweep, .clash-art .unit, .boom, .spark, .casualty-float { animation: none; opacity: 1; transform: none; }
 }
 .brand { font-family: Impact, Haettenschweiler, "Arial Black", sans-serif; letter-spacing: .16em; color: var(--gold); font-size: 28px; text-shadow: 0 0 18px rgba(240,193,75,.45); }
 .tag { color: #ffe7a3; font-weight: 700; letter-spacing: .04em; }
@@ -360,7 +368,7 @@ body.era-ww2 { --sea: #1a2430; --gold: #d4b06a; }
 body.era-ww2 .map-wrap, body.era-ww2 .command { border-color: #c45a4a; }
 body.era-revwar { --sea: #1b2744; --gold: #d8c07a; }
 body.era-revwar #tv { background: #1a2238; }
-.victory { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; padding: 4px 12px 0; }
+.victory { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; align-items: center; padding: 4px 12px 0; }
 .victory span { font-size: 12px; font-weight: 800; color: #ffe08a; }
 .more-moves { min-height: 44px; margin: 6px 0 0; text-align: center; font-weight: 800; }
 .counter { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 6px 12px 0; }
@@ -374,8 +382,10 @@ svg.map { width: 100%; height: 100%; display: block; }
 .land:hover { filter: brightness(1.2); }
 .land.foreign { filter: saturate(.38) brightness(.7); }
 .land.hot { stroke: #fff; stroke-width: 2.2; filter: brightness(1.35) saturate(1.25); animation: pulse 1s ease-in-out infinite; }
-.land.home { stroke: #ffe08a; stroke-width: 2.2; filter: brightness(1.22) saturate(1.2); }
-.land.dim { filter: saturate(.18) brightness(.42); opacity: .72; }
+.land.home { stroke: #ffe08a; stroke-width: 3.2; filter: brightness(1.28) saturate(1.25) drop-shadow(0 0 6px #f0c14b); }
+.land.dim { filter: saturate(.12) brightness(.34); opacity: .62; }
+body.ai-turn .map-wrap, body.spectating .map-wrap { filter: saturate(.55) brightness(.78); }
+body.ai-turn .land:not(.acting):not(.targeted), body:not(.turn-ready) .land.foreign { filter: saturate(.2) brightness(.45); }
 .land.valid { stroke: #7dffb3; stroke-width: 1.1; filter: brightness(1.12) saturate(1.08); }
 .land.acting { stroke: #f0c14b; stroke-width: 2.6; filter: brightness(1.4) saturate(1.3); animation: pulse 0.7s ease-in-out infinite; }
 .land.targeted { stroke: #ff5a5a; stroke-width: 2.4; filter: brightness(1.28); animation: pulse 0.7s ease-in-out infinite; }
@@ -478,7 +488,7 @@ body.shake-hard #tv { animation: shakeHard .32s linear; }
 .forecast-odds.even b { color: #ffe08a; }
 .forecast-odds.risky b { color: #ff5a5a; }
 .forecast-loss { font-weight: 800; color: #ffe7a3; }
-.forecast-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.forecast-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .forecast-btns button { min-height: 56px; font-weight: 900; display: flex; flex-direction: column; gap: 4px; }
 .forecast-btns span { font-weight: 700; font-size: 12px; color: #c9d4e5; }
 .ubar { height: 12px; background: #1b2838; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #3d5a80; }
@@ -654,6 +664,7 @@ input, select { min-height: 44px; border-radius: 12px; border: 2px solid #7aa2d6
   body.ingame:not(.direct) .top { padding: 2px 8px; flex-wrap: nowrap; min-height: 0; }
   body.ingame:not(.direct) .you { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 58vw; }
   body.ingame:not(.direct) .ticker { display: none; }
+  body.ingame:not(.direct) .chatter, body.ingame:not(.direct) .army-chips { display: flex; }
   body.ingame:not(.direct) .hud { padding: 2px 8px 0; flex-wrap: nowrap; overflow: hidden; gap: 4px; align-items: center; }
   body.ingame:not(.direct) .hud b { font-size: 10px; padding: 2px 6px; }
   body.ingame:not(.direct) .hud .pass-turn { min-height: 44px; padding: 6px 10px; flex: 0 0 auto; }
@@ -844,8 +855,14 @@ body.phone.ingame .top {
 body.phone.ingame .top .brand { display: none; }
 body.phone.ingame .you { font-size: 11px; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone.ingame .top-actions button { min-height: 44px; min-width: 44px; padding: 6px 8px; text-align: center; }
+body.phone.ingame .top-actions #quickRematch { display: none; }
+body.phone.ingame .top-actions { flex-wrap: nowrap; max-width: 52vw; }
 body.phone.ingame .ticker, body.phone.ingame .legend, body.phone.ingame .standing,
-body.phone.ingame .focus-banner, body.phone.ingame .victory, body.phone.ingame .deck { display: none !important; }
+body.phone.ingame .focus-banner, body.phone.ingame .deck { display: none !important; }
+body.phone.ingame .chatter, body.phone.ingame .army-chips, body.phone.ingame .victory { display: flex !important; }
+body.phone.ingame .victory { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; padding: 2px 8px 0; }
+body.phone.ingame .victory .bar span, body.phone.ingame .victory .bar b { font-size: 10px; }
+body.phone.ingame .army-chips { padding: 2px 8px 0; overflow-x: auto; flex-wrap: nowrap; }
 body.phone.ingame .hud { flex: 0 0 auto; padding: 4px 8px 0; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
 body.phone.ingame .hud b { font-size: 11px; padding: 4px 8px; }
 body.phone.ingame .hud .pass-turn { display: none; }

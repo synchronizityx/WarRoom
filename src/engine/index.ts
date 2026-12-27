@@ -14,6 +14,28 @@ export * from "./undercurrent.ts";
 export * from "./wars.ts";
 export * from "./scenarios.ts";
 export * from "./military.ts";
+export {
+  stampUnitPools,
+  snapshotUnits,
+  buildupJobs,
+  enqueueBuild,
+  tickBuildQueues,
+  chipsFor,
+  victoryTracks,
+  chatterLine,
+  fogNationUnits,
+  isAllyPair,
+  eraAllows,
+  unitLabel as eraUnitLabel,
+  orderUnitField,
+  normalizeUnitCommit,
+  queuedDelta,
+  fogCount,
+  fogRange,
+  committedCount,
+  isBuildOrder,
+  attackLabel,
+} from "./units.ts";
 export * from "./headlines.ts";
 export * from "./inertia.ts";
 export * from "./dossiers.ts";

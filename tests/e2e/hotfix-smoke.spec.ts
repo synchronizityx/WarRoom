@@ -97,7 +97,7 @@ async function runFeelCheck(page: Page, phone: boolean) {
     await news.waitFor({ state: "visible", timeout: 8000 });
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* clash turns return to the map */ }
-  await expect(page.getByText("YOUR TURN — PICK YOUR MOVES")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
   const view = await page.locator("#mapBox svg.map").getAttribute("viewBox");
   expect(view).toMatch(/^0 0 /);
   expect(errors).toEqual([]);

@@ -137,6 +137,11 @@ export interface Nation {
   troops: number;
   reserves: number;
   paramilitary: number;
+  drones: number;
+  missiles: number;
+  buildQueue?: { field: "troops" | "army" | "navy" | "air" | "drones" | "missiles"; delta: number; readyTurn: number; label: string }[];
+  unitSnap?: Partial<Record<"troops" | "army" | "navy" | "air" | "drones" | "missiles", number>>;
+  intelFog?: boolean;
   factions: Faction[];
   sanctions: NationId[];
   allies: NationId[];
@@ -182,6 +187,7 @@ export interface Order {
   cardId?: string;
   label?: string;
   stance?: "standard" | "allout";
+  commit?: "small" | "medium" | "allin";
   boost?: number;
 }
 
@@ -224,9 +230,13 @@ export interface BattleReport {
   defenderUnit?: number;
   attackerUnitEnd?: number;
   defenderUnitEnd?: number;
-  unitField?: "army" | "air" | "navy";
+  unitField?: "army" | "air" | "navy" | "drones" | "missiles";
   odds?: "FAVORED" | "EVEN" | "RISKY";
   stance?: "standard" | "allout";
+  commit?: "small" | "medium" | "allin";
+  attackerCommit?: number;
+  defenderCommit?: number;
+  unitLabel?: string;
   boost?: number;
 }
 
@@ -347,6 +357,8 @@ export interface PublicMatch {
   };
   govTypes?: { id: string; label: string }[];
   resentment?: string | null;
+  chatter?: string;
+  tracks?: { military: number; economic: number; diplomatic: number; collapse: number };
 }
 
 export const POWERS: PowerId[] = ["usa", "prc", "eu", "rus"];
