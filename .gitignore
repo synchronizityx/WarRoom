@@ -12,3 +12,6 @@ test-results/
 .dev.vars*
 *.local
 .DS_Store
+WarRoom_Offline.html
+WarRoom_Offline.zip
+PLAY_WarRoom.bat

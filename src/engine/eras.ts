@@ -438,7 +438,7 @@ export const ERAS: Record<EraId, EraPack> = {
     defaultPlayer: "patriots",
     defaultOpponent: "crown",
     powers: [
-      { id: "patriots", name: "Continental Army", side: "patriot" },
+      { id: "patriots", name: "Continental Patriots", side: "patriot" },
       { id: "crown", name: "British Empire", side: "crown" },
     ],
     orderLabels: [
