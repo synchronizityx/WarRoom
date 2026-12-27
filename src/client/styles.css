@@ -132,7 +132,7 @@ body.pcmouse.ingame .hud .action-pips { display: none; }
 body.pcmouse.ingame .focus-banner { margin: 2px 12px 0; padding: 2px 8px; }
 body.pcmouse.ingame .focus-banner .forces { display: none; }
 body.pcmouse.ingame .focus-banner .voiceface { min-height: 36px; min-width: 36px; }
-body.pcmouse.ingame .deck .market { min-height: 72px; max-height: 84px; }
+body.pcmouse.ingame .deck .market { min-height: 0; max-height: min(46dvh, 360px); }
 body.pcmouse.ingame .deck .slots, body.pcmouse.ingame .deck #wait { display: none; }
 body.pcmouse.ingame .verbbar button { min-height: 44px; }
 body.ingame .deck { overflow: auto; }
@@ -168,15 +168,19 @@ body.darkwar .hud b { border-color: #ff8a96; }
 .desk-tabs { margin: 0 8px 6px; }
 .desk-tabs button, .intel-tabs button { min-height: 44px; padding: 6px 10px; font-weight: 900; }
 .desk-tabs button.active, .intel-tabs button.active { outline: 2px solid #ffe08a; }
-.market .lot { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; align-items: center; margin: 0 0 6px; }
+.market .lot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: center; margin: 0 0 8px; }
+.market .lot b { grid-column: 1; }
+.market .lot span { grid-column: 2; text-align: right; }
+.market .lot i { grid-column: 3; text-align: right; font-style: normal; }
 .market .lot button, .market button, .govlist button, .govbox button, .intelbox button, .wild-card button { min-height: 44px; padding: 6px 8px; font-size: 12px; }
 .market-lots { display: grid; gap: 4px; }
 .market-event { margin: 4px 0 8px; font-size: 12px; }
 .market-event span { display: block; color: #c9d6ea; }
 .wildcard h3, .reveal p, .wild-card h3 { margin: 0 0 4px; font-size: 16px; }
 .wildcard p, .wild-card p { margin: 0 0 6px; font-size: 13px; }
-.market { max-height: 42dvh; overflow: auto; font-size: 12px; flex: 0 0 auto; }
+.market { max-height: min(46dvh, 360px); overflow: auto; font-size: 12px; flex: 0 0 auto; }
 .govbox, .wildcard, .resent, .reveal, .intelbox { flex: 0 0 auto; }
+body.ingame .deck .intelbox { max-height: min(42dvh, 320px); overflow: auto; }
 .dossier-list { display: grid; gap: 4px; margin: 6px 0; max-height: 168px; overflow: auto; }
 .dossier-row { text-align: left; }
 .wild-modal {
@@ -825,7 +829,7 @@ input, select { min-height: 44px; border-radius: 12px; border: 2px solid #7aa2d6
   body.ingame .deck .command,
   body.ingame .deck .crisiscard,
   body.ingame .deck .slots { flex: 0 0 auto; }
-  body.ingame .deck .market { min-height: 88px; max-height: 100px; }
+  body.ingame .deck .market { min-height: 0; max-height: min(46dvh, 360px); }
   body.ingame .top { min-height: 0; }
   body.ingame .hud { padding-top: 2px; }
   body.ingame .command { margin: 4px 0 0; }
@@ -842,7 +846,7 @@ input, select { min-height: 44px; border-radius: 12px; border: 2px solid #7aa2d6
   body.ingame .hud .action-pips { display: none; }
   body.ingame .focus-banner { margin: 2px 12px 0; padding: 2px 8px; }
   body.ingame .focus-banner .forces { display: none; }
-  body.ingame .deck .market { min-height: 72px; max-height: 84px; }
+  body.ingame .deck .market { min-height: 0; max-height: min(46dvh, 360px); }
   body.ingame .deck .slots, body.ingame .deck #wait { display: none; }
   body.ingame .verbbar button { min-height: 44px; }
 }
@@ -900,7 +904,7 @@ body.phone.ingame .dock-tabs button, body.phone.ingame .dock .pass-turn {
   min-height: 48px; text-align: center; font-weight: 900; letter-spacing: .04em;
 }
 body.phone.ingame .dock-drawer {
-  display: none; max-height: 34dvh; overflow: auto; padding: 4px 0;
+  display: none; max-height: 38dvh; overflow: auto; padding: 4px 0;
 }
 body.phone.ingame .dock .crisiscard .actions { grid-template-columns: 1fr; }
 body.phone.ingame .dock .crisiscard .action { min-height: 44px; }
@@ -911,7 +915,10 @@ body.phone.ingame .dock .crisiscard .dilemma, body.phone.ingame .dock .crisiscar
 body.phone.ingame .dock .crisiscard .actions { grid-template-columns: 1fr; }
 body.phone.ingame .dock .market, body.phone.ingame .dock .govbox, body.phone.ingame .dock .wildcard, body.phone.ingame .dock .intelbox { margin: 0 0 6px; max-height: none; }
 body.phone.ingame .dock .market .lot { grid-template-columns: 1fr 1fr; }
-body.phone.ingame .dock .market .lot b, body.phone.ingame .dock .market .lot span, body.phone.ingame .dock .market .lot i { grid-column: span 1; }
+body.phone.ingame .dock .market .lot b { grid-column: 1 / -1; }
+body.phone.ingame .dock .market .lot span, body.phone.ingame .dock .market .lot i { grid-column: span 1; }
+body.phone.ingame .dock .market .lot button { grid-column: span 1; }
+body.phone.ingame .dock .market .lot button:last-child { grid-column: 1 / -1; }
 body.phone.ingame .wild-card { width: min(360px, 94vw); }
 body.menu #app { overflow: auto; }
 body.menu .title-stage { padding-bottom: max(12px, env(safe-area-inset-bottom)); }

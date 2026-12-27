@@ -1571,7 +1571,7 @@ function phoneDockHtml(locked: boolean) {
   const drawer = dockTab === "market"
     ? `${marketHtml() || `<p class="muted">Market opens in modern and Open World.</p>`}`
     : dockTab === "intel"
-      ? `${crisis}${intelHtml()}${resentmentHtml()}`
+      ? `${intelHtml()}${crisis}${resentmentHtml()}`
       : `${commandStripHtml("dock-command")}`;
   const open = dockTab ? "open" : "";
   return `<div class="dock ${open}" id="phoneDock">

@@ -102,7 +102,14 @@ test("blackmarket desk: desktop, iPhone, and 2-player wildcard reveal", async ({
   void goldBefore;
   await openMarket(page, false);
   await expect(page.locator(".deck .market")).toContainText("ARBITRAGE DESK");
-  await expect(page.locator(".deck").getByRole("button", { name: "BUY LOW" }).first()).toBeVisible();
+  const deskBuy = page.locator(".deck").getByRole("button", { name: "BUY LOW" }).first();
+  await expect(deskBuy).toBeVisible();
+  const marketBox = await page.locator(".deck .market").boundingBox();
+  const buyBox = await deskBuy.boundingBox();
+  expect(marketBox).toBeTruthy();
+  expect(buyBox).toBeTruthy();
+  expect(marketBox!.height).toBeGreaterThan(160);
+  expect(buyBox!.y + buyBox!.height).toBeLessThanOrEqual(marketBox!.y + marketBox!.height + 1);
   const token = await tokenOf(page);
   const code = await page.evaluate(() => JSON.parse(localStorage.getItem("warroom") || "{}").code as string);
   const before = await page.evaluate(async ({ code, token }) => {
@@ -145,6 +152,7 @@ test("blackmarket desk: desktop, iPhone, and 2-player wildcard reveal", async ({
   await assertOnScreen(phone, phone.locator("#phoneDock").getByRole("button", { name: "PASS TURN" }), 844);
   await openIntel(phone, true);
   await expect(phone.locator("#phoneDock .intelbox")).toContainText("DOSSIERS");
+  await assertOnScreen(phone, phone.locator("#phoneDock").getByRole("button", { name: "DOSSIERS" }), 844);
   await phone.locator("#phoneDock").getByRole("button", { name: "DOSSIERS" }).click();
   await expect(phone.locator("#phoneDock [data-dossier]").first()).toBeVisible();
   await forceCard(phone, "pr-51");
