@@ -4,6 +4,7 @@ export default defineConfig(({ mode }) => {
   const offline = mode === "offline" || process.env.VITE_OFFLINE_ONLY === "1";
   return {
     root: "src/client",
+    base: "./",
     publicDir: "public",
     define: offline ? { "import.meta.env.VITE_OFFLINE_ONLY": JSON.stringify("1") } : undefined,
     build: {

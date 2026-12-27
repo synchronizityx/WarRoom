@@ -169,15 +169,25 @@ function saveSession(s: Session | null) {
 function lastRoom(): Session | null {
   try { return JSON.parse(localStorage.getItem("warroom-last") || "null"); } catch { return null; }
 }
+function appHref(query = "") {
+  const url = new URL(location.href);
+  url.search = query;
+  url.hash = "";
+  return url.pathname + url.search;
+}
 function keepRoomQuery(code: string) {
   if (location.protocol === "file:") return;
-  const q = new URLSearchParams(location.search);
-  q.set("room", code);
-  history.replaceState({}, "", `?${q.toString()}`);
+  history.replaceState({}, "", appHref(`?room=${encodeURIComponent(code)}`));
 }
 function clearRoomQuery() {
   if (location.protocol === "file:") return;
-  history.replaceState({}, "", "/");
+  history.replaceState({}, "", appHref());
+}
+function roomInviteUrl(code: string) {
+  const url = new URL(location.href);
+  url.search = `?room=${encodeURIComponent(code)}`;
+  url.hash = "";
+  return url.toString();
 }
 function screenName() {
   return (localStorage.getItem("warroom-screen") || "").trim().slice(0, 18);
@@ -1672,10 +1682,10 @@ function labelOf(order: any) {
   return [...HELP_MOVES, ...INFLUENCE_MOVES, ...PRESSURE_MOVES, ...WW2_LIGHT, ...WW2_DARK, ...REV_LIGHT, ...REV_DARK, ...ACTIONS].find((a: any) => a.type === order.type)?.label || order.type;
 }
 function turnShareText() {
-  return `WarRoom turn ready. Room ${match.code}\n${location.origin}/?room=${match.code}\nYour move.`;
+  return `WarRoom turn ready. Room ${match.code}\n${roomInviteUrl(match.code)}\nYour move.`;
 }
 async function copyInvite() {
-  await navigator.clipboard.writeText(`${location.origin}/?room=${match.code}`);
+  await navigator.clipboard.writeText(roomInviteUrl(match.code));
   sfx("confirm");
 }
 async function copyTurnLink() {
