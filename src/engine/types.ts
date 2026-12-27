@@ -75,7 +75,8 @@ export type OrderType =
   | "wildcard"
   | "choice"
   | "arb"
-  | "counter";
+  | "counter"
+  | "dossier";
 
 export type FactorKind = "direct" | "delayed" | "background" | "uncertain";
 
@@ -305,11 +306,20 @@ export interface MatchState {
   wildcardTurn?: number;
   lastWildcardTurn?: number;
   lastWildcardReveal?: { title: string; who: string; result: string; flavor: string; passed: boolean };
+  usWildcardFired?: number;
+  lastUsWildcardTurn?: number;
+  dossierBoard?: {
+    unlocked: string[];
+    resolved: string[];
+  };
+  lastDossierDelta?: { nationId: string; text: string; good: boolean }[];
   /** Lean Golden Cartridge market. TODO(DELUXE-PASS-2): expand to Bible 6 commodities, 16 events, 4 contagions, 8 counters. */
   market?: {
     prices: Record<string, number>;
     held: Record<string, Partial<Record<string, number>>>;
     infection: Record<string, Partial<Record<string, number>>>;
+    lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
+    eventFired?: string[];
   };
 }
 
@@ -346,14 +356,22 @@ export interface PublicMatch {
   log: GameEvent[];
   govSwitch?: boolean;
   myWildcardVote?: "yes" | "no" | null;
+  wildcardWaiting?: boolean;
   lastWildcardReveal?: MatchState["lastWildcardReveal"];
+  dossiers?: {
+    unlocked: { id: string; title: string; body: string; choices: { id: string; label: string; hint: string }[]; resolved: boolean }[];
+    locked: number;
+  };
+  lastDossierDelta?: { nationId: string; text: string; good: boolean }[];
   market?: {
     prices: Record<string, number>;
     held: Partial<Record<string, number>>;
     infection: Record<string, Partial<Record<string, number>>>;
-    commodities: { id: string; label: string; price: number }[];
+    commodities: { id: string; label: string; price: number; held: number }[];
     contagions: { id: string; label: string; color: string }[];
     counters: { id: string; label: string; hits: string }[];
+    lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
+    gold?: number;
   };
   govTypes?: { id: string; label: string }[];
   resentment?: string | null;

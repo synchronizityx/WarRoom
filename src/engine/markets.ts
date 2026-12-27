@@ -3,18 +3,17 @@ import { emit } from "./log.ts";
 import { clamp, nextRng } from "./rng.ts";
 import type { MatchState, Nation, NationId, PowerId } from "./types.ts";
 
-/** Lean Golden Cartridge slice.
- *  TODO(DELUXE-PASS-2): expand to Bible 6 commodities, 16 market events, 4 contagions, and 8 counter-levers. */
-
-export type CommodityId = "oil" | "grain" | "chips" | "meds";
+export type CommodityId = "oil" | "earths" | "chips" | "grain" | "gold" | "meds";
 export type ContagionId = "cyber" | "bio" | "unrest";
 export type CounterId = "border" | "vaccines" | "firewall" | "media";
 
 export const COMMODITIES: { id: CommodityId; label: string; field: keyof Nation }[] = [
-  { id: "oil", label: "OIL", field: "oil" },
+  { id: "oil", label: "CRUDE OIL", field: "oil" },
+  { id: "earths", label: "RARE EARTHS", field: "rareEarths" },
+  { id: "chips", label: "MICROCHIPS", field: "chips" },
   { id: "grain", label: "GRAIN", field: "grain" },
-  { id: "chips", label: "CHIPS", field: "chips" },
-  { id: "meds", label: "MEDS", field: "meds" },
+  { id: "gold", label: "GOLD", field: "gold" },
+  { id: "meds", label: "PHARMA", field: "meds" },
 ];
 
 export const CONTAGIONS: { id: ContagionId; label: string; color: string }[] = [
@@ -30,27 +29,110 @@ export const COUNTERS: { id: CounterId; label: string; hits: ContagionId }[] = [
   { id: "media", label: "MEDIA BLITZ", hits: "unrest" },
 ];
 
+export interface MarketEvent {
+  id: string;
+  title: string;
+  body: string;
+  swings: Partial<Record<CommodityId, number>>;
+}
+
+export const MARKET_EVENTS: MarketEvent[] = [
+  { id: "opec-squeeze", title: "CRUDE SQUEEZE", body: "Export quotas tighten. Barrels get expensive overnight.", swings: { oil: 14, gold: 3 } },
+  { id: "bumper-harvest", title: "BUMPER HARVEST", body: "Silos fill. Grain desks cut the bid.", swings: { grain: -12, meds: -2 } },
+  { id: "fab-fire", title: "FAB FIRE", body: "A clean room goes dark. Microchips spike.", swings: { chips: 16, earths: 4 } },
+  { id: "patent-cliff", title: "PATENT CLIFF", body: "Key formulas go generic. Pharma prices slide.", swings: { meds: -11, gold: -2 } },
+  { id: "bullion-freeze", title: "BULLION FREEZE", body: "Sanctions desks freeze vault transfers. Gold jumps.", swings: { gold: 13, oil: 2 } },
+  { id: "earths-embargo", title: "RARE-EARTH EMBARGO", body: "A magnet supplier closes the gate. Ore prices leap.", swings: { earths: 15, chips: 6 } },
+  { id: "tanker-pileup", title: "TANKER PILEUP", body: "A strait incident parks hulls. Crude and freight climb.", swings: { oil: 11, grain: 4 } },
+  { id: "grain-export-ban", title: "GRAIN EXPORT BAN", body: "A breadbasket capital keeps the harvest home.", swings: { grain: 14, oil: 2 } },
+  { id: "chip-subsidy", title: "CHIP SUBSIDY GLUT", body: "New fabs flood the catalog. Spot chips cheapen.", swings: { chips: -13, earths: -3 } },
+  { id: "outbreak-scare", title: "OUTBREAK SCARE", body: "Clinic shelves empty. Meds and gold both bid up.", swings: { meds: 12, gold: 4 } },
+  { id: "gold-rush", title: "VAULT RUMOR", body: "A reserve audit misses a pallet. Gold desks panic-buy.", swings: { gold: 10, oil: -2 } },
+  { id: "mine-strike", title: "MINE STRIKE", body: "Pit crews walk out. Rare earths and chips both tighten.", swings: { earths: 12, chips: 5 } },
+  { id: "sanctions-leak", title: "SANCTIONS DESK LEAK", body: "A draft list hits the wires. Strategic goods reprice.", swings: { oil: 6, chips: 7, gold: 5, meds: 3 } },
+  { id: "reserve-dump", title: "RESERVE DUMP", body: "A capital sells emergency crude. Oil cools, grain follows.", swings: { oil: -12, grain: -3 } },
+  { id: "generic-flood", title: "GENERIC FLOOD", body: "A licensed copy hits ports. Pharma margins shrink.", swings: { meds: -9, grain: -2 } },
+  { id: "shadow-corridor", title: "SHADOW CORRIDOR", body: "A quiet lane opens. Official prices dip. Bust risk stays.", swings: { oil: -5, earths: -5, chips: -4, grain: -4, gold: -3, meds: -4 } },
+];
+
+export const SHADOW_BUST_CHANCE = 0.28;
+
 export interface MarketState {
   prices: Record<string, number>;
   held: Record<string, Partial<Record<string, number>>>;
   infection: Record<string, Partial<Record<string, number>>>;
+  lastEvent?: MarketEvent | { id: string; title: string; body: string; swings: Record<string, number> } | null;
+  eventFired?: string[];
 }
 
 function emptyHeld(): Partial<Record<CommodityId, number>> {
-  return { oil: 0, grain: 0, chips: 0, meds: 0 };
+  return { oil: 0, earths: 0, chips: 0, grain: 0, gold: 0, meds: 0 };
+}
+
+export function buyCost(price: number) {
+  return Math.max(2, Math.round(price / 10));
+}
+
+export function sellGain(price: number) {
+  return Math.max(2, Math.round(price / 9));
 }
 
 export function stampMarkets(state: MatchState) {
   if (!state.market) {
     state.market = {
-      prices: { oil: 42, grain: 28, chips: 64, meds: 36 },
+      prices: { oil: 42, earths: 50, chips: 64, grain: 28, gold: 48, meds: 36 },
       held: {},
       infection: {},
+      lastEvent: null,
+      eventFired: [],
     };
   }
+  for (const c of COMMODITIES) {
+    if (state.market.prices[c.id] == null) {
+      state.market.prices[c.id] = c.id === "earths" ? 50 : c.id === "gold" ? 48 : 40;
+    }
+  }
+  if (!state.market.eventFired) state.market.eventFired = [];
   for (const p of state.players) {
     if (!state.market.held[p.power]) state.market.held[p.power] = emptyHeld();
+    for (const c of COMMODITIES) {
+      if (state.market.held[p.power][c.id] == null) state.market.held[p.power][c.id] = 0;
+    }
   }
+}
+
+export function applyMarketEvent(state: MatchState, event: MarketEvent) {
+  stampMarkets(state);
+  const market = state.market!;
+  for (const [id, swing] of Object.entries(event.swings)) {
+    market.prices[id] = clamp((market.prices[id] || 40) + (swing || 0), 8, 96);
+  }
+  market.lastEvent = { id: event.id, title: event.title, body: event.body, swings: { ...event.swings } as Record<string, number> };
+  if (!market.eventFired) market.eventFired = [];
+  if (!market.eventFired.includes(event.id)) market.eventFired.push(event.id);
+  state.headlines = [event.title, event.body, ...state.headlines].slice(0, 3);
+  emit(state, {
+    kind: "market",
+    title: event.title,
+    body: event.body,
+    nationIds: state.players.map((p) => p.power),
+    causes: [event.id],
+    factors: [],
+    visibility: "public",
+    deltas: [],
+  });
+}
+
+export function maybeMarketEvent(state: MatchState) {
+  stampMarkets(state);
+  if (state.era !== "modern" && state.era !== "openworld") return null;
+  if (state.turn < 2) return null;
+  if (nextRng(state) > 0.34) return null;
+  const fired = new Set(state.market!.eventFired || []);
+  const pool = MARKET_EVENTS.filter((e) => !fired.has(e.id));
+  const pick = (pool.length ? pool : MARKET_EVENTS)[Math.floor(nextRng(state) * (pool.length ? pool.length : MARKET_EVENTS.length))];
+  applyMarketEvent(state, pick);
+  return pick;
 }
 
 export function tickMarkets(state: MatchState) {
@@ -58,8 +140,9 @@ export function tickMarkets(state: MatchState) {
   const market = state.market!;
   for (const c of COMMODITIES) {
     const shock = Math.round((nextRng(state) - 0.48) * 10);
-    market.prices[c.id] = clamp(market.prices[c.id] + shock, 8, 96);
+    market.prices[c.id] = clamp((market.prices[c.id] || 40) + shock, 8, 96);
   }
+  maybeMarketEvent(state);
   maybeSpawnContagion(state);
   spreadContagion(state);
   applyContagionBite(state);
@@ -68,25 +151,26 @@ export function tickMarkets(state: MatchState) {
 export function applyMarketOrder(state: MatchState, power: PowerId, order: { type: string; choiceId?: string; target?: string }) {
   stampMarkets(state);
   const self = state.nations[power];
-  if (!self) return;
+  if (!self) return { ok: false as const, bust: false };
   if (order.type === "arb") {
     const [kind, good] = String(order.choiceId || "").split(":") as [string, CommodityId];
     const spec = COMMODITIES.find((c) => c.id === good);
-    if (!spec) return;
+    if (!spec) return { ok: false as const, bust: false };
     const price = state.market!.prices[good];
     const held = state.market!.held[power] || emptyHeld();
     if (kind === "buy") {
-      if (self.gold < price / 8) return;
-      bump(self, "gold", -Math.max(2, Math.round(price / 10)));
+      const cost = buyCost(price);
+      if (self.gold < cost) return { ok: false as const, bust: false };
+      bump(self, "gold", -cost);
       held[good] = (held[good] || 0) + 1;
-      bump(self, spec.field, 4);
+      bump(self, spec.field, spec.field === "gold" ? 2 : 4);
     } else if (kind === "sell") {
-      if ((held[good] || 0) < 1 && (self[spec.field] as number) < 8) return;
+      if ((held[good] || 0) < 1 && (self[spec.field] as number) < 8) return { ok: false as const, bust: false };
       held[good] = Math.max(0, (held[good] || 0) - 1);
-      bump(self, spec.field, -3);
-      bump(self, "gold", Math.max(2, Math.round(price / 9)));
+      bump(self, spec.field, spec.field === "gold" ? -1 : -3);
+      bump(self, "gold", sellGain(price));
     } else if (kind === "shadow") {
-      const bust = nextRng(state) < 0.28;
+      const bust = nextRng(state) < SHADOW_BUST_CHANCE;
       if (bust) {
         bump(self, "legitimacy", -6);
         bump(self, "gold", -4);
@@ -100,27 +184,30 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
           visibility: "public",
           deltas: [],
         });
-      } else {
-        bump(self, spec.field, 6);
-        bump(self, "gold", 5);
-        emit(state, {
-          kind: "covert",
-          title: `${self.short} MOVES A QUIET CARGO`,
-          body: `${spec.label} arrived off the books. The margin is real. The risk stays on the table.`,
-          nationIds: [power],
-          causes: ["shadow"],
-          factors: [],
-          visibility: self.intel >= 70 ? power : "hidden",
-          deltas: [],
-        });
+        state.market!.held[power] = held;
+        return { ok: true as const, bust: true };
       }
+      bump(self, spec.field, spec.field === "gold" ? 4 : 6);
+      bump(self, "gold", 5);
+      emit(state, {
+        kind: "covert",
+        title: `${self.short} MOVES A QUIET CARGO`,
+        body: `${spec.label} arrived off the books. The margin is real. The risk stays on the table.`,
+        nationIds: [power],
+        causes: ["shadow"],
+        factors: [],
+        visibility: self.intel >= 70 ? power : "hidden",
+        deltas: [],
+      });
+    } else {
+      return { ok: false as const, bust: false };
     }
     state.market!.held[power] = held;
-    return;
+    return { ok: true as const, bust: false };
   }
   if (order.type === "counter") {
     const counter = COUNTERS.find((c) => c.id === order.choiceId);
-    if (!counter) return;
+    if (!counter) return { ok: false as const, bust: false };
     const targetId = (order.target || power) as NationId;
     const bag = state.market!.infection[targetId] || {};
     bag[counter.hits] = Math.max(0, (bag[counter.hits] || 0) - 1);
@@ -139,7 +226,18 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
       visibility: "public",
       deltas: [],
     });
+    return { ok: true as const, bust: false };
   }
+  return { ok: false as const, bust: false };
+}
+
+export function tradeMarket(state: MatchState, playerId: string, choiceId: string): { ok: boolean; error?: string; bust?: boolean } {
+  if (state.era !== "modern" && state.era !== "openworld") return { ok: false, error: "The desk is closed in this era." };
+  const seat = state.players.find((p) => p.id === playerId);
+  if (!seat) return { ok: false, error: "Unknown player" };
+  const result = applyMarketOrder(state, seat.power, { type: "arb", choiceId });
+  if (!result.ok) return { ok: false, error: "The desk refused that lot." };
+  return { ok: true, bust: result.bust };
 }
 
 function maybeSpawnContagion(state: MatchState) {
@@ -193,12 +291,15 @@ function applyContagionBite(state: MatchState) {
 export function publicMarket(state: MatchState, you?: PowerId) {
   stampMarkets(state);
   const market = state.market!;
+  const held = you ? market.held[you] || emptyHeld() : emptyHeld();
   return {
     prices: market.prices,
-    held: you ? market.held[you] || emptyHeld() : emptyHeld(),
+    held,
     infection: market.infection,
-    commodities: COMMODITIES.map((c) => ({ id: c.id, label: c.label, price: market.prices[c.id] })),
+    commodities: COMMODITIES.map((c) => ({ id: c.id, label: c.label, price: market.prices[c.id], held: held[c.id] || 0 })),
     contagions: CONTAGIONS,
     counters: COUNTERS,
+    lastEvent: market.lastEvent || null,
+    gold: you ? state.nations[you]?.gold : undefined,
   };
 }

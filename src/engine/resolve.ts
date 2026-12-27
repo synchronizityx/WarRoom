@@ -2,7 +2,7 @@ import { chooseAiOrders } from "./ai.ts";
 import { campaignById } from "./campaigns.ts";
 import { CRISIS_DECK, cloneCrisis, pickCrisis } from "./crises.ts";
 import { isUsPolicy, maybeUsPolicy } from "./usPolicy.ts";
-import { applyDossierChoice, DOSSIERS, isDossier } from "./dossiers.ts";
+import { applyDossierChoice, DOSSIERS, isDossier, publicDossiers, resolveDossier, stampDossiers, unlockDossierFromCovert } from "./dossiers.ts";
 import { applyEraOpening, eraPack, oppositePower } from "./eras.ts";
 import { MP_HOOKS, hookToCrisis } from "./hooks.ts";
 import { delta, emit, factor, playerHistory } from "./log.ts";
@@ -31,8 +31,8 @@ import {
 import { applyBalanceFriction, applyInertia, applyShark, rareUnlocked, SHARK_BANNER, wildChance, worldMood } from "./inertia.ts";
 import { fireGrudge, maybeDefuseFromOrders, noteBullyOrders } from "./grudge.ts";
 import { applyRegimeOrder, GOV_TYPES, stampGovernments, tickRegime } from "./government.ts";
-import { applyMarketOrder, publicMarket, stampMarkets, tickMarkets } from "./markets.ts";
-import { maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard } from "./wildcards.ts";
+import { applyMarketOrder, publicMarket, stampMarkets, tickMarkets, tradeMarket } from "./markets.ts";
+import { forceWildcard, maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard, wildcardWaiting } from "./wildcards.ts";
 import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
 import { buildHeadlines } from "./headlines.ts";
 import type {
@@ -136,9 +136,13 @@ export function createMatch(opts: {
     wildcardVotes: {},
     wildcardFired: [],
     lastWildcardTurn: -99,
+    usWildcardFired: 0,
+    lastUsWildcardTurn: -99,
+    dossierBoard: { unlocked: [], resolved: [] },
   };
   applyEraOpening(state, era);
   stampMarkets(state);
+  stampDossiers(state);
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -194,6 +198,10 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   }
   if (order.type === "arb" || order.type === "counter") {
     applyMarketOrder(state, power, order);
+    return;
+  }
+  if (order.type === "dossier" && order.cardId && order.choiceId) {
+    resolveDossier(state, state.players.find((p) => p.power === power)?.id || "p1", order.cardId, order.choiceId);
     return;
   }
   if (order.type === "tariff") {
@@ -252,6 +260,7 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
     if (state.era === "ww2") applyDelta(state, target, "readiness", -3, cause, `${target.short} CIPHER READ`, "Someone heard tomorrow's order.");
     if (state.era === "revwar") applyDelta(state, target, "intel", -3, cause, `${target.short} CULPER LEAK`, "A quiet ring just got louder.");
     if (state.era === "ufo1947") applyDelta(state, self, "compute", 4, cause, titleFor("HANGAR 18"), "The night shift saw something. They will not say what.");
+    unlockDossierFromCovert(state, power);
   } else if (order.type === "rates") {
     applyDelta(state, self, "currency", 6, cause, titleFor("Rate hike"), "Money defends itself.");
     applyDelta(state, self, "inflation", -5, cause, titleFor("Inflation cools"), "Credit gets prouder.");
@@ -901,6 +910,7 @@ function applyWarAbility(state: MatchState, power: PowerId, targetId: NationId, 
     applyDelta(state, self, "chips", -3, cause, titleFor("ZERO DAY"), "The exploit is spent.");
     resolveBattle(state, power, target.id, "airstrike", cause, stance, boost, commit, "cyberwar");
   } else if (type === "sof") {
+    unlockDossierFromCovert(state, power);
     applyDelta(state, self, "intel", -2, cause, titleFor("MOLE"), "Quiet teams are not free.");
     applyDelta(state, target, "intel", -4, cause, `${target.short} BLIND SPOT`, "Someone in the building is listening.");
     if (!target.hidden.includes("INFILTRATED")) target.hidden.push("INFILTRATED");
@@ -1154,8 +1164,8 @@ export function submitOrders(state: MatchState, playerId: string, orders: Order[
   if (state.phase === "over") return { ok: false, error: "Match over" };
   if (!state.players.some((p) => p.id === playerId)) return { ok: false, error: "Unknown player" };
   if (state.submitted[playerId]) return { ok: false, error: "Already submitted" };
-  const play = orders.filter((o) => !["wildcard", "regime", "arb", "counter"].includes(o.type));
-  const extras = orders.filter((o) => ["wildcard", "regime", "arb", "counter"].includes(o.type));
+  const play = orders.filter((o) => !["wildcard", "regime", "arb", "counter", "dossier"].includes(o.type));
+  const extras = orders.filter((o) => ["wildcard", "regime", "arb", "counter", "dossier"].includes(o.type));
   if (play.length > 3) return { ok: false, error: "Need 0-3 orders" };
   if (extras.filter((o) => o.type === "regime").length && (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947")) {
     return { ok: false, error: "Historical governments stay locked." };
@@ -1269,7 +1279,10 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     govSwitch: !!state.govSwitch,
     wildcard: state.wildcard ? { id: state.wildcard.id, title: state.wildcard.title, body: state.wildcard.body } : null,
     myWildcardVote: you ? state.wildcardVotes?.[state.players.find((p) => p.power === you)?.id || ""] || null : null,
+    wildcardWaiting: wildcardWaiting(state, you ? state.players.find((p) => p.power === you)?.id : undefined),
     lastWildcardReveal: state.lastWildcardReveal,
+    dossiers: publicDossiers(state, you),
+    lastDossierDelta: state.lastDossierDelta,
     market: publicMarket(state, you),
     govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
     resentment: resentmentLine(state, you),
@@ -1293,9 +1306,16 @@ export function forceCard(state: MatchState, id: string): boolean {
     state.crisis = cloneCrisis(toScenarioCrisis(scenario));
     return true;
   }
+  if (id.startsWith("wild:") || id === "pr-51" || id.startsWith("us-wild-")) return forceWildcard(state, id.replace(/^wild:/, ""));
   const crisis = CRISIS_DECK.find((c) => c.id === id) || DOSSIERS.find((c) => c.id === id);
   if (crisis) {
     state.crisis = cloneCrisis(crisis);
+    if (isDossier(crisis.id)) {
+      stampDossiers(state);
+      if (!state.dossierBoard!.unlocked.includes(crisis.id) && !state.dossierBoard!.resolved.includes(crisis.id)) {
+        state.dossierBoard!.unlocked.push(crisis.id);
+      }
+    }
     return true;
   }
   const rare = RARE_EVENTS.find((c) => c.id === id);
@@ -1327,6 +1347,8 @@ export function scenarioPool(): string[] {
     ...eraPack("revwar").crises.map((s) => s.id),
   ];
 }
+
+export { resolveDossier, tradeMarket, forceWildcard };
 
 export function resetMatch(state: MatchState): MatchState {
   return createMatch({

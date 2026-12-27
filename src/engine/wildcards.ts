@@ -547,7 +547,7 @@ export const WILDCARDS: Card[] = [
     regretLine: "NEUTRALITY TAX: HOSTILITY HAS A PRICE. SO DOES EVERY FUTURE DEAL.",
     passNow: (s) => { s.hostility = clamp(s.hostility - 6); hit(allPowers(s), "treasury", -6); if (s.nations.che) bump(s.nations.che, "treasury", 12); },
     passLater: (s) => { hit(allPowers(s), "trade", -3); s.tension = clamp(s.tension - 3); },
-    rejectFx: (s, split) => { if (split && s.nations.che) bump(s.nations.che, "lean" as any, 0); },
+    rejectFx: (s, split) => { if (split) leanShift(s, -1); },
   },
   {
     id: "ghost-census",
@@ -731,6 +731,127 @@ export const WILDCARDS: Card[] = [
   },
 ];
 
+function puertoYes(s: MatchState) {
+  const usa = s.nations.usa;
+  const pri = s.nations.pri;
+  if (pri) {
+    pri.allies = Array.from(new Set([...(pri.allies || []), "usa"]));
+    pri.lean.usa = 88;
+    bump(pri, "gdp", 8);
+    bump(pri, "legitimacy", 7);
+    bump(pri, "industry", 6);
+    bump(pri, "meds", 7);
+    bump(pri, "unrest", -8);
+    bump(pri, "prosperity", 6);
+  }
+  if (usa) {
+    usa.allies = Array.from(new Set([...(usa.allies || []), "pri"]));
+    bump(usa, "gdp", 8);
+    bump(usa, "legitimacy", 7);
+    bump(usa, "industry", 6);
+    bump(usa, "meds", 7);
+    bump(usa, "unrest", -8);
+    bump(usa, "prosperity", 6);
+  }
+  hit(allPowers(s), "trade", 4);
+  s.globalTrade = clamp(s.globalTrade + 4);
+}
+
+function puertoNo(s: MatchState, split: boolean) {
+  hit(allPowers(s), "sovereignty", 3);
+  if (s.nations.pri) bump(s.nations.pri, "unrest", split ? 4 : 2);
+  if (split) s.tension = clamp(s.tension + 3);
+}
+
+export const SHOWDOWN_SPECIALS: Card[] = [
+  {
+    id: "pr-51",
+    title: "PUERTO RICO 51ST STATEHOOD",
+    body: "San Juan votes yes. Congress has the bill, clinics have staff, and island factories already ship to the mainland. Seat the new state, or keep the commonwealth and the slower path.",
+    angle: "historic",
+    passLine: "THE 51ST STATE IS SEATED. CLINICS, FACTORIES, AND BOTH LEDGERS GET A CLEAN LIFT.",
+    rejectLine: "THE COMMONWEALTH HOLDS. THE ISLAND KEEPS ITS LANE. THE FAST UNION WAITS.",
+    regretLine: "STATEHOOD AFTERGLOW: CONTRACTS CATCH UP. A FEW OFFICES STILL ARGUE THE FLAG COUNT.",
+    passNow: puertoYes,
+    passLater: (s) => { hit(allPowers(s), "prosperity", 3); if (s.nations.pri) bump(s.nations.pri, "gdp", 3); },
+    rejectFx: puertoNo,
+  },
+  {
+    id: "us-wild-tariff",
+    title: "RECIPROCAL TARIFF ROUND",
+    body: "Washington posts a matching tariff schedule. Factories that compete with imports see a chance. Importers, farmers, and allied capitals start counting the cost.",
+    angle: "corporate",
+    passLine: "THE TARIFF WALL GOES UP. HOME LINES HUM. SHELF PRICES DO THE MATH.",
+    rejectLine: "RATES HOLD. TALKS STAY OPEN. THE FACTORY PUSH WAITS.",
+    regretLine: "TARIFF ROUND: INDUSTRY UP. PARTNERS INVOICE THE FRICTION.",
+    passNow: (s) => { if (s.nations.usa) { bump(s.nations.usa, "industry", 8); bump(s.nations.usa, "inflation", 6); bump(s.nations.usa, "trade", -6); } s.globalTrade = clamp(s.globalTrade - 4); },
+    passLater: (s) => { if (s.nations.usa) bump(s.nations.usa, "unrest", 4); },
+    rejectFx: (s, split) => { if (s.nations.usa) bump(s.nations.usa, "trade", split ? -2 : 2); },
+  },
+  {
+    id: "us-wild-nato",
+    title: "ALLIANCE SPENDING CLOCK",
+    body: "Washington asks NATO capitals to raise defense spending on a short clock. Some can move money this year. Others say the timeline breaks their budgets.",
+    angle: "historic",
+    passLine: "THE CLOCK STARTS. READINESS RISES. A FEW ALLIED CABINETS GO QUIET.",
+    rejectLine: "THE OLD PLEDGE STANDS. TRUST HOLDS. THE BURDEN STAYS UNEVEN.",
+    regretLine: "SPENDING CLOCK: MORE STEEL. LESS PATIENCE IN THE SMALLER CAPITALS.",
+    passNow: (s) => { hit(allPowers(s), "readiness", 6); hit(allPowers(s), "militarySpend", 5); leanShift(s, -3); },
+    passLater: (s) => { s.tension = clamp(s.tension + 3); },
+    rejectFx: (s) => { leanShift(s, 2); },
+  },
+  {
+    id: "us-wild-arctic",
+    title: "ARCTIC MINERALS AND RADAR",
+    body: "Washington opens a bid for Arctic minerals, ports, and radar, with Greenland on the map. The resources are real. Copenhagen and Nuuk want a say.",
+    angle: "tech",
+    passLine: "THE NORTHERN BID LANDS. ORE AND RADAR MOVE. NORDIC PARTNERS ASK WHO SIGNED.",
+    rejectLine: "THE CURRENT TALKS STAND. THE RACE CONTINUES WITHOUT A NEW FLAG.",
+    regretLine: "ARCTIC BID: RARE EARTHS UP. A COLD ALLY SENDS A COLDER NOTE.",
+    passNow: (s) => { if (s.nations.usa) { bump(s.nations.usa, "rareEarths", 8); bump(s.nations.usa, "energy", 5); } leanShift(s, -4); },
+    passLater: (s) => { if (s.nations.usa) bump(s.nations.usa, "space", 3); },
+    rejectFx: (s) => { leanShift(s, 2); },
+  },
+  {
+    id: "us-wild-canal",
+    title: "CANAL TRANSIT TERMS",
+    body: "Washington wants firmer terms on Panama Canal transit, fees, and who runs the ports. Faster passage helps fleets and cargo. Panama treats the canal as a sovereign asset.",
+    angle: "corporate",
+    passLine: "THE CANAL TERMS TIGHTEN. HULLS MOVE FASTER. PANAMA SENDS A LAWYER.",
+    rejectLine: "CURRENT TRANSIT RULES STAND. THE BILL STAYS AS IS.",
+    regretLine: "CANAL TERMS: TRADE UP. A SOVEREIGN PARTNER KEEPS THE RECEIPT.",
+    passNow: (s) => { if (s.nations.usa) { bump(s.nations.usa, "trade", 7); bump(s.nations.usa, "naval", 4); } if (s.nations.pan) bump(s.nations.pan, "sovereignty", -5); },
+    passLater: (s) => { s.globalTrade = clamp(s.globalTrade + 3); },
+    rejectFx: (s) => { if (s.nations.usa) bump(s.nations.usa, "trade", 1); },
+  },
+  {
+    id: "us-wild-energy",
+    title: "DOMESTIC ENERGY EXPANSION",
+    body: "Washington opens more leases, pipelines, and export terminals. Cheaper fuel helps factories and fleets. Towns near the new sites want a share of the upside.",
+    angle: "maga",
+    passLine: "THE LEASES OPEN. BARRELS MOVE. THE AIR AND THE ALLIES BOTH FILE NOTES.",
+    rejectLine: "OUTPUT HOLDS. FUEL STAYS TIGHTER. THE PERMITS STAY PERMITS.",
+    regretLine: "ENERGY EXPANSION: OIL UP. A PARTNER WHO SELLS FUEL LOSES A CUSTOMER.",
+    passNow: (s) => { if (s.nations.usa) { bump(s.nations.usa, "oil", 10); bump(s.nations.usa, "energy", 8); bump(s.nations.usa, "industry", 4); } },
+    passLater: (s) => { if (s.nations.usa) bump(s.nations.usa, "unrest", 3); },
+    rejectFx: (s, split) => { if (split && s.nations.usa) bump(s.nations.usa, "energy", -2); },
+  },
+  {
+    id: "us-wild-chips",
+    title: "ADVANCED CHIP TOOL CONTROLS",
+    body: "Washington tightens licenses on the machines that print advanced chips. Allies who share the stack stay closer. Fabs that need the tools wait, or shop elsewhere.",
+    angle: "tech",
+    passLine: "THE TOOL LICENSES NARROW. THE STACK HOLDS. A RIVAL FAB STARTS A LONGER CLOCK.",
+    rejectLine: "TOOLS KEEP MOVING. THE BOTTLENECK STAYS COMMERCIAL.",
+    regretLine: "CHIP CONTROLS: SECURITY UP. A FACTORY TOWN FEELS THE LAG.",
+    passNow: (s) => { if (s.nations.usa) { bump(s.nations.usa, "chips", 6); bump(s.nations.usa, "intel", 4); } if (s.nations.prc) bump(s.nations.prc, "chips", -6); s.globalTrade = clamp(s.globalTrade - 3); },
+    passLater: (s) => { hit(allPowers(s), "industry", -2); },
+    rejectFx: (s, split) => { if (split) s.globalTrade = clamp(s.globalTrade - 2); },
+  },
+];
+
+const US_SHOWDOWN_IDS = new Set(SHOWDOWN_SPECIALS.filter((c) => c.id.startsWith("us-wild-")).map((c) => c.id));
+
 /** Existing 58-card deck stays. TODO(DELUXE-PASS-2): replace with Bible cards 1-80 word for word. Do not delete this deck until that pass. */
 export function canSpawnWildcard(state: MatchState) {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") return false;
@@ -748,6 +869,19 @@ export function pickWildcard(state: MatchState): WildcardOffer | null {
   const chance = state.shark ? 0.22 : 0.08;
   if (nextRng(state) > chance) return null;
   const used = new Set(state.wildcardFired || []);
+  const pr = SHOWDOWN_SPECIALS.find((w) => w.id === "pr-51");
+  if (pr && !used.has(pr.id) && state.nations.pri && nextRng(state) < 0.34) {
+    return { id: pr.id, title: pr.title, body: pr.body };
+  }
+  const usFired = state.usWildcardFired || 0;
+  const lastUs = state.lastUsWildcardTurn ?? -99;
+  if (usFired < 2 && state.turn - lastUs >= 6 && nextRng(state) < 0.16) {
+    const usPool = SHOWDOWN_SPECIALS.filter((w) => US_SHOWDOWN_IDS.has(w.id) && !used.has(w.id));
+    if (usPool.length) {
+      const card = usPool[Math.floor(nextRng(state) * usPool.length)];
+      return { id: card.id, title: card.title, body: card.body };
+    }
+  }
   const pool = WILDCARDS.filter((w) => !used.has(w.id));
   if (!pool.length) return null;
   const card = pool[Math.floor(nextRng(state) * pool.length)];
@@ -755,7 +889,21 @@ export function pickWildcard(state: MatchState): WildcardOffer | null {
 }
 
 export function cardById(id: string) {
-  return WILDCARDS.find((w) => w.id === id);
+  return WILDCARDS.find((w) => w.id === id) || SHOWDOWN_SPECIALS.find((w) => w.id === id);
+}
+
+export function forceWildcard(state: MatchState, id = "pr-51") {
+  const card = cardById(id) || SHOWDOWN_SPECIALS[0];
+  if (!card) return false;
+  state.wildcard = { id: card.id, title: card.title, body: card.body };
+  state.wildcardVotes = {};
+  state.wildcardTurn = state.turn;
+  return true;
+}
+
+export function wildcardWaiting(state: MatchState, playerId?: string) {
+  if (!state.wildcard || !playerId) return false;
+  return !!state.wildcardVotes?.[playerId] && !state.players.every((p) => state.wildcardVotes?.[p.id]);
 }
 
 export function publicWildcard(state: MatchState) {
@@ -768,19 +916,25 @@ export function myWildcardVote(state: MatchState, playerId?: string) {
   return state.wildcardVotes[playerId] || null;
 }
 
-export function submitWildcardVote(state: MatchState, playerId: string, vote: "yes" | "no"): { ok: boolean; error?: string; resolved?: boolean } {
+export function submitWildcardVote(state: MatchState, playerId: string, vote: "yes" | "no"): { ok: boolean; error?: string; resolved?: boolean; duplicate?: boolean } {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") return { ok: false, error: "This era has no wildcard policies." };
-  if (!state.wildcard) return { ok: false, error: "No wildcard on the table." };
   if (!state.players.some((p) => p.id === playerId)) return { ok: false, error: "Unknown player" };
+  if (!state.wildcard) {
+    if (state.lastWildcardReveal) return { ok: true, resolved: true, duplicate: true };
+    return { ok: false, error: "No wildcard on the table." };
+  }
   if (!state.wildcardVotes) state.wildcardVotes = {};
-  if (state.wildcardVotes[playerId]) return { ok: false, error: "Already voted" };
+  if (state.wildcardVotes[playerId]) {
+    if (state.wildcardVotes[playerId] === vote) return { ok: true, resolved: false, duplicate: true };
+    return { ok: false, error: "Already voted" };
+  }
   state.wildcardVotes[playerId] = vote;
   const ai = state.players.find((p) => p.isAi);
   if (ai && !state.wildcardVotes[ai.id]) {
-    const leanYes = nextRng(state) > 0.55;
+    const leanYes = state.wildcard.id === "pr-51" ? nextRng(state) > 0.28 : nextRng(state) > 0.55;
     state.wildcardVotes[ai.id] = leanYes ? "yes" : "no";
   }
-  if (state.players.every((p) => state.wildcardVotes[p.id])) {
+  if (state.players.every((p) => !!state.wildcardVotes?.[p.id])) {
     resolveWildcard(state);
     return { ok: true, resolved: true };
   }
@@ -852,6 +1006,10 @@ export function resolveWildcard(state: MatchState) {
   if (!state.wildcardFired) state.wildcardFired = [];
   state.wildcardFired.push(offer.id);
   state.lastWildcardTurn = state.turn;
+  if (US_SHOWDOWN_IDS.has(offer.id)) {
+    state.usWildcardFired = (state.usWildcardFired || 0) + 1;
+    state.lastUsWildcardTurn = state.turn;
+  }
   state.lastWildcardReveal = { title: offer.title, who, result, flavor, passed };
   state.wildcard = null;
   state.wildcardVotes = {};

@@ -104,7 +104,14 @@ let aiTurn = false;
 let spectating = false;
 let spectateSkip = false;
 let confirmFlashUntil = 0;
-let dockTab: "actions" | "market" | "gov" | null = "actions";
+let dockTab: "actions" | "market" | "intel" | null = "actions";
+let intelTab: "dossiers" | "crisis" = "dossiers";
+let dossiersOpen = false;
+let deskTab: "market" | "intel" | null = null;
+let openDossier: string | null = null;
+let wildRevealDismissed = "";
+let pendingWildVote: { vote: "yes" | "no"; clientActionId: string } | null = null;
+let wildRetrying = false;
 let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
 let pulseNation: { id: string; tone: "good" | "trade" | "diplo" | "build" | "strike" } | null = null;
 let mapPan: { x: number; y: number; vx: number; vy: number; moved: boolean } | null = null;
@@ -1005,6 +1012,7 @@ function closeActionMenus() {
   previewMove = null;
   allyPrompt = null;
   dockTab = null;
+  deskTab = null;
 }
 function coldOpenSeen() {
   try { return sessionStorage.getItem("warroom-open") === "1"; } catch { return false; }
@@ -1562,15 +1570,15 @@ function phoneDockHtml(locked: boolean) {
     : "";
   const drawer = dockTab === "market"
     ? `${marketHtml() || `<p class="muted">Market opens in modern and Open World.</p>`}`
-    : dockTab === "gov"
-      ? `${crisis}${govHtml()}${wildcardHtml()}${resentmentHtml()}`
+    : dockTab === "intel"
+      ? `${crisis}${intelHtml()}${resentmentHtml()}`
       : `${commandStripHtml("dock-command")}`;
   const open = dockTab ? "open" : "";
   return `<div class="dock ${open}" id="phoneDock">
     <div class="dock-tabs">
       <button type="button" data-dock="actions" class="${dockTab === "actions" ? "active" : ""}">ACTIONS</button>
       <button type="button" data-dock="market" class="${dockTab === "market" ? "active" : ""}">MARKET</button>
-      <button type="button" data-dock="gov" class="${dockTab === "gov" || needsCrisis() ? "active" : ""}">GOV</button>
+      <button type="button" data-dock="intel" class="${dockTab === "intel" || needsCrisis() ? "active" : ""}">INTEL</button>
       ${match?.winner ? "" : `<button type="button" class="pass-turn" id="dockPass" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
     </div>
     <div class="dock-drawer">${drawer}</div>
@@ -1620,7 +1628,17 @@ function gameScreen() {
   crisisFlip = crisisKey && crisisKey !== crisisFlipKey ? "flipin" : "";
   crisisFlipKey = crisisKey;
   if (crisisFlip) sfx("crisis");
-  if (needsCrisis() && isPhonePortrait()) dockTab = "gov";
+  if (needsCrisis() && isPhonePortrait() && dockTab !== "market" && dockTab !== "intel") dockTab = "intel";
+  if (!pendingWildVote) {
+    try {
+      const raw = JSON.parse(localStorage.getItem("warroom-wild") || "null");
+      if (raw?.code === session?.code && (raw.vote === "yes" || raw.vote === "no")) pendingWildVote = raw;
+    } catch { pendingWildVote = null; }
+  }
+  if (pendingWildVote && match.wildcard && !match.myWildcardVote && !wildRetrying) {
+    wildRetrying = true;
+    void voteWildcard(pendingWildVote.vote).finally(() => { wildRetrying = false; });
+  }
   const relation = focus.id === me.id ? "This is your country." : `${focus.name} is ${stage.label.toLowerCase()} right now.`;
   const headline = (match.headlines && match.headlines[0]) || "THE BOARD IS LISTENING.";
   const locked = ordersLocked();
@@ -1666,8 +1684,12 @@ function gameScreen() {
     <div class="deck">
     ${resentmentHtml()}
     ${govHtml()}
-    ${wildcardHtml()}
-    ${marketHtml()}
+    <div class="desk-tabs">
+      <button type="button" data-desk="market" class="${deskTab === "market" ? "active" : ""}">MARKET</button>
+      <button type="button" data-desk="intel" class="${deskTab === "intel" ? "active" : ""}">INTEL</button>
+    </div>
+    ${deskTab === "market" ? marketHtml() : ""}
+    ${deskTab === "intel" ? intelHtml() : ""}
     ${commandStripHtml()}
     <div class="endrow"><button id="statsToggle">${showStats ? "HIDE STATS" : "STATS"}</button></div>
     ${showStats ? `<div class="card focuscard" style="margin:0 12px">
@@ -1687,6 +1709,7 @@ function gameScreen() {
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
+    ${wildcardModalHtml()}
     </div>`;
   document.getElementById("leave")!.onclick = () => { extras = []; void persistSolo(); saveSession(null); clearRoomQuery(); titleScreen(); };
   document.getElementById("sfxToggle")?.addEventListener("click", () => {
@@ -1950,7 +1973,7 @@ function renderPad() {
   document.getElementById("padMore")?.remove();
   const padDeluxe = document.getElementById("padDeluxe");
   if (padDeluxe) {
-    padDeluxe.innerHTML = `${resentmentHtml()}${govHtml()}${wildcardHtml()}${marketHtml()}`;
+    padDeluxe.innerHTML = `${resentmentHtml()}${govHtml()}${intelHtml()}${marketHtml()}`;
   }
   const crisisBox = document.getElementById("padCrisis");
   if (crisisBox) {
@@ -2263,22 +2286,70 @@ function govHtml() {
   return `<div class="govbox"><button type="button" data-gov-toggle>GOV</button>${open ? `<div class="govlist">${match.govTypes.map((g: { id: string; label: string }) => `<button type="button" data-gov="${g.id}">${g.label}</button>`).join("")}</div>` : ""}</div>`;
 }
 function wildcardHtml() {
+  return wildcardModalHtml();
+}
+function wildcardModalHtml() {
   if (!match) return "";
   const reveal = match.lastWildcardReveal;
   const card = match.wildcard;
-  const revealHtml = reveal ? `<div class="reveal"><b>TABLE REVEAL</b><p>${reveal.title}</p><p>${reveal.who}</p><p>${reveal.result}</p></div>` : "";
-  if (!card) return revealHtml;
+  const revealKey = reveal ? `${reveal.title}|${reveal.who}|${reveal.result}` : "";
+  const showReveal = reveal && wildRevealDismissed !== revealKey;
+  if (!card && !showReveal) return "";
+  if (showReveal && !card) {
+    return `<div class="wild-modal" role="dialog" aria-label="Wildcard table reveal">
+      <div class="wild-card reveal">
+        <p class="muted">TABLE REVEAL</p>
+        <h3>${reveal.title}</h3>
+        <p class="wild-who">${reveal.who}</p>
+        <p><b>${reveal.result}</b></p>
+        <p>${reveal.flavor || ""}</p>
+        <button type="button" class="primary" data-wild-close>BACK TO THE TABLE</button>
+      </div>
+    </div>`;
+  }
+  if (!card) return "";
   const voted = match.myWildcardVote;
-  return `${revealHtml}<div class="wildcard"><p class="muted">WILDCARD</p><h3>${card.title}</h3><p>${card.body}</p>${voted ? `<b>YOUR VOTE: ${String(voted).toUpperCase()}</b>` : `<div class="ally-btns"><button type="button" data-wild="yes">YES</button><button type="button" data-wild="no">NO</button></div>`}</div>`;
+  const waiting = match.wildcardWaiting || (voted && match.mode === "mp");
+  return `<div class="wild-modal" role="dialog" aria-label="Wildcard showdown">
+    <div class="wild-card wildcard">
+      <p class="muted">WILDCARD SHOWDOWN</p>
+      <h3>${card.title}</h3>
+      <p>${card.body}</p>
+      ${voted
+        ? `<b>${waiting ? "SEALED — WAITING FOR THE TABLE" : `YOUR VOTE: ${String(voted).toUpperCase()}`}</b>`
+        : `<div class="ally-btns"><button type="button" data-wild="yes">YES</button><button type="button" data-wild="no">NO</button></div>`}
+    </div>
+  </div>`;
+}
+function intelHtml() {
+  if (!match || (match.era !== "modern" && match.era !== "openworld")) {
+    return `<div class="intelbox"><b>INTEL</b><p class="muted">Dossiers open in modern and Open World.</p></div>`;
+  }
+  const pack = match.dossiers || { unlocked: [], locked: 15 };
+  const open = (pack.unlocked || []).filter((d: any) => !d.resolved);
+  const active = open.find((d: any) => d.id === openDossier) || null;
+  const phone = isPhonePortrait();
+  const showFiles = !phone || dossiersOpen || !!active;
+  const visible = phone ? open.slice(0, 4) : open;
+  const list = visible.map((d: any) => `<button type="button" class="dossier-row" data-dossier="${d.id}"><b>${d.title}</b></button>`).join("");
+  const detail = active
+    ? `<div class="dossier-card"><p class="muted">SPY DOSSIER</p><h3>${active.title}</h3><p>${active.body}</p><div class="actions">${active.choices.map((c: any) => `<button type="button" class="action" data-dossier-choice="${c.id}" data-dossier-id="${active.id}"><b>${c.label}</b><span class="levers">${c.hint}</span></button>`).join("")}</div></div>`
+    : `<p class="muted">${open.length ? "Pick a file." : "No open files. Run SPY or raise intel to unlock more."} ${pack.locked ? `${pack.locked} still sealed.` : ""}</p>`;
+  return `<div class="intelbox">
+    <div class="intel-tabs"><button type="button" data-intel-tab="dossiers" class="${intelTab === "dossiers" ? "active" : ""}">DOSSIERS</button>${govHtml()}</div>
+    ${showFiles ? `<div class="dossier-list">${list}</div>${detail}` : `<p class="muted">${open.length} files ready. ${pack.locked ? `${pack.locked} still sealed.` : ""}</p>`}
+  </div>`;
 }
 function marketHtml() {
   const market = match?.market;
   if (!market || (match.era !== "modern" && match.era !== "openworld")) return "";
-  const rows = (market.commodities || []).map((c: { id: string; label: string; price: number }) =>
-    `<span class="lot"><b>${c.label}</b> ${c.price}<button type="button" data-arb="buy:${c.id}">BUY</button><button type="button" data-arb="sell:${c.id}">SELL</button><button type="button" data-arb="shadow:${c.id}">SHADOW</button></span>`
+  const event = market.lastEvent
+    ? `<div class="market-event"><b>${market.lastEvent.title}</b><span>${market.lastEvent.body}</span></div>`
+    : `<div class="market-event"><b>DESK OPEN</b><span>Six strategic lots. Prices swing with sanctions and shocks.</span></div>`;
+  const rows = (market.commodities || []).map((c: { id: string; label: string; price: number; held?: number }) =>
+    `<div class="lot"><b>${c.label}</b><span>${c.price}</span><i>HELD ${c.held || 0}</i><button type="button" data-arb="buy:${c.id}">BUY LOW</button><button type="button" data-arb="sell:${c.id}">SELL HIGH</button><button type="button" data-arb="shadow:${c.id}">SHADOW SHIPMENT</button></div>`
   ).join("");
-  const counters = (market.counters || []).map((c: { id: string; label: string }) => `<button type="button" data-counter="${c.id}">${c.label}</button>`).join("");
-  return `<div class="market"><b>BLACK MARKET</b><div class="market-row">${rows}</div><div class="market-row">${counters}</div></div>`;
+  return `<div class="market"><b>ARBITRAGE DESK</b>${event}<div class="market-lots">${rows}</div></div>`;
 }
 function bindDeluxe() {
   document.querySelectorAll("[data-gov-toggle]").forEach((b) => b.addEventListener("click", () => {
@@ -2295,11 +2366,37 @@ function bindDeluxe() {
   document.querySelectorAll("[data-wild]").forEach((b) => b.addEventListener("click", () => {
     void voteWildcard((b as HTMLElement).dataset.wild === "yes" ? "yes" : "no");
   }));
+  document.querySelectorAll("[data-wild-close]").forEach((b) => b.addEventListener("click", () => {
+    const reveal = match?.lastWildcardReveal;
+    wildRevealDismissed = reveal ? `${reveal.title}|${reveal.who}|${reveal.result}` : "x";
+    sfx("tap");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-desk]").forEach((b) => b.addEventListener("click", () => {
+    const next = ((b as HTMLElement).dataset.desk as typeof deskTab) || null;
+    deskTab = deskTab === next ? null : next;
+    sfx("tap");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-intel-tab]").forEach((b) => b.addEventListener("click", () => {
+    intelTab = "dossiers";
+    dossiersOpen = true;
+    sfx("tap");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-dossier]").forEach((b) => b.addEventListener("click", () => {
+    openDossier = (b as HTMLElement).dataset.dossier || null;
+    sfx("card");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-dossier-choice]").forEach((b) => b.addEventListener("click", () => {
+    const cardId = (b as HTMLElement).dataset.dossierId || "";
+    const choiceId = (b as HTMLElement).dataset.dossierChoice || "";
+    void playDossier(cardId, choiceId);
+  }));
   document.querySelectorAll("[data-arb]").forEach((b) => b.addEventListener("click", () => {
     const choiceId = (b as HTMLElement).dataset.arb || "";
-    extras = [...extras.filter((o) => o.type !== "arb"), { type: "arb", choiceId, label: `MARKET ${choiceId}` }];
-    sfx("coin");
-    gameScreen();
+    void tradeDesk(choiceId);
   }));
   document.querySelectorAll("[data-counter]").forEach((b) => b.addEventListener("click", () => {
     const choiceId = (b as HTMLElement).dataset.counter || "";
@@ -2308,11 +2405,44 @@ function bindDeluxe() {
     gameScreen();
   }));
 }
+function flashDeltas(rows?: { nationId: string; text: string; good: boolean }[]) {
+  if (!rows?.length) return;
+  livePops = rows.map((r) => ({ id: r.nationId, text: r.text, good: r.good }));
+}
 async function voteWildcard(vote: "yes" | "no") {
   if (!session) return;
+  const clientActionId = pendingWildVote?.clientActionId || newId();
+  pendingWildVote = { vote, clientActionId };
+  try { localStorage.setItem("warroom-wild", JSON.stringify({ code: session.code, vote, clientActionId })); } catch { /* ignore */ }
   try {
-    match = await api(`/api/rooms/${session.code}/wildcard`, { method: "POST", body: JSON.stringify({ vote }) });
+    match = await api(`/api/rooms/${session.code}/wildcard`, { method: "POST", body: JSON.stringify({ vote, clientActionId, token: session.token }) });
+    pendingWildVote = null;
+    try { localStorage.removeItem("warroom-wild"); } catch { /* ignore */ }
     sfx("card");
+    gameScreen();
+  } catch (err: any) { boardNote = err.message; gameScreen(); }
+}
+async function tradeDesk(choiceId: string) {
+  if (!session) return;
+  try {
+    const before = youNation()?.gold;
+    match = await api(`/api/rooms/${session.code}/market`, { method: "POST", body: JSON.stringify({ choiceId, clientActionId: newId(), token: session.token }) });
+    const after = youNation()?.gold;
+    const bust = (match.log || []).slice(-1)[0]?.kind === "scandal" || /BUSTED/.test((match.headlines || [])[0] || "");
+    sfx(bust ? "alert" : "coin");
+    if (typeof before === "number" && typeof after === "number" && before !== after) {
+      flashDeltas([{ nationId: youNation()?.id, text: `GOLD ${after - before > 0 ? "+" : ""}${Math.round(after - before)}`, good: after >= before }]);
+    }
+    gameScreen();
+  } catch (err: any) { boardNote = err.message; sfx("alert"); gameScreen(); }
+}
+async function playDossier(cardId: string, choiceId: string) {
+  if (!session) return;
+  try {
+    match = await api(`/api/rooms/${session.code}/dossier`, { method: "POST", body: JSON.stringify({ cardId, choiceId, clientActionId: newId(), token: session.token }) });
+    openDossier = null;
+    flashDeltas(match.lastDossierDelta);
+    sfx("stealth");
     gameScreen();
   } catch (err: any) { boardNote = err.message; gameScreen(); }
 }
@@ -2359,7 +2489,7 @@ function recapScreen() {
   app.innerHTML = `
     <div class="newsflash">
     ${sharkBannerHtml()}
-    ${wildcardHtml()}
+    ${wildcardModalHtml()}
     <div class="top"><div class="brand">WARROOM</div><div class="you">${nationMarks(youNation().id, 28, 18, 28)} YOU ARE ${displayName(youNation().id)} · ${leaderName(youNation().id, eraNow())}</div></div>
     <div class="screen">
       <div class="card">
@@ -2581,6 +2711,12 @@ async function refresh() {
       next.rivalJoined !== match.rivalJoined ||
       next.crisis?.id !== match.crisis?.id ||
       !!next.winner !== !!match.winner ||
+      next.wildcard?.id !== match.wildcard?.id ||
+      next.myWildcardVote !== match.myWildcardVote ||
+      !!next.wildcardWaiting !== !!match.wildcardWaiting ||
+      JSON.stringify(next.lastWildcardReveal || null) !== JSON.stringify(match.lastWildcardReveal || null) ||
+      JSON.stringify(next.market?.prices || null) !== JSON.stringify(match.market?.prices || null) ||
+      JSON.stringify(next.dossiers || null) !== JSON.stringify(match.dossiers || null) ||
       (next.stateVersion || 0) > (match.stateVersion || 0);
     match = next;
     if (screen === "game" && changed) gameScreen();

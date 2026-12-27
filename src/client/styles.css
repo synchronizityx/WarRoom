@@ -163,14 +163,33 @@ body.darkwar .hud b { border-color: #ff8a96; }
 .army-chips .chip.down { border-color: #ff5a5a; color: #ffd0d0; }
 .casualty-float { font-weight: 900; color: #ffe08a; letter-spacing: .03em; }
 .hover-tip .flag { width: 36px; height: 24px; }
-.resent, .wildcard, .market, .govbox, .reveal { margin: 0 8px 6px; padding: 6px 8px; border: 2px solid #d4b45a; border-radius: 12px; background: #101826; }
-.market-row, .govlist { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.market .lot { display: inline-flex; gap: 4px; align-items: center; }
-.market button, .govlist button, .govbox button { min-height: 44px; padding: 6px 8px; font-size: 12px; }
-.wildcard h3, .reveal p { margin: 0 0 4px; font-size: 14px; }
-.wildcard p { margin: 0 0 6px; font-size: 12px; max-height: 2.8em; overflow: hidden; }
-.market { min-height: 96px; max-height: 148px; overflow: auto; font-size: 12px; flex: 0 0 auto; }
-.govbox, .wildcard, .resent, .reveal { flex: 0 0 auto; }
+.resent, .wildcard, .market, .govbox, .reveal, .intelbox { margin: 0 8px 6px; padding: 6px 8px; border: 2px solid #d4b45a; border-radius: 12px; background: #101826; }
+.market-row, .govlist, .intel-tabs, .desk-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.desk-tabs { margin: 0 8px 6px; }
+.desk-tabs button, .intel-tabs button { min-height: 44px; padding: 6px 10px; font-weight: 900; }
+.desk-tabs button.active, .intel-tabs button.active { outline: 2px solid #ffe08a; }
+.market .lot { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; align-items: center; margin: 0 0 6px; }
+.market .lot button, .market button, .govlist button, .govbox button, .intelbox button, .wild-card button { min-height: 44px; padding: 6px 8px; font-size: 12px; }
+.market-lots { display: grid; gap: 4px; }
+.market-event { margin: 4px 0 8px; font-size: 12px; }
+.market-event span { display: block; color: #c9d6ea; }
+.wildcard h3, .reveal p, .wild-card h3 { margin: 0 0 4px; font-size: 16px; }
+.wildcard p, .wild-card p { margin: 0 0 6px; font-size: 13px; }
+.market { max-height: 42dvh; overflow: auto; font-size: 12px; flex: 0 0 auto; }
+.govbox, .wildcard, .resent, .reveal, .intelbox { flex: 0 0 auto; }
+.dossier-list { display: grid; gap: 4px; margin: 6px 0; max-height: 168px; overflow: auto; }
+.dossier-row { text-align: left; }
+.wild-modal {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+  background: rgba(4, 8, 16, .74); padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.wild-card {
+  width: min(440px, 94vw); max-height: min(78dvh, 640px); overflow: auto;
+  padding: 14px; border: 3px solid #d4b45a; border-radius: 16px; background: #101826;
+}
+.wild-card .ally-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wild-card .ally-btns button { min-height: 52px; font-size: 18px; font-weight: 900; }
+.wild-who { font-weight: 900; letter-spacing: .03em; }
 .pulse { pointer-events: none; }
 
 .title-stage {
@@ -881,13 +900,18 @@ body.phone.ingame .dock-tabs button, body.phone.ingame .dock .pass-turn {
   min-height: 48px; text-align: center; font-weight: 900; letter-spacing: .04em;
 }
 body.phone.ingame .dock-drawer {
-  display: none; max-height: 38dvh; overflow: auto; padding: 4px 0;
+  display: none; max-height: 34dvh; overflow: auto; padding: 4px 0;
 }
+body.phone.ingame .dock .crisiscard .actions { grid-template-columns: 1fr; }
+body.phone.ingame .dock .crisiscard .action { min-height: 44px; }
 body.phone.ingame .dock.open .dock-drawer { display: block; }
 body.phone.ingame .dock .verbbar, body.phone.ingame .dock .pad-actions { margin: 0; }
 body.phone.ingame .dock .crisiscard { margin: 0; padding: 8px; }
 body.phone.ingame .dock .crisiscard .dilemma, body.phone.ingame .dock .crisiscard .action span { display: none; }
 body.phone.ingame .dock .crisiscard .actions { grid-template-columns: 1fr; }
-body.phone.ingame .dock .market, body.phone.ingame .dock .govbox, body.phone.ingame .dock .wildcard { margin: 0 0 6px; max-height: none; }
+body.phone.ingame .dock .market, body.phone.ingame .dock .govbox, body.phone.ingame .dock .wildcard, body.phone.ingame .dock .intelbox { margin: 0 0 6px; max-height: none; }
+body.phone.ingame .dock .market .lot { grid-template-columns: 1fr 1fr; }
+body.phone.ingame .dock .market .lot b, body.phone.ingame .dock .market .lot span, body.phone.ingame .dock .market .lot i { grid-column: span 1; }
+body.phone.ingame .wild-card { width: min(360px, 94vw); }
 body.menu #app { overflow: auto; }
 body.menu .title-stage { padding-bottom: max(12px, env(safe-area-inset-bottom)); }

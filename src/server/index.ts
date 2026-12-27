@@ -14,8 +14,10 @@ import {
   publicView,
   resetMatch,
   scenarioPool,
+  resolveDossier,
   submitOrders,
   submitWildcardVote,
+  tradeMarket,
   whyChain,
   type Difficulty,
   type EraId,
@@ -354,13 +356,60 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers["x-warroom-token"] as string) || body.token;
       const seat = seatFrom(room, tok);
       if (!seat) return json(res, 401, { error: "Bad token" });
+      const dup = findAction(room.actions || [], body.clientActionId);
+      if (dup) return json(res, 200, dup.result);
       const vote = body.vote === "yes" ? "yes" : "no";
       const result = submitWildcardVote(room.state, seat, vote);
       if (!result.ok) return json(res, 400, result);
+      room.stateVersion = (room.stateVersion || 1) + 1;
       saveRoom(room);
       broadcast(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
-      json(res, 200, viewOf(room, you));
+      const view = viewOf(room, you);
+      if (body.clientActionId) room.actions = rememberAction(room.actions || [], { clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+      json(res, 200, view);
+      return;
+    }
+    const market = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/market$/i);
+    if (market && req.method === "POST") {
+      const room = rooms.get(market[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      const dup = findAction(room.actions || [], body.clientActionId);
+      if (dup) return json(res, 200, dup.result);
+      const result = tradeMarket(room.state, seat, String(body.choiceId || ""));
+      if (!result.ok) return json(res, 400, result);
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      saveRoom(room);
+      broadcast(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const view = viewOf(room, you);
+      if (body.clientActionId) room.actions = rememberAction(room.actions || [], { clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+      json(res, 200, view);
+      return;
+    }
+    const dossier = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/dossier$/i);
+    if (dossier && req.method === "POST") {
+      const room = rooms.get(dossier[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      const dup = findAction(room.actions || [], body.clientActionId);
+      if (dup) return json(res, 200, dup.result);
+      const result = resolveDossier(room.state, seat, String(body.cardId || ""), String(body.choiceId || ""));
+      if (!result.ok) return json(res, 400, result);
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      saveRoom(room);
+      broadcast(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const view = viewOf(room, you);
+      if (body.clientActionId) room.actions = rememberAction(room.actions || [], { clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+      json(res, 200, view);
       return;
     }
     const orders = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/orders$/i);
@@ -431,13 +480,17 @@ const server = http.createServer(async (req, res) => {
     if (force && req.method === "POST") {
       const room = rooms.get(force[1].toUpperCase());
       if (!room) return json(res, 404, { error: "Room not found" });
-      if (!room.state.players[1].isAi) return json(res, 400, { error: "Attract cards are single-player only" });
       const body = await readBody(req);
+      const cardId = String(body.cardId || "");
+      const deskCard = cardId.startsWith("dossier-") || cardId === "pr-51" || cardId.startsWith("us-wild-") || cardId.startsWith("wild:");
+      if (!room.state.players[1].isAi && !deskCard) return json(res, 400, { error: "Attract cards are single-player only" });
       const tok = (req.headers["x-warroom-token"] as string) || body.token;
       const seat = seatFrom(room, tok);
       if (!seat) return json(res, 401, { error: "Bad token" });
-      if (!forceCard(room.state, String(body.cardId || ""))) return json(res, 400, { error: "Unknown card" });
+      if (!forceCard(room.state, cardId)) return json(res, 400, { error: "Unknown card" });
+      room.stateVersion = (room.stateVersion || 1) + 1;
       saveRoom(room);
+      broadcast(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
       json(res, 200, viewOf(room, you));
       return;

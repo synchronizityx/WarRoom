@@ -6,7 +6,9 @@ import {
   publicView,
   resetMatch,
   submitOrders,
+  resolveDossier,
   submitWildcardVote,
+  tradeMarket,
   type Difficulty,
   type EraId,
   type MatchState,
@@ -253,10 +255,12 @@ export class WarRoomDO extends DurableObject<Env> {
     }
 
     if (url.pathname === "/wildcard" && req.method === "POST") {
-      const body = await req.json() as { token?: string; vote?: string };
+      const body = await req.json() as { token?: string; vote?: string; clientActionId?: string };
       const tok = req.headers.get("x-warroom-token") || body.token;
       const seat = seatFrom(room, tok);
       if (!seat) return json(401, { error: "Bad token" });
+      const dup = findAction(this.actions(), body.clientActionId);
+      if (dup) return json(200, dup.result);
       const result = submitWildcardVote(room.state, seat, body.vote === "yes" ? "yes" : "no");
       if (!result.ok) return json(400, result);
       room.stateVersion += 1;
@@ -264,7 +268,47 @@ export class WarRoomDO extends DurableObject<Env> {
       await this.touchAlarm();
       this.push(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
-      return json(200, spectatorView(room, you));
+      const view = spectatorView(room, you);
+      if (body.clientActionId) this.remember({ clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+      return json(200, view);
+    }
+
+    if (url.pathname === "/market" && req.method === "POST") {
+      const body = await req.json() as { token?: string; choiceId?: string; clientActionId?: string };
+      const tok = req.headers.get("x-warroom-token") || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      const dup = findAction(this.actions(), body.clientActionId);
+      if (dup) return json(200, dup.result);
+      const result = tradeMarket(room.state, seat, String(body.choiceId || ""));
+      if (!result.ok) return json(400, result);
+      room.stateVersion += 1;
+      this.persist(room);
+      await this.touchAlarm();
+      this.push(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const view = spectatorView(room, you);
+      if (body.clientActionId) this.remember({ clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+      return json(200, view);
+    }
+
+    if (url.pathname === "/dossier" && req.method === "POST") {
+      const body = await req.json() as { token?: string; cardId?: string; choiceId?: string; clientActionId?: string };
+      const tok = req.headers.get("x-warroom-token") || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      const dup = findAction(this.actions(), body.clientActionId);
+      if (dup) return json(200, dup.result);
+      const result = resolveDossier(room.state, seat, String(body.cardId || ""), String(body.choiceId || ""));
+      if (!result.ok) return json(400, result);
+      room.stateVersion += 1;
+      this.persist(room);
+      await this.touchAlarm();
+      this.push(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const view = spectatorView(room, you);
+      if (body.clientActionId) this.remember({ clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
+      return json(200, view);
     }
 
     if (url.pathname === "/orders" && req.method === "POST") {
@@ -603,7 +647,7 @@ export default {
       }));
     }
 
-    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|reset|stream))?$/i);
+    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|market|dossier|reset|stream))?$/i);
     if (!match) return json(404, { error: "Not found" });
     const code = sanitizeRoomCode(match[1]);
     const action = match[2] || "state";

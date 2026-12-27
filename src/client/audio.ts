@@ -127,7 +127,7 @@ function noise(dur: number, gain = 0.03, delay = 0, freq = 900) {
 
 export type Sfx =
   | "tap" | "hover" | "lock" | "dark" | "light" | "confirm" | "news" | "boom" | "launch"
-  | "coin" | "ping" | "end" | "undo" | "card" | "shake" | "win" | "pip" | "crisis" | "yourturn" | "diplo" | "stealth";
+  | "coin" | "ping" | "end" | "undo" | "card" | "shake" | "win" | "pip" | "crisis" | "yourturn" | "diplo" | "stealth" | "alert";
 
 export function sfx(kind: Sfx) {
   if (kind === "hover") {
@@ -151,6 +151,11 @@ export function sfx(kind: Sfx) {
     tone(2480, 0.07, "triangle", 0.022, 0, 0.03);
     tone(1320, 0.09, "sine", 0.018, 400, 0.06);
     tone(3100, 0.05, "sine", 0.012, -200, 0.09);
+  }
+  if (kind === "alert") {
+    tone(880, 0.08, "square", 0.04);
+    tone(440, 0.12, "sawtooth", 0.03, -80, 0.07);
+    tone(220, 0.16, "triangle", 0.022, 0, 0.14);
   }
   if (kind === "diplo") {
     tone(392, 0.16, "sine", 0.034);

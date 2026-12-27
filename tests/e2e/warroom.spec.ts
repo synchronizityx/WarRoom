@@ -274,7 +274,7 @@ async function assertBoard(page: Page, mobile: boolean, size = mobile ? { width:
     expect(darkCount).toBeLessThanOrEqual(5);
     await dock.getByRole("button", { name: "MARKET" }).click();
     await expect(dock).toBeVisible();
-    await dock.getByRole("button", { name: "GOV" }).click();
+    await dock.getByRole("button", { name: "INTEL" }).click();
     await expect(dock).toBeVisible();
     await dock.getByRole("button", { name: "ACTIONS" }).click();
   } else {

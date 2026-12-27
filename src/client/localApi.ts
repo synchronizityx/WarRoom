@@ -7,7 +7,9 @@ import {
   publicView,
   resetMatch,
   scenarioPool,
+  resolveDossier,
   submitOrders,
+  tradeMarket,
 } from "../engine/resolve.ts";
 import type { Difficulty, EraId, MatchState, Mode, Order, PowerId } from "../engine/types.ts";
 import { submitWildcardVote } from "../engine/wildcards.ts";
@@ -137,6 +139,32 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
     return viewOf(room, you);
   }
 
+  const market = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/market$/i);
+  if (market && method === "POST") {
+    const room = rooms.get(market[1].toUpperCase());
+    if (!room) fail("Room not found", 404);
+    const seat = seatFrom(room, token);
+    if (!seat) fail("Bad token", 401);
+    const result = tradeMarket(room.state, seat, String(body.choiceId || ""));
+    if (!result.ok) fail(result.error || "Trade failed");
+    save();
+    const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+    return viewOf(room, you);
+  }
+
+  const dossier = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/dossier$/i);
+  if (dossier && method === "POST") {
+    const room = rooms.get(dossier[1].toUpperCase());
+    if (!room) fail("Room not found", 404);
+    const seat = seatFrom(room, token);
+    if (!seat) fail("Bad token", 401);
+    const result = resolveDossier(room.state, seat, String(body.cardId || ""), String(body.choiceId || ""));
+    if (!result.ok) fail(result.error || "Dossier failed");
+    save();
+    const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+    return viewOf(room, you);
+  }
+
   const orders = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/orders$/i);
   if (orders && method === "POST") {
     const room = rooms.get(orders[1].toUpperCase());
@@ -180,10 +208,12 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
   if (force && method === "POST") {
     const room = rooms.get(force[1].toUpperCase());
     if (!room) fail("Room not found", 404);
-    if (!room.state.players[1].isAi) fail("Attract cards are single-player only");
+    const cardId = String(body.cardId || "");
+    const deskCard = cardId.startsWith("dossier-") || cardId === "pr-51" || cardId.startsWith("us-wild-") || cardId.startsWith("wild:");
+    if (!room.state.players[1].isAi && !deskCard) fail("Attract cards are single-player only");
     const seat = seatFrom(room, token);
     if (!seat) fail("Bad token", 401);
-    if (!forceCard(room.state, String(body.cardId || ""))) fail("Unknown card");
+    if (!forceCard(room.state, cardId)) fail("Unknown card");
     save();
     const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
     return viewOf(room, you);

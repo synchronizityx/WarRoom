@@ -31,7 +31,7 @@ async function pickCrisis(page: Page) {
   if (await dock.count() && await dock.isVisible()) {
     const dockChoice = dock.locator(".crisiscard [data-choice]").first();
     if (!(await dockChoice.count()) || !(await dockChoice.isVisible())) {
-      await dock.getByRole("button", { name: "GOV" }).click();
+      await dock.getByRole("button", { name: "INTEL" }).click();
     }
   }
   const choice = page.locator(".crisiscard [data-choice]:visible").first();
