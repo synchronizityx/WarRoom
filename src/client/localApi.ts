@@ -178,6 +178,25 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
     return viewOf(room, you);
   }
 
+  const live = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/live$/i);
+  if (live && method === "POST") {
+    const room = rooms.get(live[1].toUpperCase());
+    if (!room) fail("Room not found", 404);
+    const seat = seatFrom(room, token);
+    const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+    return viewOf(room, you);
+  }
+
+  const notes = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/notes$/i);
+  if (notes && method === "GET") return { notes: [], notesVersion: 0 };
+  if (notes && method === "POST") {
+    const room = rooms.get(notes[1].toUpperCase());
+    if (!room) fail("Room not found", 404);
+    const seat = seatFrom(room, token);
+    const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+    return viewOf(room, you);
+  }
+
   const reset = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/reset$/i);
   if (reset && method === "POST") {
     const room = rooms.get(reset[1].toUpperCase());

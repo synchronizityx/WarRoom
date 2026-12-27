@@ -301,6 +301,17 @@ export function leaderName(id: string, era = "modern") {
   return leaderOf(id, era).name;
 }
 
+export function leaderHonorific(id: string, era = "modern") {
+  const info = leaderOf(id, era);
+  const key = (id || "").toLowerCase();
+  const short = key === "prc" ? "Xi"
+    : key === "sau" ? "bin Salman"
+    : key === "usa" ? "Trump"
+    : key === "can" ? "Carney"
+    : info.name.split(" ").slice(-1)[0];
+  return `${info.title} ${short}`;
+}
+
 let seq = 0;
 
 function hairPath(cut: LeaderInfo["cut"], hair: string, gender: LeaderInfo["gender"]) {

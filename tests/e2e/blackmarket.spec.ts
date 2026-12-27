@@ -21,8 +21,8 @@ async function startSp(page: Page) {
   await page.locator("#coldOpen, .wordmark, .play-online, .hud, .mode").first().waitFor({ timeout: 10000 });
   const closeReveal = page.locator("[data-wild-close]");
   if (await closeReveal.count()) await closeReveal.click();
-  if (await page.getByRole("button", { name: "Leave" }).count()) {
-    await page.getByRole("button", { name: "Leave" }).click();
+  if (await page.getByRole("button", { name: "Leave", exact: true }).count()) {
+    await page.getByRole("button", { name: "Leave", exact: true }).click();
   }
   await enterRoom(page);
   await page.getByRole("button", { name: /^WWIII/ }).click();

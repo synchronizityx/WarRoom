@@ -25,6 +25,11 @@ describe("unique vector flags", () => {
     expect(flagFingerprint("AUS")).toContain("#012169");
     expect(flagFingerprint("USA")).toContain("#3c3b6e");
     expect(flagFingerprint("ISR")).toContain("#0038b8");
+    expect(flagFingerprint("SAU")).toContain("#006c35");
+    expect(flagFingerprint("SAU")).toContain("M11 26.2");
+    expect(flagFingerprint("SAU")).not.toContain("M10 16 h40");
+    expect(flagFingerprint("IRQ")).not.toContain("IRAQ");
+    expect(flagFingerprint("EGY")).toContain("#c09300");
     expect(flagFingerprint("DEU", "ww2")).not.toBe(flagFingerprint("DEU", "modern"));
   });
 

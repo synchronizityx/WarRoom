@@ -30,6 +30,18 @@ import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../shared/hash.ts";
 import { pickIdentifyResult, rankMatches, type ProfileRecord } from "../shared/identity.ts";
 import { mergeLockers, type SaveLocker } from "../shared/saves.ts";
+import {
+  cameoHonorific,
+  clearLiveMoves,
+  maybeCameoNote,
+  pickCameoPower,
+  publicLive,
+  pushLiveMove,
+  pushNote,
+  sanitizeNote,
+  type LiveMove,
+  type RoomNote,
+} from "../shared/roomLive.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
@@ -47,6 +59,11 @@ interface Room {
   stateVersion: number;
   actions: ActionRecord[];
   resetVotes: string[];
+  liveMoves?: LiveMove[];
+  notes?: RoomNote[];
+  cameoFired?: boolean;
+  waitStartedAt?: number;
+  notesVersion?: number;
 }
 
 const rooms = new Map<string, Room>();
@@ -61,6 +78,8 @@ function loadRooms() {
       room.stateVersion = room.stateVersion || 1;
       room.actions = room.actions || [];
       room.resetVotes = room.resetVotes || [];
+      room.liveMoves = room.liveMoves || [];
+      room.notes = room.notes || [];
       if (!room.state.history) room.state.history = [];
       if (!room.state.lastOrders) room.state.lastOrders = [];
       if (room.state.heat == null) room.state.heat = room.state.era === "ww2" || room.state.era === "revwar" ? 62 : 18;
@@ -74,7 +93,7 @@ function loadRooms() {
 }
 
 function saveRoom(room: Room) {
-  const dump = { code: room.code, state: room.state, tokens: room.tokens, stateVersion: room.stateVersion, actions: room.actions, resetVotes: room.resetVotes };
+  const dump = { code: room.code, state: room.state, tokens: room.tokens, stateVersion: room.stateVersion, actions: room.actions, resetVotes: room.resetVotes, liveMoves: room.liveMoves || [], notes: room.notes || [], cameoFired: !!room.cameoFired, waitStartedAt: room.waitStartedAt || 0, notesVersion: room.notesVersion || 0 };
   fs.writeFileSync(path.join(DATA, `${room.code}.json`), JSON.stringify(dump));
 }
 
@@ -95,14 +114,30 @@ function viewOf(room: Room, you?: PowerId) {
     rivalJoined: room.state.mode !== "mp" || !!room.tokens.p2,
   }) as Record<string, unknown>;
   view.stateVersion = room.stateVersion || 1;
+  const seat = you === room.state.players[1]?.power ? "p2" : you === room.state.players[0]?.power ? "p1" : undefined;
+  Object.assign(view, publicLive(room, seat));
   if (!you) {
     view.nations = Object.values(room.state.nations).map((n) => ({ ...n, hidden: [] }));
     view.lastOrders = [];
     view.log = [];
     view.market = null;
     view.resentment = null;
+    view.rivalMoves = [];
+    view.notes = [];
   }
   return view;
+}
+
+function tickCameo(room: Room) {
+  const waiting = room.state.players.filter((p) => !room.state.submitted[p.id]);
+  const honorific = cameoHonorific(pickCameoPower(room.state.players, waiting[0]?.power), room.state.era);
+  maybeCameoNote({
+    bag: room,
+    tension: room.state.tension,
+    shark: !!room.state.shark,
+    waitingOnCount: waiting.length,
+    honorific,
+  });
 }
 
 function json(res: http.ServerResponse, status: number, body: unknown) {
@@ -307,7 +342,7 @@ const server = http.createServer(async (req, res) => {
       const roomCode = sanitizeRoomCode(body.code || "") || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });
       const t = token();
-      const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set(), stateVersion: 1, actions: [], resetVotes: [] };
+      const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set(), stateVersion: 1, actions: [], resetVotes: [], liveMoves: [], notes: [] };
       if (vsAi) room.tokens.p2 = token();
       rooms.set(roomCode, room);
       saveRoom(room);
@@ -345,7 +380,68 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers["x-warroom-token"] as string) || url.searchParams.get("token");
       const seat = seatFrom(room, tok);
       const you = seat === "p2" ? room.state.players[1].power : seat === "p1" ? room.state.players[0].power : undefined;
+      const before = room.notesVersion || 0;
+      tickCameo(room);
+      if ((room.notesVersion || 0) !== before) {
+        saveRoom(room);
+        broadcast(room);
+      }
       json(res, 200, viewOf(room, you));
+      return;
+    }
+    const live = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/live$/i);
+    if (live && req.method === "POST") {
+      const room = rooms.get(live[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      if (room.state.submitted[seat]) return json(res, 409, { error: "Already submitted" });
+      const power = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      pushLiveMove(room, {
+        seat,
+        power,
+        type: String(body.type || "grain"),
+        target: body.target,
+        label: body.label,
+        at: Date.now(),
+        n: Number(body.n || (room.liveMoves || []).filter((m) => m.seat === seat).length + 1),
+      });
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      saveRoom(room);
+      broadcast(room);
+      json(res, 200, viewOf(room, power));
+      return;
+    }
+    const notes = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/notes$/i);
+    if (notes && req.method === "GET") {
+      const room = rooms.get(notes[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const tok = (req.headers["x-warroom-token"] as string) || url.searchParams.get("token");
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      tickCameo(room);
+      saveRoom(room);
+      json(res, 200, { notes: room.notes || [], notesVersion: room.notesVersion || 0 });
+      return;
+    }
+    if (notes && req.method === "POST") {
+      const room = rooms.get(notes[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      const text = sanitizeNote(body.text || "");
+      if (!text) return json(res, 400, { error: "Empty note" });
+      const power = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const name = seat === "p2" ? room.state.players[1].name : room.state.players[0].name;
+      pushNote(room, { id: newId(), from: seat, name: name || power, text, at: Date.now(), kind: "player" });
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      saveRoom(room);
+      broadcast(room);
+      json(res, 200, viewOf(room, power));
       return;
     }
     const wildcard = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/wildcard$/i);
@@ -427,6 +523,15 @@ const server = http.createServer(async (req, res) => {
       }
       const result = submitOrders(room.state, seat, (body.orders || []) as Order[]);
       if (!result.ok) return json(res, result.error === "Already submitted" ? 409 : 400, result);
+      const power = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      (body.orders || []).forEach((o: Order, i: number) => {
+        pushLiveMove(room, { seat, power, type: o.type, target: o.target, label: o.label, at: Date.now(), n: i + 1 });
+      });
+      if (!room.state.players.every((p) => room.state.submitted[p.id])) room.waitStartedAt = room.waitStartedAt || Date.now();
+      else {
+        clearLiveMoves(room);
+        pushNote(room, { id: newId(), from: "server", name: "WAR ROOM", text: `Turn ${Math.max(1, room.state.turn - 1)} resolved.`, at: Date.now(), kind: "event" });
+      }
       room.stateVersion = (room.stateVersion || 1) + 1;
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
       const view = viewOf(room, you);
@@ -454,6 +559,10 @@ const server = http.createServer(async (req, res) => {
       room.state = resetMatch(room.state);
       room.stateVersion = (room.stateVersion || 1) + 1;
       room.resetVotes = [];
+      clearLiveMoves(room);
+      room.cameoFired = false;
+      room.notes = [];
+      room.notesVersion = 0;
       saveRoom(room);
       broadcast(room);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;

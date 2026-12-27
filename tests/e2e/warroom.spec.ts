@@ -19,8 +19,8 @@ async function enterRoom(page: Page) {
 async function startSp(page: Page) {
   await page.goto("/");
   await page.locator("#coldOpen, .wordmark, .play-online, .hud").first().waitFor({ timeout: 10000 });
-  if (await page.getByRole("button", { name: "Leave" }).count()) {
-    await page.getByRole("button", { name: "Leave" }).click();
+  if (await page.getByRole("button", { name: "Leave", exact: true }).count()) {
+    await page.getByRole("button", { name: "Leave", exact: true }).click();
   }
   await enterRoom(page);
   await page.getByRole("button", { name: /^WWIII/ }).click();
@@ -198,7 +198,7 @@ test("WWII and 1776 load from the mode picker with period flags", async ({ page 
   await page.locator(".deck .command").getByRole("button", { name: "ATTACK" }).click();
   await expect(page.locator(".deck .command").getByRole("button", { name: "SEND TROOPS" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Leave" }).click();
+  await page.getByRole("button", { name: "Leave", exact: true }).click();
   await enterRoom(page);
   await page.getByRole("button", { name: /Revolution \(1776\)/ }).click();
   await page.getByRole("button", { name: "Choose Country" }).click();
@@ -258,7 +258,7 @@ async function assertBoard(page: Page, mobile: boolean, size = mobile ? { width:
     const dock = page.locator("#phoneDock");
     await expect(dock).toBeVisible();
     await expect(page.getByRole("button", { name: "MUTE" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Leave" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Leave", exact: true })).toBeVisible();
     await expect(page.locator(".action-pips").first()).toBeVisible();
     await pickCrisis(page);
     await dock.getByRole("button", { name: "ACTIONS" }).click();
@@ -403,7 +403,18 @@ test.skip("first-time multiplayer loop needs no tutorial", async ({ browser }) =
   await p2.close();
 });
 
+async function dismissWildcard(page: Page) {
+  const modal = page.locator(".wild-modal");
+  try { await modal.waitFor({ state: "visible", timeout: 700 }); } catch { return; }
+  const vote = page.locator("[data-wild='no']");
+  if (await vote.count()) await vote.click();
+  const close = page.locator("[data-wild-close]");
+  try { await close.waitFor({ state: "visible", timeout: 2500 }); await close.click(); } catch { /* vote sealed without a local reveal */ }
+  try { await expect(modal).toHaveCount(0, { timeout: 2500 }); } catch { /* reveal can linger until the next poll */ }
+}
+
 async function playTurn(page: Page, mobile: boolean) {
+  await dismissWildcard(page);
   await pickCrisis(page);
   if (mobile) {
     await page.locator("#phoneDock").getByRole("button", { name: "ACTIONS" }).click();
@@ -424,8 +435,10 @@ async function playTurn(page: Page, mobile: boolean) {
   const news = page.getByText("BREAKING NEWS");
   try {
     await news.waitFor({ state: "visible", timeout: 8000 });
+    await dismissWildcard(page);
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* clash turns return straight to the map */ }
+  await dismissWildcard(page);
   await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
 }
 

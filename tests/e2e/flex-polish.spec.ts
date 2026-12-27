@@ -19,8 +19,8 @@ async function enterRoom(page: Page) {
 async function startSp(page: Page) {
   await page.goto("/");
   await page.locator("#coldOpen, .wordmark, .play-online, .hud").first().waitFor({ timeout: 10000 });
-  if (await page.getByRole("button", { name: "Leave" }).count()) {
-    await page.getByRole("button", { name: "Leave" }).click();
+  if (await page.getByRole("button", { name: "Leave", exact: true }).count()) {
+    await page.getByRole("button", { name: "Leave", exact: true }).click();
   }
   await enterRoom(page);
   await page.getByRole("button", { name: /^WWIII/ }).click();
@@ -158,7 +158,7 @@ test("flex polish: units, forecast clash, ticker, tracks, online turn", async ({
   await a.locator(".deck .command").getByRole("button", { name: "DEAL", exact: true }).click();
   await a.locator(".deck .command").getByRole("button", { name: "MAKE DEAL" }).click();
   await a.getByRole("button", { name: "PASS TURN" }).click();
-  await expect(a.locator("#stateBanner")).toContainText("WAITING FOR OPPONENT");
+  await expect(a.locator("#stateBanner")).toContainText(/WAITING FOR OPPONENT|WATCHING OPPONENT TURN/);
   await b.locator(".deck .command").getByRole("button", { name: "DEAL", exact: true }).click();
   await b.locator(".deck .command").getByRole("button", { name: "MAKE DEAL" }).click();
   await b.getByRole("button", { name: "PASS TURN" }).click();

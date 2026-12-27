@@ -20,6 +20,18 @@ import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../src/shared/hash.ts";
 import { pickIdentifyResult, rankMatches, type ProfileRecord } from "../src/shared/identity.ts";
 import { mergeLockers, type SaveLocker, type SaveSlot } from "../src/shared/saves.ts";
+import {
+  cameoHonorific,
+  clearLiveMoves,
+  maybeCameoNote,
+  pickCameoPower,
+  publicLive,
+  pushLiveMove,
+  pushNote,
+  sanitizeNote,
+  type LiveMove,
+  type RoomNote,
+} from "../src/shared/roomLive.ts";
 
 interface Env {
   ROOMS: DurableObjectNamespace;
@@ -36,6 +48,11 @@ interface RoomDump {
   resetVotes: string[];
   createdAt: number;
   updatedAt: number;
+  liveMoves?: LiveMove[];
+  notes?: RoomNote[];
+  cameoFired?: boolean;
+  waitStartedAt?: number;
+  notesVersion?: number;
 }
 
 const CORS = {
@@ -66,6 +83,8 @@ function spectatorView(room: RoomDump, you?: PowerId) {
     rivalJoined: room.state.mode !== "mp" || !!room.tokens.p2,
   }) as Record<string, unknown>;
   view.stateVersion = room.stateVersion;
+  const seat = you === room.state.players[1]?.power ? "p2" : you === room.state.players[0]?.power ? "p1" : undefined;
+  Object.assign(view, publicLive(room, seat));
   if (!you) {
     view.nations = (room.state ? Object.values(room.state.nations) : []).map((n) => ({ ...n, hidden: [] }));
     view.lastOrders = [];
@@ -74,8 +93,22 @@ function spectatorView(room: RoomDump, you?: PowerId) {
     view.resentment = null;
     view.myWildcardVote = null;
     view.crisis = room.state.crisis ? { id: "public", title: "Crisis in play", body: "", choices: [] } : null;
+    view.rivalMoves = [];
+    view.notes = [];
   }
   return view;
+}
+
+function tickCameo(room: RoomDump) {
+  const waiting = room.state.players.filter((p) => !room.state.submitted[p.id]);
+  const honorific = cameoHonorific(pickCameoPower(room.state.players, waiting[0]?.power), room.state.era);
+  maybeCameoNote({
+    bag: room,
+    tension: room.state.tension,
+    shark: !!room.state.shark,
+    waitingOnCount: waiting.length,
+    honorific,
+  });
 }
 
 async function networkSignature(req: Request): Promise<string> {
@@ -251,7 +284,60 @@ export class WarRoomDO extends DurableObject<Env> {
       const tok = req.headers.get("x-warroom-token") || url.searchParams.get("token");
       const seat = seatFrom(room, tok);
       const you = seat === "p2" ? room.state.players[1].power : seat === "p1" ? room.state.players[0].power : undefined;
+      const before = room.notesVersion || 0;
+      tickCameo(room);
+      if ((room.notesVersion || 0) !== before) {
+        this.persist(room);
+        this.push(room);
+      }
       return json(200, spectatorView(room, you));
+    }
+
+    if (url.pathname === "/live" && req.method === "POST") {
+      const body = await req.json() as { token?: string; type?: string; target?: string; label?: string; n?: number };
+      const tok = req.headers.get("x-warroom-token") || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      if (room.state.submitted[seat]) return json(409, { error: "Already submitted" });
+      const power = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      pushLiveMove(room, {
+        seat,
+        power,
+        type: String(body.type || "grain"),
+        target: body.target,
+        label: body.label,
+        at: Date.now(),
+        n: Number(body.n || (room.liveMoves || []).filter((m) => m.seat === seat).length + 1),
+      });
+      room.stateVersion += 1;
+      this.persist(room);
+      this.push(room);
+      return json(200, spectatorView(room, power));
+    }
+
+    if (url.pathname === "/notes" && req.method === "GET") {
+      const tok = req.headers.get("x-warroom-token") || url.searchParams.get("token");
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      tickCameo(room);
+      this.persist(room);
+      return json(200, { notes: room.notes || [], notesVersion: room.notesVersion || 0 });
+    }
+
+    if (url.pathname === "/notes" && req.method === "POST") {
+      const body = await req.json() as { token?: string; text?: string };
+      const tok = req.headers.get("x-warroom-token") || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      const text = sanitizeNote(body.text || "");
+      if (!text) return json(400, { error: "Empty note" });
+      const power = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      const name = seat === "p2" ? room.state.players[1].name : room.state.players[0].name;
+      pushNote(room, { id: newId(), from: seat, name: name || power, text, at: Date.now(), kind: "player" });
+      room.stateVersion += 1;
+      this.persist(room);
+      this.push(room);
+      return json(200, spectatorView(room, power));
     }
 
     if (url.pathname === "/wildcard" && req.method === "POST") {
@@ -323,6 +409,16 @@ export class WarRoomDO extends DurableObject<Env> {
       }
       const result = submitOrders(room.state, seat, (body.orders || []) as Order[]);
       const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      if (result.ok) {
+        (body.orders || []).forEach((o, i) => {
+          pushLiveMove(room, { seat, power: you, type: o.type, target: o.target, label: o.label, at: Date.now(), n: i + 1 });
+        });
+        if (!room.state.players.every((p) => room.state.submitted[p.id])) room.waitStartedAt = room.waitStartedAt || Date.now();
+        else {
+          clearLiveMoves(room);
+          pushNote(room, { id: newId(), from: "server", name: "WAR ROOM", text: `Turn ${Math.max(1, room.state.turn - 1)} resolved.`, at: Date.now(), kind: "event" });
+        }
+      }
       if (!result.ok) {
         if (result.error === "Already submitted" && body.clientActionId) {
           const view = spectatorView(room, you);
@@ -356,6 +452,10 @@ export class WarRoomDO extends DurableObject<Env> {
       room.state = resetMatch(room.state);
       room.stateVersion += 1;
       room.resetVotes = [];
+      clearLiveMoves(room);
+      room.cameoFired = false;
+      room.notes = [];
+      room.notesVersion = 0;
       this.persist(room);
       await this.touchAlarm();
       this.push(room);
@@ -647,7 +747,7 @@ export default {
       }));
     }
 
-    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|market|dossier|reset|stream))?$/i);
+    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|market|dossier|reset|stream|live|notes))?$/i);
     if (!match) return json(404, { error: "Not found" });
     const code = sanitizeRoomCode(match[1]);
     const action = match[2] || "state";

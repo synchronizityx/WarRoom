@@ -112,7 +112,7 @@ test("online deluxe gate: live turns, lock reload, solo autosave, globe", async 
   try { await skip.waitFor({ state: "visible", timeout: 4000 }); await skip.click(); } catch { /* already resolved */ }
   const news = s.getByText("BREAKING NEWS");
   try { await news.waitFor({ state: "visible", timeout: 8000 }); await s.getByRole("button", { name: "NEXT TURN" }).click(); } catch { /* clash path */ }
-  await s.getByRole("button", { name: "Leave" }).click();
+  await s.getByRole("button", { name: "Leave", exact: true }).click();
   await s.reload();
   await enterRoom(s);
   await expect(s.getByRole("button", { name: "CONTINUE" })).toBeVisible();

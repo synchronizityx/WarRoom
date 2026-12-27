@@ -61,7 +61,8 @@ describe("room persistence", () => {
     const peek = await fetch(base + "/api/rooms/" + created.code, {
       headers: { "x-warroom-token": joined.token },
     }).then((r) => r.json());
-    expect(JSON.stringify(peek)).not.toMatch(/TRADE|"pending"/);
+    expect(JSON.stringify(peek)).not.toMatch(/"pending"|"submitted"/);
+    expect(peek.rivalMoves?.[0]?.type).toBe("grain");
     await fetch(base + "/api/rooms/" + created.code + "/orders", {
       method: "POST",
       headers: { "content-type": "application/json", "x-warroom-token": joined.token },
@@ -119,7 +120,8 @@ describe("room persistence", () => {
     expect(sealed.ok).toBe(true);
     const hidden = await view(joined.token);
     expect(hidden.turn).toBe(1);
-    expect(JSON.stringify(hidden)).not.toMatch(/GROUND OFFENSIVE|"pending"|"submitted"/);
+    expect(JSON.stringify(hidden)).not.toMatch(/"pending"|"submitted"/);
+    expect(hidden.rivalMoves?.[0]?.type).toBe("strike");
     const reply = await post(joined.token, [{ type: "negotiate", target: "usa", label: "PEACE" }]);
     expect(reply.ok).toBe(true);
     const afterStrike = await view(created.token);

@@ -415,6 +415,14 @@ export function titleSting() {
   tone(392, 0.34, "triangle", 0.02, 0, 0.32);
 }
 
+export function mailChime() {
+  if (muted) return;
+  tone(659, 0.16, "triangle", 0.034);
+  tone(784, 0.16, "triangle", 0.032, 0, 0.14);
+  tone(988, 0.28, "sine", 0.03, 0, 0.28);
+  tone(1318, 0.22, "triangle", 0.016, 0, 0.3);
+}
+
 export function sfxForMove(type: string, pressure: boolean) {
   if (["grain", "aid", "invest", "gold", "tariff", "meds", "humaid", "raise"].includes(type)) return sfx("coin");
   if (["negotiate", "ceasefire", "cultural"].includes(type)) return sfx("diplo");
