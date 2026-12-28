@@ -1,39 +1,53 @@
-# WarRoom
+<div align="center">
 
-**Pick a nation. Read the map. Issue orders. Watch the world react.**
+# 🌍 WarRoom
 
-WarRoom is a browser-based, turn-based geopolitical strategy game presented like a war-room broadcast. Select a country, choose how you will move, pass the turn, and deal with what the world does next.
+### Pick a nation. Read the map. Issue orders. Watch the world react.
 
-## How it plays
+[![Status](https://img.shields.io/badge/status-v0.1.0%20active%20development-f59e0b?style=for-the-badge)](#status)
+[![TypeScript](https://img.shields.io/badge/TypeScript-vanilla-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](#tech)
+[![Vite](https://img.shields.io/badge/Vite-6-646cff?style=for-the-badge&logo=vite&logoColor=white)](#tech)
+
+*A browser-based, turn-based geopolitical strategy game, presented like a war-room broadcast.*
+
+</div>
+
+---
+
+## 🎮 How It Plays
 
 1. **Pick a nation** on the world map.
 2. **Read the map** — who is allied, influenced, contested, at war, or collapsing.
 3. **Issue an order:**
-   - **ATTACK** — apply military pressure
-   - **BUILD** — strengthen what you hold
-   - **DEAL** — negotiate your way forward
-   - **COVERT** — move where the cameras are not looking
+
+| Order | Move |
+|---|---|
+| ⚔️ **ATTACK** | Apply military pressure |
+| 🏗️ **BUILD** | Strengthen what you hold |
+| 🤝 **DEAL** | Negotiate your way forward |
+| 🕶️ **COVERT** | Move where the cameras are not looking |
+
 4. **Pass the turn** and watch the consequences arrive as map changes, crises, and breaking news.
 
-No two matches ask quite the same question. A good order in one world can be a disaster in the next.
+> No two matches ask quite the same question. A good order in one world can be a disaster in the next.
 
-## Features
+## ✨ Features
 
-- Turn-based geopolitical strategy in the browser
-- A readable world map with clear stages of alliance, influence, coercion, war, neutrality, contest, collapse, and liberation
-- Four core order verbs: ATTACK, BUILD, DEAL, COVERT
-- Breaking-news style event reporting between turns
-- Scenarios and war abilities that change the pressure on the board
-- Leaders, flags, audio, and save/persistence
-- Offline-only GitHub Pages build, with multiplayer room infrastructure in development
+- 🌐 Turn-based geopolitical strategy in the browser
+- 🗺️ A readable world map: alliance, influence, coercion, war, neutrality, contest, collapse, liberation
+- 🎛️ Four core order verbs: **ATTACK · BUILD · DEAL · COVERT**
+- 📺 Breaking-news style event reporting between turns
+- 🎭 Scenarios and war abilities that change the pressure on the board
+- 🏳️ Leaders, flags, audio, and save/persistence
+- 📴 Offline-only GitHub Pages build, with multiplayer room infrastructure in development
 
-## Status
+## 📡 Status
 
 **v0.1.0 — active development.**
 
 WarRoom is in a polish pass. Expect rough edges, changing balance, and new surfaces landing as they are ready. Feedback on clarity, pacing, and whether the map tells the story at a glance is especially useful right now.
 
-## Run locally
+## ▶️ Run Locally
 
 Requirements: Node 22 is used in CI.
 
@@ -42,7 +56,7 @@ npm ci
 npm run dev
 ```
 
-## Build and test
+## 🧪 Build and Test
 
 ```bash
 npm run build
@@ -52,10 +66,16 @@ npm run test:e2e
 npm run typecheck
 ```
 
-## Tech
+## 🛠️ Tech
 
 Vanilla TypeScript, HTML/CSS, and Vite. Vitest for unit tests, Playwright for end-to-end and screenshot QA, Wrangler/Cloudflare for multiplayer room infrastructure.
 
-## Credits
+---
 
-Built by Synchronizityx / RGN Studioz in Calgary.
+<div align="center">
+
+**Built by Synchronizityx / RGN Studioz in Calgary** 🇨🇦
+
+[🧪 mSynchronX](https://github.com/synchronizityx/mSynchronX) · [👑 mSynchronZ](https://github.com/synchronizityx/mSynchronZ) · [⛏️ Cave Master](https://github.com/synchronizityx/cave-master)
+
+</div>
