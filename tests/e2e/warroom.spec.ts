@@ -76,7 +76,7 @@ test("title never dumps into a board", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^WWII / })).toBeVisible();
   await expect(page.getByRole("button", { name: /Revolution \(1776\)/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Open World/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /1947/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
   await expect(page.locator(".globe-map")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("WHY?");
@@ -246,14 +246,17 @@ test("bad room links bounce back to title", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
 });
 
-test("1947 is on the menu and the R pad flashes the internal mark", async ({ page }) => {
+test("1947 stays hidden until the secret R pad launches it", async ({ page }) => {
+  const errors = await watchErrors(page);
   await page.goto("/");
   await enterRoom(page);
-  await expect(page.getByRole("button", { name: /1947/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
   await page.locator("[data-rgn-r]").click();
   await expect(page.locator("body")).toHaveClass(/ufo-armed/);
   await page.locator("#ufoPad").click();
+  await expect(page.getByRole("heading", { name: "1947" })).toBeVisible();
   await expect(page.locator("#ashlineDiag")).toHaveText("ASHLINE");
+  expect(errors).toEqual([]);
 });
 
 async function assertOnScreen(page: Page, locator: ReturnType<Page["locator"]>, height: number) {

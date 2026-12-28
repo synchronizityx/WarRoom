@@ -121,6 +121,32 @@ export function deviceOwnsProfile(profile: ProfileRecord, deviceId?: string) {
   return !!(deviceId && profile.deviceIds.includes(deviceId));
 }
 
+export function canBindProfile(profile: ProfileRecord | undefined, deviceId?: string) {
+  if (!profile) return true;
+  if (!profile.deviceIds.length) return !!deviceId;
+  return deviceOwnsProfile(profile, deviceId);
+}
+
+export function adoptIdentifyName(opts: {
+  confidence?: string;
+  fresh?: boolean;
+  current?: string;
+  incoming?: string;
+  candidate?: string;
+}) {
+  const incoming = String(opts.incoming || "").trim();
+  const current = String(opts.current || "").trim();
+  const candidate = String(opts.candidate || "").trim();
+  if (!incoming) return current;
+  if (opts.confidence === "medium") {
+    if (candidate && incoming === candidate) return current;
+    if (opts.fresh && (!current || current === candidate)) return incoming;
+    return current || incoming;
+  }
+  if (!current || opts.fresh || opts.confidence === "high") return incoming;
+  return current;
+}
+
 export function pickIdentifyResult(matches: IdentifyMatch[]) {
   if (!matches.length) {
     return { confidence: "low" as Confidence, matches: [] as IdentifyMatch[], auto: null as IdentifyMatch | null };

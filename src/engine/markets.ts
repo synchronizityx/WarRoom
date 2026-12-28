@@ -82,6 +82,7 @@ export interface MarketState {
   spontaneousUsed?: boolean;
   outbreakTurn?: number;
   alert?: ContagionAlert | null;
+  alertTurn?: number;
 }
 
 export const SPONTANEOUS_OUTBREAK_CHANCE = 0.065;
@@ -164,6 +165,7 @@ export function tickMarkets(state: MatchState) {
     market.prices[c.id] = clamp((market.prices[c.id] || 40) + shock, 8, 96);
   }
   maybeMarketEvent(state);
+  clearStaleContagionAlert(state);
   maybeSpawnContagion(state);
   spreadContagion(state);
   burnOutContagion(state);
@@ -280,9 +282,19 @@ function contagionLabel(kind: ContagionId) {
   return CONTAGIONS.find((c) => c.id === kind)?.label || kind.toUpperCase();
 }
 
+function clearStaleContagionAlert(state: MatchState) {
+  const market = state.market!;
+  if (!market.alert) return;
+  if (market.alertTurn != null && market.alertTurn < state.turn) {
+    market.alert = null;
+    market.alertTurn = undefined;
+  }
+}
+
 function setContagionAlert(state: MatchState, alert: ContagionAlert) {
   const market = state.market!;
   market.alert = alert;
+  market.alertTurn = state.turn;
   state.headlines = [alert.headline, ...state.headlines.filter((h) => h !== alert.headline)].slice(0, 3);
 }
 
@@ -359,6 +371,7 @@ function spreadContagion(state: MatchState) {
 function burnOutContagion(state: MatchState) {
   const market = state.market!;
   if (!infectionActive(state)) return;
+  if (market.outbreakTurn === state.turn) return;
   let burned: { kind: ContagionId; origin: string } | null = null;
   for (const [id, bag] of Object.entries(market.infection)) {
     for (const c of CONTAGIONS) {
@@ -410,5 +423,6 @@ export function publicMarket(state: MatchState, you?: PowerId) {
     lastEvent: market.lastEvent || null,
     gold: you ? state.nations[you]?.gold : undefined,
     alert: market.alert || null,
+    alertTurn: market.alertTurn,
   };
 }

@@ -17,6 +17,7 @@ import { migrateMatch } from "../engine/resolve.ts";
 import type { CommitSize } from "../engine/wars.ts";
 import { localApi } from "./localApi.ts";
 import { defaultSeatName, hardwareHash, healDeviceId, signalHash } from "./identity.ts";
+import { adoptIdentifyName } from "../shared/identity.ts";
 import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePendingOrder, writeSlot } from "./locker.ts";
 import { inProgressSolo, mergeLockers, slotForMode, type SaveLocker } from "../shared/saves.ts";
 import { newId } from "../shared/hash.ts";
@@ -154,6 +155,7 @@ let profileId = localStorage.getItem("warroom-profile") || "";
 let hwHash = "";
 let sigHash = "";
 let contagionFlash = "";
+let ownVisitorHandle = "";
 let identifyConfidence: "high" | "medium" | "low" = "low";
 let identifyMatches: { profileId: string; screenName: string; seats?: { code: string; token: string; playerId: string }[] }[] = [];
 let syncLabel = "";
@@ -350,7 +352,23 @@ async function persistSolo() {
   if (!session || !match || match.mode === "mp") return;
   const slot = slotForMode(draft.kind, match.era);
   await writeSlot(slot, { session, match, draft, savedAt: Date.now() });
+  lockerCache = await readMirroredLocker();
   void syncCloudSaves();
+}
+function leaveMatch() {
+  extras = [];
+  const heldSession = session;
+  const heldMatch = match;
+  const heldDraft = { ...draft };
+  saveSession(null);
+  clearRoomQuery();
+  titleScreen();
+  if (heldSession && heldMatch && heldMatch.mode !== "mp") {
+    void writeSlot(slotForMode(heldDraft.kind, heldMatch.era), { session: heldSession, match: heldMatch, draft: heldDraft, savedAt: Date.now() }).then(async () => {
+      lockerCache = await readMirroredLocker();
+      if (screen === "title") titleScreen();
+    });
+  }
 }
 async function syncCloudSaves() {
   if (OFFLINE_ONLY || !profileId) return;
@@ -1349,7 +1367,6 @@ function titleScreen() {
           <button class="mode mode-coldwar" data-mode="coldwar"><b>Cold War</b><span>USA vs USSR. Red board.</span></button>
           <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
           <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
-          <button class="mode mode-1947" data-mode="ufo"><b>1947</b><span>Gray &amp; Green. Operation Weather Balloon.</span></button>
           <button class="mode" data-mode="camp"><b>Campaign</b><span>Harvest, trade talks, and director matches.</span></button>
         </div>
         ${session || inProgressSolo(lockerCache) ? `<button id="cont">CONTINUE</button>` : ""}
@@ -1386,8 +1403,7 @@ function titleScreen() {
   document.getElementById("notMe")?.addEventListener("click", () => {
     identifyConfidence = "low";
     identifyMatches = [];
-    profileId = "";
-    localStorage.removeItem("warroom-profile");
+    if (ownVisitorHandle) saveScreenName(ownVisitorHandle);
     titleScreen();
   });
   document.getElementById("settings")?.addEventListener("click", settingsScreen);
@@ -1418,6 +1434,7 @@ function titleScreen() {
     rgnArmed = false;
     document.body.classList.remove("ufo-armed");
     sfx("ping");
+    modeScreen("ufo");
     const signal = document.createElement("div");
     signal.className = "ufo-signal";
     signal.id = "ashlineDiag";
@@ -1668,7 +1685,10 @@ async function confirmIdentity(id?: string) {
     localStorage.setItem("warroom-profile", profileId);
     identifyConfidence = "high";
     identifyMatches = [{ profileId, screenName: data.screenName, seats: data.seats }];
-    if (data.screenName) saveScreenName(data.screenName);
+    if (data.screenName) {
+      ownVisitorHandle = data.screenName;
+      saveScreenName(data.screenName);
+    }
     if (data.seats?.[0]?.token) return jumpRecognized({ seats: data.seats });
     if (session) return resumeMatch();
     const slot = inProgressSolo(lockerCache);
@@ -1888,7 +1908,7 @@ function gameScreen() {
     void voteWildcard(pendingWildVote.vote).finally(() => { wildRetrying = false; });
   }
   const relation = focus.id === me.id ? "This is your country." : `${focus.name} is ${stage.label.toLowerCase()} right now.`;
-  const headline = (match.headlines && match.headlines[0]) || "THE BOARD IS LISTENING.";
+  const headline = visibleHeadlines()[0] || "THE BOARD IS LISTENING.";
   const locked = ordersLocked();
   const cue = stateCue();
   applyRivalMoves();
@@ -1972,7 +1992,7 @@ function gameScreen() {
     ${notesDrawerHtml()}
     ${notesToast ? `<div class="mail-toast" id="mailToast">${notesToast}</div>` : ""}
     </div>`;
-  document.getElementById("leave")!.onclick = () => { extras = []; void persistSolo(); saveSession(null); clearRoomQuery(); titleScreen(); };
+  document.getElementById("leave")!.onclick = () => { leaveMatch(); };
   document.getElementById("notesToggle")?.addEventListener("click", () => {
     notesOpen = !notesOpen;
     if (notesOpen) markNotesRead();
@@ -2745,22 +2765,35 @@ function bindDeluxe() {
   }));
   document.querySelector("[data-contagion-dismiss]")?.addEventListener("click", () => {
     const alert = match?.market?.alert;
-    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    if (alert?.headline) contagionFlash = `${alert.kind}:${alert.headline}`;
     gameScreen();
   });
   document.querySelector("[data-contagion-open]")?.addEventListener("click", () => {
     const alert = match?.market?.alert;
-    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    if (alert?.headline) contagionFlash = `${alert.kind}:${alert.headline}`;
     deskTab = "market";
     dockTab = "market";
     showContagion = true;
     gameScreen();
   });
 }
+function staleContagionAlert() {
+  const stamped = match?.market?.alertTurn;
+  return !recap && stamped != null && match?.turn != null && stamped < match.turn;
+}
+function liveContagionAlert() {
+  if (staleContagionAlert()) return null;
+  return match?.market?.alert || null;
+}
+function visibleHeadlines() {
+  const heads = [...(match?.headlines || [])];
+  if (!staleContagionAlert()) return heads;
+  return heads.filter((h: string) => !/PULSE LIGHTS UP|CONTAINED\.|BURNED OUT/i.test(h));
+}
 function contagionBannerHtml() {
-  const alert = match?.market?.alert;
+  const alert = liveContagionAlert();
   if (!alert?.headline) return "";
-  const key = `${match?.turn || 0}:${alert.headline}`;
+  const key = `${alert.kind}:${alert.headline}`;
   if (contagionFlash === key) return "";
   const action = alert.kind === "outbreak" ? "OPEN COUNTERS" : "DISMISS";
   return `<div class="contagion-alert" id="contagionAlert" role="alertdialog" aria-live="assertive"><b>${alert.kind === "outbreak" ? "GLOBAL CONTAGION ALERT" : "CONTAGION UPDATE"}</b><p>${alert.headline}</p><div class="contagion-alert-actions"><button type="button" class="primary" data-contagion-open>${action}</button><button type="button" class="ghost" data-contagion-dismiss>DISMISS</button></div></div>`;
@@ -2993,15 +3026,15 @@ function recapScreen() {
     setMuted(!isMuted());
     recapScreen();
   });
-  document.getElementById("leave")?.addEventListener("click", () => { extras = []; void persistSolo(); saveSession(null); clearRoomQuery(); titleScreen(); });
+  document.getElementById("leave")?.addEventListener("click", () => { leaveMatch(); });
   document.querySelector("[data-contagion-dismiss]")?.addEventListener("click", () => {
     const alert = match?.market?.alert;
-    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    if (alert?.headline) contagionFlash = `${alert.kind}:${alert.headline}`;
     recapScreen();
   });
   document.querySelector("[data-contagion-open]")?.addEventListener("click", () => {
     const alert = match?.market?.alert;
-    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    if (alert?.headline) contagionFlash = `${alert.kind}:${alert.headline}`;
     recap = false;
     deskTab = "market";
     dockTab = "market";
@@ -3336,10 +3369,16 @@ async function recognize() {
       profileId = data.profileId;
       localStorage.setItem("warroom-profile", profileId);
     }
-    if (data.screenName && (!screenName() || data.fresh || data.confidence === "high")) saveScreenName(data.screenName);
-    if (data.confidence === "high" && data.seats?.[0]?.token && !session) {
-      const seat = data.seats[0];
-      saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
+    const adopted = adoptIdentifyName({
+      confidence: data.confidence,
+      fresh: data.fresh,
+      current: screenName(),
+      incoming: data.screenName,
+      candidate: identifyMatches[0]?.screenName,
+    });
+    if (adopted) {
+      ownVisitorHandle = adopted;
+      saveScreenName(adopted);
     }
   } catch { /* first visit */ }
   await hydrateSaves();
@@ -3371,8 +3410,8 @@ async function boot() {
       if (nukePrompt) { nukePrompt = null; gameScreen(); return; }
       if (stationPop) { stationPop = null; gameScreen(); return; }
       if (document.getElementById("contagionAlert")) {
-        const alert = match?.market?.alert;
-        if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+        const alert = liveContagionAlert();
+        if (alert?.headline) contagionFlash = `${alert.kind}:${alert.headline}`;
         gameScreen();
         return;
       }
@@ -3445,9 +3484,18 @@ async function boot() {
     await resumeMatch();
     return;
   }
-  if (identifyConfidence === "high" && identifyMatches[0]?.seats?.[0] && !roomQ) {
-    await jumpRecognized(identifyMatches[0]);
-    return;
+  if (identifyConfidence === "high" && identifyMatches[0]?.seats?.[0]?.token && !roomQ) {
+    const seat = identifyMatches[0].seats[0];
+    saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
+    try {
+      const preview = await api(`/api/rooms/${seat.code}`);
+      if (preview?.mode === "mp") {
+        await resumeMatch();
+        return;
+      }
+    } catch { /* seat is gone */ }
+    saveSession(null);
+    match = null;
   }
   titleScreen();
 }

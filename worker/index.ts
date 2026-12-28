@@ -19,7 +19,7 @@ import {
 } from "../src/engine/index.ts";
 import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../src/shared/dedup.ts";
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../src/shared/hash.ts";
-import { deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../src/shared/identity.ts";
+import { canBindProfile, deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../src/shared/identity.ts";
 import { mergeLockers, type SaveLocker, type SaveSlot } from "../src/shared/saves.ts";
 import {
   cameoHonorific,
@@ -750,15 +750,7 @@ export class ProfileDO extends DurableObject<Env> {
         this.writeProfile(hit);
         return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: seatsForDevice(hit, body.deviceId), matches: picked.matches });
       }
-      if (!claimingPrimary && (picked.confidence === "medium" || (picked.confidence === "high" && picked.matches.length > 1))) {
-        return json(200, {
-          confidence: picked.confidence,
-          profileId: null,
-          screenName: picked.matches[0]?.screenName || "",
-          seats: [],
-          matches: picked.matches.map((m) => ({ profileId: m.profileId, screenName: m.screenName, seats: m.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId })), confidence: m.confidence })),
-        });
-      }
+      const mediumPending = !claimingPrimary && (picked.confidence === "medium" || (picked.confidence === "high" && picked.matches.length > 1));
       const profileId = newId();
       const assigned = assignVisitorHandle({
         requested: body.screenName,
@@ -777,12 +769,23 @@ export class ProfileDO extends DurableObject<Env> {
       };
       this.writeProfile(created);
       if (slot && created.screenName === PRIMARY_HANDLES[slot]) this.metaSet(`primary:${slot}`, profileId);
+      if (mediumPending) {
+        return json(200, {
+          confidence: picked.confidence,
+          profileId,
+          screenName: created.screenName,
+          seats: [],
+          matches: picked.matches.map((m) => ({ profileId: m.profileId, screenName: m.screenName, seats: m.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId })), confidence: m.confidence })),
+          fresh: true,
+        });
+      }
       return json(200, { confidence: created.screenName === "JON" || created.screenName === "NATE" ? "high" : "low", profileId, screenName: created.screenName, seats: [], matches: [], fresh: true });
     }
 
     if (this.isIndex() && url.pathname === "/bind" && req.method === "POST") {
       const body = await req.json() as { profileId?: string; screenName?: string; deviceId?: string; hardwareHash?: string; networkHash?: string; signalHash?: string; seat?: { code: string; seat: string; token: string; playerId: string } };
       let hit = body.profileId ? this.readProfile(body.profileId) : undefined;
+      if (hit && !canBindProfile(hit, body.deviceId)) return json(403, { error: "Profile is bound to another device" });
       if (!hit) {
         hit = {
           profileId: body.profileId || newId(),

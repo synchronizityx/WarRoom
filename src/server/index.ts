@@ -31,7 +31,7 @@ import {
 } from "../engine/index.ts";
 import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../shared/dedup.ts";
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../shared/hash.ts";
-import { deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../shared/identity.ts";
+import { canBindProfile, deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../shared/identity.ts";
 import { assignVisitorHandle, persistScreenName, pickFallbackHandle } from "../shared/callsigns.ts";
 import { mergeLockers, type SaveLocker } from "../shared/saves.ts";
 import {
@@ -285,21 +285,6 @@ const server = http.createServer(async (req, res) => {
         json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: seatsForDevice(hit, body.deviceId), matches: picked.matches });
         return;
       }
-      if (picked.confidence !== "low") {
-        json(res, 200, {
-          confidence: picked.confidence,
-          profileId: null,
-          screenName: picked.matches[0]?.screenName || "",
-          seats: [],
-          matches: picked.matches.map((m) => ({
-            profileId: m.profileId,
-            screenName: m.screenName,
-            seats: m.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId })),
-            confidence: m.confidence,
-          })),
-        });
-        return;
-      }
       const profileId = newId();
       const taken = [...profiles.values()].map((p) => p.screenName);
       const created: ProfileRecord = {
@@ -312,6 +297,22 @@ const server = http.createServer(async (req, res) => {
         seats: [],
       };
       profiles.set(profileId, created);
+      if (picked.confidence !== "low") {
+        json(res, 200, {
+          confidence: picked.confidence,
+          profileId,
+          screenName: created.screenName,
+          seats: [],
+          matches: picked.matches.map((m) => ({
+            profileId: m.profileId,
+            screenName: m.screenName,
+            seats: m.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId })),
+            confidence: m.confidence,
+          })),
+          fresh: true,
+        });
+        return;
+      }
       json(res, 200, { confidence: "low", profileId, screenName: created.screenName, seats: [], matches: [], fresh: true });
       return;
     }
@@ -319,6 +320,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const networkHash = await sha256Hex(`${req.socket.remoteAddress || ""}|local`);
       let hit = profiles.get(body.profileId);
+      if (hit && !canBindProfile(hit, body.deviceId)) return json(res, 403, { error: "Profile is bound to another device" });
       if (!hit) {
         const taken = [...profiles.values()].map((p) => p.screenName);
         hit = { profileId: body.profileId || newId(), screenName: sanitizeScreenName(assignVisitorHandle({ requested: body.screenName, taken }), pickFallbackHandle(taken)), deviceIds: [], hardwareHashes: [], networkHashes: [], signalHashes: [], seats: [] };

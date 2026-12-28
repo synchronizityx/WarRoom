@@ -369,6 +369,7 @@ export interface MatchState {
     spontaneousUsed?: boolean;
     outbreakTurn?: number;
     alert?: { kind: "outbreak" | "contained" | "burnout"; contagion: string; origin: string; originName: string; headline: string } | null;
+    alertTurn?: number;
   };
   lastDossierActor?: PowerId;
 }
@@ -423,6 +424,7 @@ export interface PublicMatch {
     lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
     gold?: number;
     alert?: { kind: "outbreak" | "contained" | "burnout"; contagion: string; origin: string; originName: string; headline: string } | null;
+    alertTurn?: number;
   } | null;
   govTypes?: { id: string; label: string }[];
   resentment?: string | null;
