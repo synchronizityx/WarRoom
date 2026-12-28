@@ -3,7 +3,8 @@ import { nextRng } from "./rng.ts";
 import { eraPack } from "./eras.ts";
 import { DOSSIERS } from "./dossiers.ts";
 import { OPEN_WORLD_DECK } from "./openworld.ts";
-import { pickPackCrisis } from "./content/packLoader.ts";
+import { allPackEvents, pickPackCrisis } from "./content/packLoader.ts";
+import { noteThumbPick, pickHeldCrisis } from "./patch4b.ts";
 
 // TODO(DELUXE-PASS-2): add the Bible's 12 multipolar global crisis cards word for word. Keep this working deck until that pass.
 
@@ -318,17 +319,29 @@ function crisisScore(state: MatchState, card: CrisisCard): number {
   return score;
 }
 
-export function pickCrisis(state: MatchState): CrisisCard {
+export function pickCrisis(state: MatchState, shownTurn = state.turn, skipHeld = false): CrisisCard {
+  if (!skipHeld) {
+    const held = pickHeldCrisis(state, shownTurn);
+    if (held) return cloneCrisis(held);
+  }
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
     const packed = pickPackCrisis(state);
-    if (packed && nextRng(state) < 0.45) return cloneCrisis(packed);
+    if (packed && nextRng(state) < 0.45) {
+      const event = allPackEvents().find((row) => row.id === packed.id);
+      if (event) noteThumbPick(state, event, shownTurn);
+      return cloneCrisis(packed);
+    }
     const deck = eraPack(state.era).crises;
     const fit = deck.filter((c) => eraFit(state, c));
     const pool = fit.length ? fit : deck;
     if (pool.length) return cloneCrisis(pool[Math.floor(nextRng(state) * pool.length)]);
   }
   const packed = pickPackCrisis(state);
-  if (packed && nextRng(state) < 0.62) return cloneCrisis(packed);
+  if (packed && nextRng(state) < 0.62) {
+    const event = allPackEvents().find((row) => row.id === packed.id);
+    if (event) noteThumbPick(state, event, shownTurn);
+    return cloneCrisis(packed);
+  }
   let pool = [...CRISIS_DECK];
   if (state.era === "modern") pool = pool.concat(WWIII_DECK);
   if (state.era === "openworld") {

@@ -245,6 +245,8 @@ export class WarRoomDO extends DurableObject<Env> {
         playerPower,
         opponentPower,
         playerName: sanitizeScreenName(body.name, "HOUSE 1"),
+        termLimitsNext: Number(body.termLimitsNext) || 1,
+        trackForce: body.trackForce,
       });
       const t = newSeatToken();
       const room: RoomDump = {

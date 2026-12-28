@@ -22,6 +22,7 @@ import { adoptIdentifyName } from "../shared/identity.ts";
 import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePendingOrder, writeSlot } from "./locker.ts";
 import { inProgressSolo, mergeLockers, slotForMode, type SaveLocker } from "../shared/saves.ts";
 import { newId } from "../shared/hash.ts";
+import { createLivePoller } from "./livePoll.ts";
 
 const OFFLINE_ONLY = import.meta.env.VITE_OFFLINE_ONLY === "1";
 
@@ -68,12 +69,22 @@ let selected: any[] = [];
 let campaigns: any[] = [];
 let debug = false;
 let debugTaps = 0;
-let pollTimer: number | null = null;
 let es: EventSource | null = null;
 let liveSock: WebSocket | null = null;
 let liveRetry = 0;
 let liveRetryTimer: number | null = null;
 let liveOpened = false;
+const livePoller = createLivePoller({
+  refresh: () => refresh(),
+  hidden: () => document.hidden,
+  winner: () => !!match?.winner,
+  sessionLive: () => !!session && !!match,
+  socketOpen: () => liveSock?.readyState === WebSocket.OPEN,
+  eventSourceOpen: () => !!es && es.readyState === EventSource.OPEN,
+  setTimeout: (fn, ms) => window.setTimeout(fn, ms),
+  clearTimeout: (id) => window.clearTimeout(id),
+  onIdle: () => stopLive(),
+});
 let stationPop: { title: string; body: string; request: string; close: string } | null = null;
 let nukePrompt: { target: string; label: string } | null = null;
 let showContagion = true;
@@ -228,6 +239,21 @@ function roomPath(path: string) {
   if (MP_BASE && path.startsWith("/api/rooms")) return MP_BASE + path;
   return path;
 }
+function readTermLimitsNext() {
+  try {
+    const n = Number(localStorage.getItem("warroom-term-limits") || "1");
+    return Number.isFinite(n) ? Math.max(1, Math.min(9, n)) : 1;
+  } catch {
+    return 1;
+  }
+}
+function persistTermLimitsNext(value?: number) {
+  if (!Number.isFinite(value)) return;
+  try { localStorage.setItem("warroom-term-limits", String(Math.max(1, Math.min(9, Number(value))))); } catch { /* private */ }
+}
+function trackForceFromUrl() {
+  try { return new URLSearchParams(location.search).get("track"); } catch { return null; }
+}
 function loadSession(): Session | null {
   try { return JSON.parse(sessionStorage.getItem("warroom") || localStorage.getItem("warroom") || "null"); } catch { return null; }
 }
@@ -355,6 +381,7 @@ async function persistSettings() {
 }
 async function persistSolo() {
   if (!session || !match || match.mode === "mp") return;
+  persistTermLimitsNext(match.termLimitsNext);
   const slot = slotForMode(draft.kind, match.era);
   await writeSlot(slot, { session, match, draft, savedAt: Date.now() });
   lockerCache = await readMirroredLocker();
@@ -1272,6 +1299,8 @@ async function startAttract() {
         vsAi: true,
         power: draft.power || powersFor(draft.era || "modern")[0].id,
         difficulty: "high",
+        termLimitsNext: readTermLimitsNext(),
+        trackForce: trackForceFromUrl(),
       }),
     });
     if (gen !== attractGen) return;
@@ -1379,7 +1408,7 @@ function titleScreen() {
         ${identifyConfidence === "medium" && identifyMatches[0] ? `<div class="card confirm-card"><p>IS THIS ${identifyMatches[0].screenName}? JUMP BACK IN</p><button class="primary" id="confirmMe">JUMP BACK IN</button><button id="notMe">NOT ME</button></div>` : ""}
         <button id="settings">Settings</button>
         ${flash ? `<p class="flash">${flash}</p>` : ""}
-        ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p></div>` : ""}
+        ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p>${match?.scenarioTrack === "muze_track" ? "<p>T2</p>" : match?.scenarioTrack ? "<p>T1</p>" : ""}</div>` : ""}
       </div>
       ${rgnStamp()}
       <button type="button" id="ufoPad" class="ufo-pad" aria-label=" "></button>
@@ -1636,6 +1665,8 @@ function countryScreen(joining = false) {
             difficulty: draft.difficulty,
             campaignId: draft.campaignId || undefined,
             code: roomName || undefined,
+            termLimitsNext: readTermLimitsNext(),
+            trackForce: trackForceFromUrl(),
           }),
         });
         saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: draft.kind === "mp" ? "mp" : "sp" });
@@ -3251,10 +3282,18 @@ async function refresh() {
       (next.notesVersion || 0) !== (match.notesVersion || 0);
     const prevNotes = match.notesVersion || 0;
     match = next;
+    persistTermLimitsNext(next.termLimitsNext);
     applyRivalMoves();
     maybeNotesAlert(prevNotes);
-    if (screen === "game" && changed && !verb && !pending) gameScreen();
-  } catch { /* keep seat on transient errors */ }
+    if (next.winner) stopLive();
+    else if (screen === "game" && changed && !verb && !pending) gameScreen();
+  } catch (err: any) {
+    if (err?.status === 404 || err?.status === 401) {
+      stopLive();
+      saveSession(null);
+      titleScreen();
+    }
+  }
 }
 function liveWsUrl(code: string) {
   const path = roomPath(`/api/rooms/${code}/ws`);
@@ -3267,7 +3306,7 @@ function startEventSource() {
   try {
     const stream = new EventSource(roomPath(`/api/rooms/${session.code}/stream`));
     stream.onmessage = () => refresh();
-    stream.onerror = () => { stream.close(); };
+    stream.onerror = () => { stream.close(); es = null; livePoller.onSocketClosed(); };
     es = stream;
   } catch { /* poll remains */ }
 }
@@ -3276,16 +3315,18 @@ function startLive() {
   if (!session || OFFLINE_ONLY) return;
   liveOpened = false;
   const connect = () => {
-    if (!session) return;
+    if (!session || document.hidden || match?.winner) return;
     try {
       const sock = new WebSocket(liveWsUrl(session.code));
       liveSock = sock;
-      sock.onopen = () => { liveOpened = true; liveRetry = 0; };
+      sock.onopen = () => { liveOpened = true; liveRetry = 0; livePoller.onSocketOpen(); };
       sock.onmessage = () => refresh();
       sock.onerror = () => { try { sock.close(); } catch { /* already closed */ } };
       sock.onclose = () => {
         if (liveSock !== sock) return;
         liveSock = null;
+        livePoller.onSocketClosed();
+        if (document.hidden || match?.winner) return;
         if (!liveOpened) {
           startEventSource();
           return;
@@ -3299,12 +3340,11 @@ function startLive() {
     }
   };
   connect();
-  pollTimer = window.setInterval(refresh, 2000);
+  livePoller.start();
 }
 function stopLive() {
-  if (pollTimer) window.clearInterval(pollTimer);
+  livePoller.stop();
   if (liveRetryTimer) window.clearTimeout(liveRetryTimer);
-  pollTimer = null;
   liveRetryTimer = null;
   es?.close();
   es = null;
@@ -3430,8 +3470,29 @@ async function boot() {
     e.preventDefault();
   });
   window.addEventListener("resize", () => applyLayout());
+  const noteLiveActivity = () => {
+    const resumed = livePoller.noteActivity();
+    if (resumed && session && match && !match.winner && !OFFLINE_ONLY) {
+      void refresh();
+      startLive();
+    }
+  };
+  document.addEventListener("pointerdown", noteLiveActivity);
+  document.addEventListener("keydown", noteLiveActivity);
+  document.addEventListener("touchstart", noteLiveActivity, { passive: true });
+  window.setInterval(() => {
+    const pads = navigator.getGamepads?.() || [];
+    if ([...pads].some((pad) => pad && (pad.buttons.some((b) => b.pressed) || pad.axes.some((axis) => Math.abs(axis) > 0.4)))) {
+      noteLiveActivity();
+    }
+  }, 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
+      livePoller.hidden();
+      if (liveRetryTimer) {
+        window.clearTimeout(liveRetryTimer);
+        liveRetryTimer = null;
+      }
       pauseForBackground();
       const pendingOrder = readPendingOrder<any>();
       if (pendingOrder?.code) beacon(roomPath(`/api/rooms/${pendingOrder.code}/orders`), pendingOrder.body);

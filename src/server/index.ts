@@ -391,6 +391,8 @@ const server = http.createServer(async (req, res) => {
         playerPower,
         opponentPower,
         playerName: sanitizeScreenName(body.name, "HOUSE 1"),
+        termLimitsNext: Number(body.termLimitsNext) || 1,
+        trackForce: body.trackForce || url.searchParams.get("track"),
       });
       const roomCode = sanitizeRoomCode(body.code || "") || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });

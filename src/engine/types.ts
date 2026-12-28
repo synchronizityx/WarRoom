@@ -279,6 +279,24 @@ export interface MatchState {
   leadTurns?: number;
   packSeen?: string[];
   lastAccountabilityTurn?: number;
+  scenarioTrack?: "standard" | "muze_track";
+  termLimitsNext?: number;
+  seatCrises?: Record<string, CrisisCard>;
+  patch4b?: {
+    cubaNext?: number;
+    missileNext?: number;
+    missileStarted?: boolean;
+    mirrorTag?: string;
+    mirrorChoices?: Record<string, string>;
+    mirrorBonus?: boolean;
+    wildcardOpener?: string;
+    wildcardTwin?: string;
+    wildcardTwinTurn?: number;
+    wildcardDone?: boolean;
+    termShown?: number;
+    thumbs?: { pair: string; twinId: string; dueTurn: number }[];
+    thumbsClosed?: string[];
+  };
   harvest?: {
     treasury: number;
     stability: number;
@@ -385,6 +403,8 @@ export interface PublicMatch {
   era: EraId;
   campaignId?: string;
   difficulty?: Difficulty;
+  scenarioTrack?: "standard" | "muze_track";
+  termLimitsNext?: number;
   players: PlayerSeat[];
   you?: PowerId;
   battleSkin?: string;

@@ -36,7 +36,9 @@ import { applyRegimeOrder, GOV_TYPES, stampGovernments, tickRegime } from "./gov
 import { applyMarketOrder, publicMarket, stampMarkets, tickMarkets, tradeMarket } from "./markets.ts";
 import { forceWildcard, maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard, wildcardWaiting } from "./wildcards.ts";
 import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
-import { mapPackField, packEffectsFor, tickerLine } from "./content/packLoader.ts";
+import { allPackEvents, mapPackField, packEffectsFor, tickerLine, toPackCrisis } from "./content/packLoader.ts";
+import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
+import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
 import { applyHarvestChoice, harvestCrisis, harvestEnding, stampHarvest } from "./southernHarvest.ts";
 import { tradeCampaignCrisis, tradeTicker } from "./longNegotiation.ts";
 import { ambientIncident } from "./antarctic.ts";
@@ -72,6 +74,9 @@ export function createMatch(opts: {
   playerName?: string;
   seed?: number;
   govSwitch?: boolean;
+  scenarioTrack?: "standard" | "muze_track";
+  trackForce?: string | null;
+  termLimitsNext?: number;
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
@@ -142,6 +147,15 @@ export function createMatch(opts: {
     lastAnomalyTurn: -9,
     lastAccountabilityTurn: -10,
     packSeen: [],
+    scenarioTrack: opts.scenarioTrack || resolveScenarioTrack({
+      seed,
+      era: era.id,
+      campaignId: opts.campaignId,
+      mode: opts.mode,
+      force: opts.trackForce,
+    }),
+    termLimitsNext: Math.max(1, Math.min(9, opts.termLimitsNext || 1)),
+    patch4b: {},
     debtEcho: null,
     govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
@@ -160,6 +174,15 @@ export function createMatch(opts: {
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
+  }
+  if (!opts.scenarioTrack) {
+    state.scenarioTrack = resolveScenarioTrack({
+      seed,
+      era: state.era,
+      campaignId: state.campaignId,
+      mode: state.mode,
+      force: opts.trackForce,
+    });
   }
   const openingCrisis = cloneCrisis(pickCrisis(state));
   state.crisis = state.turn <= 1 ? null : openingCrisis;
@@ -209,9 +232,12 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   const target = state.nations[targetId] || state.nations[fallback];
   const titleFor = (t: string) => `${self.short}: ${t}`;
 
-  if (order.type === "choice" && state.crisis && order.choiceId) {
-    applyChoice(state, power, state.crisis, order.choiceId, cause);
-    return;
+  if (order.type === "choice" && order.choiceId) {
+    const card = crisisForSeat(state, power);
+    if (card) {
+      applyChoice(state, power, card, order.choiceId, cause);
+      return;
+    }
   }
   if (order.type === "regime") {
     applyRegimeOrder(state, power, order.choiceId);
@@ -731,6 +757,7 @@ function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choice
     state.ambientIncident = null;
     return;
   }
+  notePatch4BChoice(state, power, card, choiceId);
   const packFx = packEffectsFor(choiceId, card);
   if (packFx) {
     for (const [key, value] of Object.entries(packFx)) {
@@ -1243,7 +1270,7 @@ function applyDelayed(state: MatchState) {
 function maybeRareOrHook(state: MatchState, power: PowerId): CrisisCard | null {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
     const deck = eraPack(state.era).crises;
-    if (deck.length) return pickCrisis(state);
+    if (deck.length) return pickCrisis(state, state.turn + 1, true);
     return null;
   }
   const open = state.era === "openworld" || state.shark;
@@ -1364,7 +1391,7 @@ export function resolveTurn(state: MatchState) {
     power: p.power,
     orders: [...(state.pending[p.id] || [])].map((o) => ({
       ...o,
-      label: o.label || (o.type === "choice" && state.crisis ? state.crisis.choices.find((c) => c.id === o.choiceId)?.label : undefined) || o.type.toUpperCase(),
+      label: o.label || (o.type === "choice" ? crisisForSeat(state, p.power)?.choices.find((c) => c.id === o.choiceId)?.label : undefined) || o.type.toUpperCase(),
     })),
   }));
   state.lastOrders = seats;
@@ -1372,6 +1399,7 @@ export function resolveTurn(state: MatchState) {
     const orders = state.pending[p.id] || [];
     for (const o of orders) applyOrder(state, p.power, o, cause);
   }
+  applyMirrorBonus(state);
   for (const seat of seats) {
     noteBullyOrders(state, seat.power, seat.orders);
     maybeDefuseFromOrders(state, seat.power, seat.orders);
@@ -1408,7 +1436,12 @@ export function resolveTurn(state: MatchState) {
   ];
 
   const actor = state.players[0].power;
-  state.crisis = cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state));
+  const shownTurn = state.turn + 1;
+  const held = pickHeldCrisis(state, shownTurn);
+  state.crisis = held
+    ? cloneCrisis(held)
+    : cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state, shownTurn, true));
+  if (!held) state.seatCrises = undefined;
   state.turn += 1;
   if (state.campaignId === "southern-harvest") {
     if (state.turn === 7 && (state.harvest?.infrastructure || 0) >= 48) {
@@ -1458,6 +1491,8 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     era: state.era,
     campaignId: state.campaignId,
     difficulty: state.difficulty,
+    scenarioTrack: state.scenarioTrack || "standard",
+    termLimitsNext: state.termLimitsNext || 1,
     players: state.players,
     you,
     battleSkin: eraPack(state.era).battleSkin,
@@ -1471,7 +1506,10 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     }),
     headlines: state.headlines,
     bulletin: state.bulletin,
-    crisis: state.crisis ? { ...state.crisis, choices: state.crisis.choices.map((c) => ({ id: c.id, label: c.label, hint: c.hint })) } : null,
+    crisis: (() => {
+      const card = crisisForSeat(state, you);
+      return card ? { ...card, choices: card.choices.map((c) => ({ id: c.id, label: c.label, hint: c.hint })) } : null;
+    })(),
     battle: state.battle,
     winner: state.winner,
     phase: state.phase,
@@ -1537,6 +1575,15 @@ export function migrateMatch(state: MatchState): MatchState {
   if (state.leadTurns == null) state.leadTurns = 0;
   if (state.packSeen == null) state.packSeen = [];
   if (state.lastAccountabilityTurn == null) state.lastAccountabilityTurn = -10;
+  stampPatch4B(state);
+  if (!state.scenarioTrack) {
+    state.scenarioTrack = resolveScenarioTrack({
+      seed: state.seed,
+      era: state.era,
+      campaignId: state.campaignId,
+      mode: state.mode,
+    });
+  }
   state.schema = MATCH_SCHEMA;
   return state;
 }
@@ -1574,6 +1621,11 @@ export function forceCard(state: MatchState, id: string): boolean {
     state.crisis = cloneCrisis(era);
     return true;
   }
+  const packed = allPackEvents().find((row) => row.id === id) || muzeTrackEvents().find((row) => row.id === id);
+  if (packed) {
+    state.crisis = cloneCrisis(toPackCrisis(packed));
+    return true;
+  }
   return false;
 }
 
@@ -1602,6 +1654,7 @@ export function resetMatch(state: MatchState): MatchState {
     opponentPower: state.players[1].power,
     playerName: state.players[0].name,
     seed: (state.seed + 17) >>> 0,
+    termLimitsNext: state.termLimitsNext,
   });
 }
 

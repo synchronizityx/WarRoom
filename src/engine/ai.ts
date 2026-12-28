@@ -67,12 +67,13 @@ export function chooseAiOrders(state: MatchState, me: PowerId, difficulty: Diffi
     candidates.push({ type: "cyberwar", target: rival });
     candidates.push({ type: "defend", target: me });
   }
-  if (state.crisis) {
+  const crisis = state.seatCrises?.[me] || state.crisis;
+  if (crisis) {
     const pick =
       difficulty === "high"
-        ? state.crisis.choices[0]
-        : state.crisis.choices[Math.floor(nextRng(state) * state.crisis.choices.length)];
-    return [{ type: "choice", cardId: state.crisis.id, choiceId: pick.id, label: pick.label }];
+        ? crisis.choices[0]
+        : crisis.choices[Math.floor(nextRng(state) * crisis.choices.length)];
+    return [{ type: "choice", cardId: crisis.id, choiceId: pick.id, label: pick.label }];
   }
   const ranked = candidates
     .map((o) => ({ o, s: score(state, me, o, difficulty) }))

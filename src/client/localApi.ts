@@ -104,6 +104,8 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
       playerPower,
       opponentPower,
       playerName: body.name || "Player 1",
+      termLimitsNext: Number(body.termLimitsNext) || 1,
+      trackForce: body.trackForce,
     });
     const roomCode = String(body.code || code()).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || code();
     if (rooms.has(roomCode)) fail("Room code taken", 409);

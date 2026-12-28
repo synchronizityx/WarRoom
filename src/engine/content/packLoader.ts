@@ -5,6 +5,12 @@ export { TICKER_BLURBS, PACKS };
 import { pickEvent, type Card } from "./pickEvent.ts";
 import type { PackEvent } from "./types.ts";
 import { nationAliasTags } from "./nationAliases.ts";
+import { cardReachable } from "../matchLength.ts";
+import { MUST_REMAIN_MODERN_ANCHORS, matchOnMuzeTrack, muzeTrackEvents } from "../muzeTrack.ts";
+
+function isTermLimitsCard(event: { tags?: string[] }) {
+  return (event.tags || []).some((tag) => String(tag).toLowerCase() === "term_limits");
+}
 
 const HELD_4B = /^(chain_cuba|chain_missiles|mirror_[a-e]|side_one|side_two|wildcard)$/;
 
@@ -148,7 +154,7 @@ function eraDeck(era: string) {
   const cached = ERA_DECKS.get(era);
   if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, era) && !isHeld4BCard(event))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),
@@ -159,19 +165,49 @@ function eraDeck(era: string) {
   return ERA_DECKS.get(era)!;
 }
 
-export function pickPackCrisis(state: MatchState): CrisisCard | null {
-  if (state.turn < 2) return null;
+function asDeck(events: PackEvent[]) {
+  return events.map((event) => ({
+    ...event,
+    tags: (event.tags || []).map((t) => t.toLowerCase()),
+    minTurn: event.minTurn || 2,
+    requires: event.requires || null,
+  })) as Array<PackEvent & Card>;
+}
+
+function drawFrom(state: MatchState, deck: Array<PackEvent & Card>, seen: Set<string>) {
   const nation = (state.players[0]?.power || "").toLowerCase();
-  const seen = new Set(state.packSeen || []);
-  const deck = eraDeck(state.era);
-  const pick = pickEvent(
-    deck as Array<PackEvent & Card>,
+  return pickEvent(
+    deck,
     nationAliasTags(nation),
     state.turn,
     seen,
     () => nextRng(state),
     state.lastAccountabilityTurn ?? -10,
   );
+}
+
+function reachableDeck(state: MatchState, deck: Array<PackEvent & Card>) {
+  return deck.filter((event) => cardReachable(event.minTurn, state.maxTurns));
+}
+
+export function pickPackCrisis(state: MatchState): CrisisCard | null {
+  if (state.turn < 2) return null;
+  const seen = new Set(state.packSeen || []);
+  const standard = reachableDeck(state, eraDeck(state.era));
+  let pick: (PackEvent & Card) | undefined;
+  if (matchOnMuzeTrack(state)) {
+    const muze = reachableDeck(state, asDeck(muzeTrackEvents()));
+    const anchors = reachableDeck(
+      state,
+      asDeck(allPackEvents().filter((event) => (MUST_REMAIN_MODERN_ANCHORS as readonly string[]).includes(event.id))),
+    );
+    const wantMuze = nextRng(state) < 0.7;
+    const first = wantMuze ? muze : anchors;
+    const second = wantMuze ? anchors : muze;
+    pick = drawFrom(state, first, seen) || drawFrom(state, second, seen) || drawFrom(state, standard, seen);
+  } else {
+    pick = drawFrom(state, standard, seen);
+  }
   if (!pick) return null;
   rememberPackPick(state, pick);
   return toPackCrisis(pick);
@@ -180,7 +216,7 @@ export function pickPackCrisis(state: MatchState): CrisisCard | null {
 export function packEffectsFor(choiceId: string, card: CrisisCard) {
   const cached = PACK_EFFECTS.get(`${card.id}:${choiceId}`);
   if (cached) return cached;
-  const event = allPackEvents().find((row) => row.id === card.id);
+  const event = allPackEvents().find((row) => row.id === card.id) || muzeTrackEvents().find((row) => row.id === card.id);
   if (!event) return card.choices.find((c) => c.id === choiceId)?.effects;
   const idx = card.choices.findIndex((c) => c.id === choiceId);
   const choice = event.choices[idx] || event.choices.find((c) => (c.id || "") === choiceId);
