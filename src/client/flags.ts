@@ -215,6 +215,13 @@ export function nationIdForIso(iso: string, era = "modern"): string | null {
     if (code === "CHE") return "swiss";
     return code.toLowerCase();
   }
+  if (era === "coldwar") {
+    if (code === "USA") return "usa";
+    if (code === "GBR") return "uk";
+    if (code === "RUS") return "ussr";
+    if (code === "CHN") return "prc";
+    return code.toLowerCase();
+  }
   if (era === "revwar") {
     if (code === "USA") return "patriots";
     if (code === "GBR") return "crown";

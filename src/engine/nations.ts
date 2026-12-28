@@ -7,8 +7,24 @@ export function fac(id: string, name: string, support: number, agenda: string): 
   return { id, name, support, agenda };
 }
 
-export function makeNation(partial: Partial<Nation> & Pick<Nation, "id" | "name" | "short" | "kind" | "lon" | "lat">): Nation {
+function n100(value: number) {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function traitsFrom(n: Nation): NonNullable<Nation["traits"]> {
   return {
+    institutionalStability: n100((n.legitimacy + n.sovereignty + (100 - n.unrest)) / 3),
+    economicResilience: n100((n.treasury + n.industry + n.currency + (100 - n.inflation)) / 4),
+    militaryReadiness: n100(n.readiness),
+    politicalCohesion: n100((n.cohesion + n.legitimacy) / 2),
+    publicTolerance: n100((100 - n.unrest + n.prosperity) / 2),
+    diplomaticRelationships: n100(n.trade),
+    strategicAmbitions: n100((n.readiness + n.militarySpend + n.industry) / 3),
+  };
+}
+
+export function makeNation(partial: Partial<Nation> & Pick<Nation, "id" | "name" | "short" | "kind" | "lon" | "lat">): Nation {
+  const nation = {
     treasury: 55,
     debt: 45,
     industry: 55,
@@ -65,16 +81,37 @@ export function makeNation(partial: Partial<Nation> & Pick<Nation, "id" | "name"
     liberated: false,
     gov: "",
     bornGov: "",
+    traits: {
+      institutionalStability: 60,
+      economicResilience: 55,
+      militaryReadiness: 50,
+      politicalCohesion: 60,
+      publicTolerance: 60,
+      diplomaticRelationships: 55,
+      strategicAmbitions: 50,
+    },
     ...partial,
-    factions: (partial.factions || []).map((f) => ({ ...f })),
-    sanctions: [...(partial.sanctions || [])],
-    allies: [...(partial.allies || [])],
-    tariffs: { ...(partial.tariffs || {}) },
-    lean: { ...(partial.lean || {}) },
-    hidden: [...(partial.hidden || [])],
-    buildQueue: [...(partial.buildQueue || [])],
-    unitSnap: partial.unitSnap ? { ...partial.unitSnap } : undefined,
   };
+  nation.factions = (partial.factions || []).map((f) => ({ ...f }));
+  nation.sanctions = [...(partial.sanctions || [])];
+  nation.allies = [...(partial.allies || [])];
+  nation.tariffs = { ...(partial.tariffs || {}) };
+  nation.lean = { ...(partial.lean || {}) };
+  nation.hidden = [...(partial.hidden || [])];
+  nation.buildQueue = [...(partial.buildQueue || [])];
+  nation.unitSnap = partial.unitSnap ? { ...partial.unitSnap } : undefined;
+  nation.traits = {
+    institutionalStability: 60,
+    economicResilience: 55,
+    militaryReadiness: 50,
+    politicalCohesion: 60,
+    publicTolerance: 60,
+    diplomaticRelationships: 55,
+    strategicAmbitions: 50,
+    ...(partial.traits || {}),
+  };
+  if (!partial.traits) nation.traits = traitsFrom(nation as Nation);
+  return nation as Nation;
 }
 
 export function createNations(): Record<string, Nation> {
@@ -432,7 +469,7 @@ export function nationList(nations: Record<string, Nation>): Nation[] {
 export function avgTariff(n: Nation): number {
   const vals = Object.values(n.tariffs);
   if (!vals.length) return 8;
-  return vals.reduce((a, b) => a + (b || 0), 0) / vals.length;
+  return vals.reduce<number>((sum, value) => sum + (value || 0), 0) / vals.length;
 }
 
 export function bump(n: Nation, field: keyof Nation, delta: number): { from: number; to: number } {

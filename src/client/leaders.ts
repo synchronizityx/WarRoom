@@ -246,6 +246,13 @@ const REV: Record<string, Row> = {
   tur: ["Abdul Hamid I", "Sultan", "m", SKIN.mena, "#1a1a1a", "turban", "full", 0, "robe", "old"],
 };
 
+const COLDWAR: Record<string, Row> = {
+  usa: ["John F. Kennedy", "President", "m", SKIN.light, "#3a2a22", "sweep", "none", 0, "suit", "mid"],
+  ussr: ["Nikita Khrushchev", "First Secretary", "m", SKIN.light, "#d8d2c6", "bald", "none", 0, "suit", "old"],
+  uk: ["Harold Macmillan", "Prime Minister", "m", SKIN.light, "#d8d2c6", "crop", "mustache", 0, "suit", "old"],
+  prc: ["Mao Zedong", "Chairman", "m", SKIN.east, "#1a1a1a", "crop", "none", 0, "uniform", "old"],
+};
+
 const UFO: Record<string, Row> = {
   usa: ["Harry S. Truman", "President", "m", SKIN.light, "#d8d2c6", "crop", "none", 1, "suit", "old"],
   ussr: ["Joseph Stalin", "Premier", "m", SKIN.olive, "#3a2a22", "crop", "mustache", 0, "uniform", "old"],
@@ -293,6 +300,7 @@ export function leaderOf(id: string, era = "modern"): LeaderInfo {
   if (era === "ww2") return WW2[key] ? L(WW2[key]) : fallback(key);
   if (era === "revwar") return REV[key] ? L(REV[key]) : fallback(key);
   if (era === "ufo1947") return UFO[key] ? L(UFO[key]) : fallback(key);
+  if (era === "coldwar") return COLDWAR[key] ? L(COLDWAR[key]) : (MODERN[key] ? L(MODERN[key]) : fallback(key));
   const modernKey = MODERN[key] ? key : (ALIAS[key] || key);
   return MODERN[modernKey] ? L(MODERN[modernKey]) : fallback(modernKey);
 }

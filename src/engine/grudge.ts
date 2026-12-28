@@ -3,12 +3,11 @@ import { bump } from "./nations.ts";
 import { clamp } from "./rng.ts";
 import type { MatchState, Nation, Order, PowerId } from "./types.ts";
 
-/** Live delayed-grudge engine.
- *  TODO(DELUXE-PASS-2): match the Bible's full secret-resentment eruption rules. */
+/** Live delayed-grudge engine. Revenge waits at least two turns, then branches by resentment. */
 
 export const BULLY_ORDERS = new Set([
   "strike", "blockade", "air", "airstrike", "sanction", "tariff", "drones",
-  "cyberwar", "sof", "artillery", "missile", "amphibious", "navy", "earths",
+  "cyberwar", "sof", "artillery", "missile", "amphibious", "navy", "earths", "nuke",
 ]);
 
 export const DEFUSE_ORDERS = new Set([
@@ -134,41 +133,37 @@ export function fireGrudge(state: MatchState, fx: { nationId: string; eventId: s
   if (!victim.hidden.includes(TAG)) return;
   unmark(victim, TAG);
   mark(victim, "SUBVERTED");
-  const plots = [
-    () => {
-      bump(bully, "energy", -8);
-      bump(bully, "trade", -7);
-      return [`${victim.short} CUTS THE SUPPLY`, "The concession pipeline stops in the night. No speech. No warning."];
-    },
-    () => {
-      bump(bully, "intel", -8);
-      mark(bully, "COMPROMISED");
-      return [`${victim.short} LEAKS THE STAIRWELL FILE`, "A minister's evening becomes a headline. Attribution is a shrug."];
-    },
-    () => {
-      bump(bully, "unrest", 8);
-      bump(bully, "legitimacy", -6);
-      return [`${victim.short} SPRINGS THE SCANDAL`, "They smiled at the summit. The envelope arrived after."];
-    },
-    () => {
-      for (const n of Object.values(state.nations)) {
-        if (n.id === victim.id || n.id === bully.id) continue;
-        if (n.kind !== "neutral") continue;
-        n.lean[bullyId] = clamp((n.lean[bullyId] || 40) - 10);
-        n.lean[victim.id] = clamp((n.lean[victim.id] || 40) + 6);
-      }
-      state.hostility = clamp(state.hostility + 8);
-      return [`${victim.short} BUILDS A COUNTER-CLUB`, "Quiet notes. Shared invoices. You are suddenly the story."];
-    },
-    () => {
-      bump(bully, "readiness", -10);
-      bump(bully, "army", -5);
-      mark(bully, "INFILTRATED");
-      return [`${victim.short} SABOTAGES THE YARD`, "A crane fails. A crate is empty. The revenge was always industrial."];
-    },
-  ];
-  const i = Math.abs(fx.eventId.length + state.turn) % plots.length;
-  const [title, body] = plots[i]();
+  const heat = victim.resentment || 0;
+  let title = `${victim.short} DRAGS ITS FEET`;
+  let body = "The file is still warm. Trade cools and a rival desk gets a copy.";
+  if (heat >= 80) {
+    for (const n of Object.values(state.nations)) {
+      if (n.id === victim.id || n.id === bully.id) continue;
+      n.lean[bullyId] = clamp((n.lean[bullyId] || 40) - 12);
+      n.lean[victim.id] = clamp((n.lean[victim.id] || 40) + 8);
+    }
+    bump(bully, "readiness", -12);
+    bump(bully, "unrest", 10);
+    bump(bully, "army", -6);
+    mark(bully, "INFILTRATED");
+    state.hostility = clamp(state.hostility + 14);
+    title = `${victim.short} ERUPTS`;
+    body = "A surprise counter-coalition, a former-ally backstab, and a proxy fire in the same week.";
+  } else if (heat >= 60) {
+    bump(bully, "trade", -10);
+    bump(bully, "readiness", -8);
+    bump(bully, "intel", -6);
+    mark(bully, "COMPROMISED");
+    if (!victim.sanctions.includes(bullyId)) victim.sanctions.push(bullyId);
+    title = `${victim.short} STRIKES BACK`;
+    body = "Embargo, covert sabotage, and a diplomatic vote against the bully land together.";
+  } else {
+    bump(bully, "trade", -6);
+    const rival = Object.values(state.nations).find((n) => n.id !== victim.id && n.id !== bully.id && n.kind === "power");
+    if (rival) bump(rival, "intel", 4);
+    title = `${victim.short} RESISTS IN SILENCE`;
+    body = "Trade with the bully drops. Intel leaks to the bully's rivals.";
+  }
   state.headlines = [title, body, `${victim.short} HAD BEEN COUNTING.`].slice(0, 3);
   emit(state, {
     kind: "battle",

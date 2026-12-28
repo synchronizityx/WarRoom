@@ -92,5 +92,5 @@ export async function hardwareHash(): Promise<string> {
 }
 
 export function defaultSeatName(playerId?: string | null): string {
-  return playerId === "p2" ? "NATE" : "JON";
+  return playerId === "p2" ? "HOUSE 2" : "HOUSE 1";
 }

@@ -4,44 +4,44 @@ import { findAction, rememberAction, turnMismatch } from "../src/shared/dedup.ts
 import { bumpSlot, mergeLockers, newerSlot } from "../src/shared/saves.ts";
 import { newRoomCode, newSeatToken, sanitizeRoomCode } from "../src/shared/hash.ts";
 
-const jon: ProfileRecord = {
-  profileId: "p-jon",
-  screenName: "JON",
-  deviceIds: ["dev-jon"],
-  hardwareHashes: ["hw-jon"],
+const house1: ProfileRecord = {
+  profileId: "p-house1",
+  screenName: "HOUSE 1",
+  deviceIds: ["dev-house1"],
+  hardwareHashes: ["hw-house1"],
   networkHashes: ["net-home"],
-  seats: [{ code: "ABCD2", seat: "p1", token: "tok-jon", playerId: "p1" }],
+  seats: [{ code: "ABCD2", seat: "p1", token: "tok-house1", playerId: "p1" }],
 };
-const nate: ProfileRecord = {
-  profileId: "p-nate",
-  screenName: "NATE",
-  deviceIds: ["dev-nate"],
-  hardwareHashes: ["hw-nate"],
+const house2: ProfileRecord = {
+  profileId: "p-house2",
+  screenName: "HOUSE 2",
+  deviceIds: ["dev-house2"],
+  hardwareHashes: ["hw-house2"],
   networkHashes: ["net-home"],
-  seats: [{ code: "ABCD2", seat: "p2", token: "tok-nate", playerId: "p2" }],
+  seats: [{ code: "ABCD2", seat: "p2", token: "tok-house2", playerId: "p2" }],
 };
 
 describe("inference matching", () => {
   it("ranks a deviceId hit above hardware and network", () => {
-    const ranked = rankMatches({ deviceId: "dev-jon", hardwareHash: "hw-nate", networkHash: "net-home" }, [jon, nate]);
-    expect(ranked[0].profileId).toBe("p-jon");
+    const ranked = rankMatches({ deviceId: "dev-house1", hardwareHash: "hw-house2", networkHash: "net-home" }, [house1, house2]);
+    expect(ranked[0].profileId).toBe("p-house1");
     expect(ranked[0].confidence).toBe("high");
-    expect(pickIdentifyResult(ranked).auto?.screenName).toBe("JON");
+    expect(pickIdentifyResult(ranked).auto?.screenName).toBe("HOUSE 1");
   });
 
   it("asks for confirmation on a medium hardware or network match", () => {
-    const ranked = rankMatches({ deviceId: "fresh", hardwareHash: "hw-nate", networkHash: "other" }, [jon, nate]);
+    const ranked = rankMatches({ deviceId: "fresh", hardwareHash: "hw-house2", networkHash: "other" }, [house1, house2]);
     const picked = pickIdentifyResult(ranked);
     expect(picked.confidence).toBe("medium");
     expect(picked.auto).toBeNull();
-    expect(picked.matches[0].screenName).toBe("NATE");
+    expect(picked.matches[0].screenName).toBe("HOUSE 2");
     expect(picked.matches[0].seats[0].token).toBeUndefined();
   });
 
   it("returns seat tokens only for a matching device session", () => {
-    const ranked = rankMatches({ deviceId: "dev-jon", hardwareHash: "hw-jon", networkHash: "net-home" }, [jon, nate]);
-    expect(ranked[0].seats[0].token).toBe("tok-jon");
-    const wifi = rankMatches({ deviceId: "fresh", hardwareHash: "other", networkHash: "net-home" }, [jon, nate]);
+    const ranked = rankMatches({ deviceId: "dev-house1", hardwareHash: "hw-house1", networkHash: "net-home" }, [house1, house2]);
+    expect(ranked[0].seats[0].token).toBe("tok-house1");
+    const wifi = rankMatches({ deviceId: "fresh", hardwareHash: "other", networkHash: "net-home" }, [house1, house2]);
     expect(wifi.every((m) => m.seats.every((s) => !s.token))).toBe(true);
   });
 });

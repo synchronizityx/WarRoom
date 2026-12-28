@@ -21,29 +21,29 @@ function asPack(id: string, events: PackEvent[], eras: string[] = ["modern", "op
   return { id, version: 1, eras, events };
 }
 
-const canada = strongCanadaPack14 as { scenarios: PackEvent[]; newsBlurbs: TickerBlurb[]; fictionalNewsNotice?: string };
+const canada = strongCanadaPack14 as unknown as { scenarios: PackEvent[]; newsBlurbs: Array<TickerBlurb & { headline?: string; blurb?: string }>; fictionalNewsNotice?: string };
 
 export const PACKS: readonly ContentPack[] = [
-  asPack("externalPack01", externalPack01 as PackEvent[]),
-  asPack("externalPack02", externalPack02 as PackEvent[]),
-  asPack("coldWarPack03", coldWarPack03 as PackEvent[], ["coldwar", "modern", "openworld"]),
-  asPack("externalPack04", externalPack04 as PackEvent[]),
-  asPack("externalPack05", externalPack05 as PackEvent[]),
-  asPack("externalPack06", externalPack06 as PackEvent[]),
-  asPack("externalPack07", externalPack07 as PackEvent[]),
-  asPack("externalPack08", externalPack08 as PackEvent[]),
-  asPack("externalPack09", externalPack09 as PackEvent[]),
-  asPack("externalPack10", externalPack10 as PackEvent[]),
-  asPack("wildlifePack11", wildlifePack11 as PackEvent[]),
-  asPack("normalPack12", normalPack12 as PackEvent[]),
-  asPack("pipelinePack13", pipelinePack13 as PackEvent[]),
+  asPack("externalPack01", externalPack01 as unknown as PackEvent[]),
+  asPack("externalPack02", externalPack02 as unknown as PackEvent[]),
+  asPack("coldWarPack03", coldWarPack03 as unknown as PackEvent[], ["coldwar", "modern", "openworld"]),
+  asPack("externalPack04", externalPack04 as unknown as PackEvent[]),
+  asPack("externalPack05", externalPack05 as unknown as PackEvent[]),
+  asPack("externalPack06", externalPack06 as unknown as PackEvent[]),
+  asPack("externalPack07", externalPack07 as unknown as PackEvent[]),
+  asPack("externalPack08", externalPack08 as unknown as PackEvent[]),
+  asPack("externalPack09", externalPack09 as unknown as PackEvent[]),
+  asPack("externalPack10", externalPack10 as unknown as PackEvent[]),
+  asPack("wildlifePack11", wildlifePack11 as unknown as PackEvent[]),
+  asPack("normalPack12", normalPack12 as unknown as PackEvent[]),
+  asPack("pipelinePack13", pipelinePack13 as unknown as PackEvent[]),
   asPack("strongCanadaPack14", canada.scenarios, ["modern", "openworld", "ww2", "revwar", "coldwar"]),
-  asPack("comebackPack15", comebackPack15Cards as PackEvent[], ["openworld"]),
-  asPack("southernHarvestCard", southernHarvestCard as PackEvent[], ["openworld"]),
+  asPack("comebackPack15", comebackPack15Cards as unknown as PackEvent[], ["openworld"]),
+  asPack("southernHarvestCard", southernHarvestCard as unknown as PackEvent[], ["openworld"]),
 ];
 
 export const TICKER_BLURBS: readonly TickerBlurb[] = [
-  ...(tickerBlurbs as TickerBlurb[]),
+  ...(tickerBlurbs as unknown as TickerBlurb[]),
   ...(canada.newsBlurbs || []).map((row) => ({
     ...row,
     fictional: true,

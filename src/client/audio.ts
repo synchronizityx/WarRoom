@@ -13,6 +13,8 @@ let scorePick: ScoreTrack = "auto";
 let scoreEra = "modern";
 let scoreHeat = 18;
 let scoreShark = false;
+let pageVisible = true;
+let audioActive = false;
 
 export function isMuted() {
   return muted;
@@ -22,7 +24,7 @@ export function setMuted(next: boolean) {
   muted = next;
   try { localStorage.setItem("warroom-mute", next ? "1" : "0"); } catch { /* node tests */ }
   if (muted) stopAmbient();
-  else if (audioCtx) startAmbient();
+  else if (audioCtx && pageVisible) startAmbient();
 }
 
 function AudioCtor(): typeof AudioContext | null {
@@ -71,7 +73,36 @@ export function unlockAudio() {
     src.connect(audioCtx.destination);
     src.start(0);
     if (!muted) startAmbient();
+    audioActive = true;
   } catch { /* silent */ }
+}
+
+export function pauseForBackground() {
+  pageVisible = false;
+  stopAmbient();
+  try { if (audioCtx && audioCtx.state === "running") void audioCtx.suspend(); } catch { /* silent */ }
+}
+
+export function resumeFromBackground() {
+  pageVisible = true;
+  if (muted || !audioActive) return;
+  try {
+    if (audioCtx && audioCtx.state === "suspended") void audioCtx.resume();
+    startAmbient();
+  } catch { /* silent */ }
+}
+
+export function setPageVisible(visible: boolean) {
+  if (visible) resumeFromBackground();
+  else pauseForBackground();
+}
+
+export function ambientTimerActive() {
+  return ambientTimer != null;
+}
+
+export function audioContextState() {
+  return audioCtx?.state || "none";
 }
 
 function dest() {
@@ -299,7 +330,7 @@ function playScoreTick(track: 1 | 2 | 3 | 4 | 5) {
 }
 
 export function startAmbient() {
-  if (muted || ambientOn) return;
+  if (muted || ambientOn || !pageVisible) return;
   try {
     if (!audioCtx) return;
     ensureGraph();
@@ -308,7 +339,7 @@ export function startAmbient() {
       if (!ambientOn || muted) return;
       playScoreTick(activeTrack());
       ambientStep += 1;
-      ambientTimer = window.setTimeout(tick, 4200);
+      ambientTimer = globalThis.setTimeout(tick, 4200) as unknown as number;
     };
     tick();
   } catch { ambientOn = false; }
@@ -316,7 +347,7 @@ export function startAmbient() {
 
 export function stopAmbient() {
   ambientOn = false;
-  if (ambientTimer) window.clearTimeout(ambientTimer);
+  if (ambientTimer) globalThis.clearTimeout(ambientTimer);
   ambientTimer = null;
 }
 

@@ -4,8 +4,8 @@ import { clamp, nextRng } from "./rng.ts";
 import type { MatchState, Nation, NationId, PowerId } from "./types.ts";
 
 export type CommodityId = "oil" | "earths" | "chips" | "grain" | "gold" | "meds";
-export type ContagionId = "cyber" | "bio" | "unrest";
-export type CounterId = "border" | "vaccines" | "firewall" | "media";
+export type ContagionId = "cyber" | "bio" | "unrest" | "inflation";
+export type CounterId = "border" | "vaccines" | "firewall" | "media" | "backstop" | "quarantine" | "disinfo" | "surplus";
 
 export const COMMODITIES: { id: CommodityId; label: string; field: keyof Nation }[] = [
   { id: "oil", label: "CRUDE OIL", field: "oil" },
@@ -19,14 +19,19 @@ export const COMMODITIES: { id: CommodityId; label: string; field: keyof Nation 
 export const CONTAGIONS: { id: ContagionId; label: string; color: string }[] = [
   { id: "cyber", label: "CYBER-WORM", color: "#00E5FF" },
   { id: "bio", label: "BIO-OUTBREAK", color: "#7CFF6B" },
-  { id: "unrest", label: "UNREST", color: "#FF3DF2" },
+  { id: "unrest", label: "IDEOLOGICAL WAVE", color: "#FF3DF2" },
+  { id: "inflation", label: "INFLATION PANIC", color: "#FFB020" },
 ];
 
-export const COUNTERS: { id: CounterId; label: string; hits: ContagionId }[] = [
+export const COUNTERS: { id: CounterId; label: string; hits: ContagionId; weapon?: boolean }[] = [
   { id: "border", label: "BORDER LOCK", hits: "unrest" },
-  { id: "vaccines", label: "VACCINES", hits: "bio" },
-  { id: "firewall", label: "FIREWALL", hits: "cyber" },
+  { id: "vaccines", label: "DEPLOY VACCINES", hits: "bio" },
+  { id: "firewall", label: "CYBER FIREWALL", hits: "cyber" },
   { id: "media", label: "MEDIA BLITZ", hits: "unrest" },
+  { id: "backstop", label: "CENTRAL BANK BACKSTOP", hits: "inflation" },
+  { id: "quarantine", label: "QUARANTINE PORT", hits: "bio" },
+  { id: "disinfo", label: "SEED DISINFO", hits: "unrest", weapon: true },
+  { id: "surplus", label: "EXPORT SURPLUS", hits: "inflation", weapon: true },
 ];
 
 export interface MarketEvent {
@@ -125,7 +130,7 @@ export function applyMarketEvent(state: MatchState, event: MarketEvent) {
 
 export function maybeMarketEvent(state: MatchState) {
   stampMarkets(state);
-  if (state.era !== "modern" && state.era !== "openworld") return null;
+  if (state.era !== "modern" && state.era !== "openworld" && state.era !== "coldwar") return null;
   if (state.turn < 2) return null;
   if (nextRng(state) > 0.34) return null;
   const fired = new Set(state.market!.eventFired || []);
@@ -214,12 +219,17 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
     if (!counter) return { ok: false as const, bust: false, error: "Unknown counter." };
     const targetId = (order.target || power) as NationId;
     const bag = state.market!.infection[targetId] || {};
-    bag[counter.hits] = Math.max(0, (bag[counter.hits] || 0) - 1);
+    if (counter.weapon) bag[counter.hits] = Math.min(3, (bag[counter.hits] || 0) + 1);
+    else bag[counter.hits] = Math.max(0, (bag[counter.hits] || 0) - 1);
     state.market!.infection[targetId] = bag;
     if (counter.id === "vaccines") bump(self, "vaccines", -3);
     if (counter.id === "firewall") bump(self, "ai", -2);
     if (counter.id === "media") bump(self, "gold", -2);
     if (counter.id === "border") bump(self, "trade", -2);
+    if (counter.id === "backstop") bump(self, "treasury", -3);
+    if (counter.id === "quarantine") bump(self, "trade", -2);
+    if (counter.id === "disinfo") bump(self, "intel", -2);
+    if (counter.id === "surplus") bump(self, "grain", -2);
     emit(state, {
       kind: "build",
       title: `${self.short} ${counter.label}`,
@@ -236,7 +246,7 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
 }
 
 export function tradeMarket(state: MatchState, playerId: string, choiceId: string): { ok: boolean; error?: string; bust?: boolean } {
-  if (state.era !== "modern" && state.era !== "openworld") return { ok: false, error: "The desk is closed in this era." };
+  if (state.era !== "modern" && state.era !== "openworld" && state.era !== "coldwar") return { ok: false, error: "The desk is closed in this era." };
   const seat = state.players.find((p) => p.id === playerId);
   if (!seat) return { ok: false, error: "Unknown player" };
   const result = applyMarketOrder(state, seat.power, { type: "arb", choiceId });
@@ -248,7 +258,7 @@ function maybeSpawnContagion(state: MatchState) {
   const market = state.market!;
   const active = Object.values(market.infection).some((bag) => Object.values(bag).some((n) => (n || 0) > 0));
   if (active) return;
-  if (state.era !== "modern" && state.era !== "openworld") return;
+  if (state.era !== "modern" && state.era !== "openworld" && state.era !== "coldwar") return;
   if (nextRng(state) > 0.18) return;
   const kind = CONTAGIONS[Math.floor(nextRng(state) * CONTAGIONS.length)].id;
   const seed = state.players[Math.floor(nextRng(state) * state.players.length)].power;
@@ -289,6 +299,7 @@ function applyContagionBite(state: MatchState) {
     if ((bag.cyber || 0) > 0) bump(n, "ai", -2 * (bag.cyber || 0));
     if ((bag.bio || 0) > 0) bump(n, "food", -2 * (bag.bio || 0));
     if ((bag.unrest || 0) > 0) bump(n, "unrest", 2 * (bag.unrest || 0));
+    if ((bag.inflation || 0) > 0) bump(n, "inflation", 2 * (bag.inflation || 0));
   }
 }
 

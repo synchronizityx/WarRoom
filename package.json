@@ -7,7 +7,7 @@
     "build": "vite build",
     "build:online": "vite build",
     "build:offline": "vite build --mode offline",
-    "pack:offline": "node scripts/pack-offline.mjs",
+    "pack:offline": "vite build --mode offline && node scripts/pack-offline.mjs",
     "start": "tsx src/server/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

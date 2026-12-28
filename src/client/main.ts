@@ -1,4 +1,4 @@
-import { anthem, isMuted, mailChime, scorePickNow, setMuted, setScoreContext, setScorePick, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip, type ScoreTrack } from "./audio.ts";
+import { anthem, isMuted, mailChime, pauseForBackground, resumeFromBackground, scorePickNow, setMuted, setScoreContext, setScorePick, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip, type ScoreTrack } from "./audio.ts";
 import { flagSvg as rawFlag, hasRealFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { pictoSvg, pictoWord, selfBadge, targetBadge } from "./pictos.ts";
@@ -9,6 +9,8 @@ import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
 import { clashMeters, clashOrders, applyClashOrder } from "../engine/tacticalClash.ts";
 import { stationPopover } from "../engine/antarctic.ts";
+import { nuclearCapable } from "../engine/nuclear.ts";
+import { startGamepadLoop } from "./gamepad.ts";
 import { DM_MODES } from "../engine/dmArchitect.ts";
 import { chatterLine, chipsFor, victoryTracks } from "../engine/units.ts";
 import { migrateMatch } from "../engine/resolve.ts";
@@ -62,6 +64,13 @@ let debug = false;
 let debugTaps = 0;
 let pollTimer: number | null = null;
 let es: EventSource | null = null;
+let liveSock: WebSocket | null = null;
+let liveRetry = 0;
+let liveRetryTimer: number | null = null;
+let liveOpened = false;
+let stationPop: { title: string; body: string; request: string; close: string } | null = null;
+let nukePrompt: { target: string; label: string } | null = null;
+let showContagion = true;
 let battleShown = "";
 let recap = false;
 let pickedCountry: string | null = null;
@@ -422,6 +431,12 @@ function powersFor(era: string): Power[] {
     { id: "ussr", name: "Soviet Union", strength: "Closed files and a long memory. Weakness: cows keep floating." },
     { id: "uk", name: "United Kingdom", strength: "Radar chain and dry wit. Weakness: the weather is not weather." },
     { id: "saucers", name: "Zeta Reticuli", strength: "GRAYS. They fly. They do not file flight plans." },
+  ];
+  if (era === "coldwar") return [
+    { id: "usa", name: "United States", strength: "Alliances, bombers, and a loud Congress." },
+    { id: "ussr", name: "Soviet Union", strength: "Depth, missiles, and a closed file." },
+    { id: "uk", name: "United Kingdom", strength: "Radar, sea lanes, and a special relationship." },
+    { id: "prc", name: "People's Republic of China", strength: "Mass, ideology, and a long border." },
   ];
   return MODERN;
 }
@@ -973,16 +988,31 @@ function landMarkup(era: string, meId: string) {
   }).join("") + infectionMarkup();
 }
 function infectionMarkup() {
+  if (!showContagion) return "";
   const bag = match?.market?.infection || {};
-  const colors: Record<string, string> = { cyber: "#00E5FF", bio: "#7CFF6B", unrest: "#FF3DF2" };
-  return Object.entries(bag).flatMap(([id, levels]) => {
+  const colors: Record<string, string> = { cyber: "#00E5FF", bio: "#7CFF6B", unrest: "#FF3DF2", inflation: "#FFB020" };
+  const pulses = Object.entries(bag).flatMap(([id, levels]) => {
     const nation = match?.nations.find((n: any) => n.id === id);
     if (!nation) return [];
     const p = project(nation.lon, nation.lat);
     return Object.entries(levels || {}).filter(([, n]) => Number(n) > 0).map(([kind, n]) =>
       `<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${8 + Number(n) * 4}" fill="none" stroke="${colors[kind] || "#fff"}" stroke-width="2"><animate attributeName="r" values="${10};${18 + Number(n) * 3};${10}" dur="1.6s" repeatCount="indefinite"/></circle>`
     );
-  }).join("");
+  });
+  const infected = Object.entries(bag).filter(([, levels]) => Object.values(levels || {}).some((n) => Number(n) > 0));
+  const arcs: string[] = [];
+  for (let i = 0; i < infected.length; i++) {
+    for (let j = i + 1; j < infected.length; j++) {
+      const a = match?.nations.find((n: any) => n.id === infected[i][0]);
+      const b = match?.nations.find((n: any) => n.id === infected[j][0]);
+      if (!a || !b) continue;
+      if (Math.abs(a.lon - b.lon) > 50 || Math.abs(a.lat - b.lat) > 50) continue;
+      const pa = project(a.lon, a.lat);
+      const pb = project(b.lon, b.lat);
+      arcs.push(`<path class="contagion-arc" d="M${pa.x},${pa.y} Q${(pa.x + pb.x) / 2},${(pa.y + pb.y) / 2 - 18} ${pb.x},${pb.y}" fill="none" stroke="#ffe08a" stroke-width="1.2" opacity="0.7"/>`);
+    }
+  }
+  return `${arcs.join("")}${pulses.join("")}`;
 }
 function countryPins(era: string) {
   const id = hoverCountry || pickedCountry;
@@ -996,7 +1026,7 @@ function countryPins(era: string) {
   return `<g class="pin focus-pin" data-n="${id}" transform="translate(${p.x},${p.y})"><circle class="ring" r="${zoomed ? 22 : 14}"></circle><foreignObject x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}">${flagSvg(id, w, h)}</foreignObject></g>`;
 }
 function antarcticMarks() {
-  if (!match || (match.era !== "modern" && match.era !== "openworld")) return "";
+  if (!match || (match.era !== "modern" && match.era !== "openworld" && match.era !== "coldwar")) return "";
   const a = project(12, -72);
   const b = project(-58, -75);
   return `<g class="station" data-station="06" transform="translate(${a.x},${a.y})"><circle r="5" fill="#dbeafe" stroke="#93c5fd"/><text y="-8" text-anchor="middle" fill="#dbeafe" font-size="8">STATION 06</text></g>
@@ -1025,12 +1055,16 @@ function verbMoves() {
     if (verb === "covert") return [{ type: "intel", label: "SPY RING", cost: "Quiet letters." }, { type: "cultural", label: "PAMPHLETS", cost: "Taverns repeat you." }];
     return [];
   }
-  if (verb === "attack") return [
-    { type: "strike", label: "SEND TROOPS", cost: "Ground offensive." },
-    { type: "air", label: "SEND JETS", cost: "Air strike." },
-    { type: "navy", label: "SEND NAVY", cost: "Fleet out." },
-    { type: "missile", label: "STRIKE", cost: "Long reach." },
-  ];
+  if (verb === "attack") {
+    const moves = [
+      { type: "strike", label: "SEND TROOPS", cost: "Ground offensive." },
+      { type: "air", label: "SEND JETS", cost: "Air strike." },
+      { type: "navy", label: "SEND NAVY", cost: "Fleet out." },
+      { type: "missile", label: "STRIKE", cost: "Long reach." },
+    ];
+    if (nuclearCapable(youNation())) moves.push({ type: "nuke", label: "NUCLEAR LAUNCH", cost: "Heat spikes. The world answers." });
+    return moves;
+  }
   if (verb === "build") return [
     { type: "raise", label: "BUILD ARMY", cost: "Troops and armor arrive next turn." },
     { type: "air", label: "BUILD JETS", cost: "Wings arrive next turn." },
@@ -1072,6 +1106,27 @@ function allyPromptHtml() {
     <p>Are you sure? It's an Ally.</p>
     <b>${displayName(allyPrompt.target)}</b>
     <div class="ally-btns"><button type="button" data-yeah>YEAH</button><button type="button" data-nope>NO</button></div>
+  </div>`;
+}
+function nukePromptHtml() {
+  if (!nukePrompt) return "";
+  return `<div class="ally-prompt nuke-prompt" role="dialog" aria-label="Nuclear confirm">
+    <p>Confirm nuclear launch. This spikes world heat and cannot be walked back.</p>
+    <b>${displayName(nukePrompt.target)}</b>
+    <div class="ally-btns"><button type="button" data-nuke-yes>CONFIRM LAUNCH</button><button type="button" data-nuke-no>STAND DOWN</button></div>
+  </div>`;
+}
+function stationModalHtml() {
+  if (!stationPop) return "";
+  return `<div class="station-modal" role="dialog" aria-label="Station file">
+    <div class="station-card">
+      <p class="muted">${stationPop.title}</p>
+      <p>${stationPop.body}</p>
+      <div class="ally-btns">
+        <button type="button" data-station-request>${stationPop.request}</button>
+        <button type="button" data-station-close>${stationPop.close}</button>
+      </div>
+    </div>
   </div>`;
 }
 function warroomEmblem() {
@@ -1131,7 +1186,7 @@ function bindColdOpen() {
 function setStage(kind: "menu" | "game") {
   document.body.classList.toggle("ingame", kind === "game");
   document.body.classList.toggle("menu", kind === "menu");
-  document.body.classList.remove("era-modern", "era-ww2", "era-revwar", "era-openworld", "era-ufo1947");
+  document.body.classList.remove("era-modern", "era-ww2", "era-revwar", "era-openworld", "era-ufo1947", "era-coldwar");
   if (kind === "game" && match?.era) document.body.classList.add(`era-${match.era}`);
   setScoreContext(kind === "game" ? (match?.era || "modern") : "modern", match?.heat ?? 18, !!match?.shark);
   if (kind === "menu") {
@@ -1283,6 +1338,7 @@ function titleScreen() {
         <div class="modes">
           <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
           <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
+          <button class="mode mode-coldwar" data-mode="coldwar"><b>Cold War</b><span>USA vs USSR. Red board.</span></button>
           <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
           <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
           <button class="mode mode-1947" data-mode="ufo"><b>1947</b><span>Gray &amp; Green. Operation Weather Balloon.</span></button>
@@ -1402,7 +1458,7 @@ function settingsScreen() {
 function modeScreen(kind: string) {
   draft.kind = kind;
   draft.joining = false;
-  draft.era = kind === "ww2" ? "ww2" : kind === "revwar" ? "revwar" : kind === "open" || kind === "camp" ? "openworld" : kind === "ufo" ? "ufo1947" : "modern";
+  draft.era = kind === "ww2" ? "ww2" : kind === "revwar" ? "revwar" : kind === "open" || kind === "camp" ? "openworld" : kind === "ufo" ? "ufo1947" : kind === "coldwar" ? "coldwar" : "modern";
   screen = "mode";
   setStage("menu");
   if (kind === "mp") {
@@ -1440,7 +1496,7 @@ function modeScreen(kind: string) {
   app.innerHTML = `
     <div class="top"><div class="brand">WARROOM</div><button class="ghost" id="back">Back</button></div>
     <div class="screen">
-      <div class="card"><h2>${kind === "sp" ? "WWIII Mode" : kind === "camp" ? "Campaign" : kind === "ww2" ? "WWII" : kind === "revwar" ? "Revolution (1776)" : kind === "ufo" ? "1947" : "Open World"}</h2><p class="muted">${kind === "sp" ? "Serious flagship. Player vs AI. No tap-boost." : kind === "open" ? "Starts grounded for your flag. Then the map can wander. Clash taps can nudge power up to 1.3x." : ""}</p></div>
+      <div class="card"><h2>${kind === "sp" ? "WWIII Mode" : kind === "camp" ? "Campaign" : kind === "ww2" ? "WWII" : kind === "coldwar" ? "Cold War" : kind === "revwar" ? "Revolution (1776)" : kind === "ufo" ? "1947" : "Open World"}</h2><p class="muted">${kind === "sp" ? "Serious flagship. Player vs AI. No tap-boost." : kind === "coldwar" ? "USA vs USSR. Period tension. Pack files from the long freeze." : kind === "open" ? "Starts grounded for your flag. Then the map can wander. Clash taps can nudge power up to 1.3x." : ""}</p></div>
       <div class="card"><h3>AI difficulty</h3><div class="diff">
         <button data-d="low">Low</button><button data-d="medium" class="active">Med</button><button data-d="high">High</button>
       </div></div>
@@ -1868,6 +1924,8 @@ function gameScreen() {
     ${sharkBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
+    ${nukePromptHtml()}
+    ${stationModalHtml()}
     <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${antarcticMarks()}${pins}</svg><button type="button" class="world-reset" id="worldReset">WORLD</button>${spectateBannerHtml()}</div>
     ${phoneDockHtml(locked)}
     <div class="deck">
@@ -2347,6 +2405,11 @@ function paintForecast() {
 function queueOrder(type: string, label?: string, targetOverride?: string) {
   const me = youNation();
   const target = targetOverride || pickedCountry || rivalNation()?.id;
+  if (type === "nuke" && target) {
+    nukePrompt = { target, label: label || "NUCLEAR LAUNCH" };
+    gameScreen();
+    return;
+  }
   if (isBattleOrder(type, target, me?.id) && target && me && isAllyOf(target)) {
     allyPrompt = { type, label: label || type, target };
     gameScreen();
@@ -2574,8 +2637,8 @@ function wildcardModalHtml() {
   </div>`;
 }
 function intelHtml() {
-  if (!match || (match.era !== "modern" && match.era !== "openworld")) {
-    return `<div class="intelbox"><b>INTEL</b><p class="muted">Dossiers open in modern and Open World.</p></div>`;
+  if (!match || (match.era !== "modern" && match.era !== "openworld" && match.era !== "coldwar")) {
+    return `<div class="intelbox"><b>INTEL</b><p class="muted">Dossiers open in modern, Cold War, and Open World.</p></div>`;
   }
   const pack = match.dossiers || { unlocked: [], locked: 15 };
   const open = (pack.unlocked || []).filter((d: any) => !d.resolved);
@@ -2591,11 +2654,12 @@ function intelHtml() {
   return `<div class="intelbox">
     <div class="intel-tabs"><button type="button" data-intel-tab="dossiers" class="${intelTab === "dossiers" ? "active" : ""}">DOSSIERS</button>${govHtml()}</div>
     ${showFiles ? `<div class="dossier-list">${list}</div>${detail}` : `<p class="muted">${open.length} files ready. ${pack.locked ? `${pack.locked} still sealed.` : ""}</p>`}
+    <button type="button" class="ghost contagion-toggle" data-contagion>${showContagion ? "HIDE CONTAGION MAP" : "SHOW CONTAGION MAP"}</button>
   </div>`;
 }
 function marketHtml() {
   const market = match?.market;
-  if (!market || (match.era !== "modern" && match.era !== "openworld")) return "";
+  if (!market || (match.era !== "modern" && match.era !== "openworld" && match.era !== "coldwar")) return "";
   const event = market.lastEvent
     ? `<div class="market-event"><b>${market.lastEvent.title}</b><span>${market.lastEvent.body}</span></div>`
     : `<div class="market-event"><b>DESK OPEN</b><span>Six strategic lots. Prices swing with sanctions and shocks.</span></div>`;
@@ -2603,7 +2667,8 @@ function marketHtml() {
     `<div class="lot"><b>${c.label}</b><span>${c.price}</span><i>HELD ${c.held || 0}</i><button type="button" data-arb="buy:${c.id}">BUY LOW</button><button type="button" data-arb="sell:${c.id}">SELL HIGH</button><button type="button" data-arb="shadow:${c.id}">SHADOW SHIPMENT</button></div>`
   ).join("");
   const refuse = marketNote ? `<div class="market-event refuse"><b>DESK REFUSED</b><span>${marketNote}</span></div>` : "";
-  return `<div class="market"><b>ARBITRAGE DESK</b>${event}${refuse}<div class="market-lots">${rows}</div></div>`;
+  const counters = (market.counters || []).map((c: { id: string; label: string }) => `<button type="button" data-counter="${c.id}">${c.label}</button>`).join("");
+  return `<div class="market"><b>ARBITRAGE DESK</b>${event}${refuse}<div class="market-lots">${rows}</div><div class="contagion-desk"><button type="button" class="ghost contagion-toggle" data-contagion>${showContagion ? "HIDE CONTAGION MAP" : "SHOW CONTAGION MAP"}</button>${counters}</div></div>`;
 }
 function bindDeluxe() {
   document.querySelectorAll("[data-gov-toggle]").forEach((b) => b.addEventListener("click", () => {
@@ -2662,6 +2727,11 @@ function bindDeluxe() {
     const choiceId = (b as HTMLElement).dataset.counter || "";
     extras = [...extras.filter((o) => o.type !== "counter"), { type: "counter", choiceId, target: youNation()?.id, label: (b as HTMLElement).textContent || "COUNTER" }];
     sfx("lock");
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-contagion]").forEach((b) => b.addEventListener("click", () => {
+    showContagion = !showContagion;
+    sfx("tap");
     gameScreen();
   }));
 }
@@ -2797,10 +2867,27 @@ function bindAshlineUi() {
   }));
   document.querySelectorAll("[data-station]").forEach((el) => el.addEventListener("click", (e) => {
     e.stopPropagation();
-    const pop = stationPopover((el as HTMLElement).dataset.station || "06", session?.playerId || "p1", match?.mode || "sp");
-    boardNote = `${pop.title} — ${pop.body}`;
+    stationPop = stationPopover((el as HTMLElement).dataset.station || "06", session?.playerId || "p1", match?.mode || "sp");
     gameScreen();
   }));
+  document.querySelectorAll("[data-station-close]").forEach((b) => b.addEventListener("click", () => { stationPop = null; gameScreen(); }));
+  document.querySelectorAll("[data-station-request]").forEach((b) => b.addEventListener("click", () => {
+    if (!stationPop) return;
+    boardNote = `${stationPop.title} — ${stationPop.body}`;
+    if (youNation()) youNation().intel = Math.min(100, (youNation().intel || 0) + 1);
+    stationPop = { ...stationPop, body: `${stationPop.body} File opened. Intel desk logged the request.` };
+    gameScreen();
+  }));
+  document.querySelector(".station-modal")?.addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) { stationPop = null; gameScreen(); }
+  });
+  document.querySelector("[data-nuke-yes]")?.addEventListener("click", () => {
+    if (!nukePrompt) return;
+    const next = nukePrompt;
+    nukePrompt = null;
+    addOrder("nuke", next.label, next.target);
+  });
+  document.querySelector("[data-nuke-no]")?.addEventListener("click", () => { nukePrompt = null; gameScreen(); });
   paintScrollHints();
 }
 function paintScrollHints() {
@@ -2853,7 +2940,7 @@ function recapScreen() {
         <p class="recap-line"><b>YOUR ORDERS</b> ${(mine?.labels || ["No public orders"]).join(" · ")}</p>
         <p class="recap-line"><b>RIVAL MOVES</b> ${(theirs?.labels || ["Sealed until the turn closed"]).join(" · ")}</p>
         <p class="newshead">${headlines[0]}</p>
-        ${headlines.map((h: string, i: number) => `<button class="headline" data-h="${i}">${h}</button>`).join("")}
+        ${headlines.map((h: unknown, i: number) => `<button class="headline" data-h="${i}">${String(h)}</button>`).join("")}
         ${detail}
         <div class="pills">${pills.join("")}</div>
         ${match.mode === "mp" ? `<button class="primary" id="copyTurn" style="margin-top:14px">COPY TURN LINK</button>` : ""}
@@ -3090,20 +3177,63 @@ async function refresh() {
     if (screen === "game" && changed && !verb && !pending) gameScreen();
   } catch { /* keep seat on transient errors */ }
 }
-function startLive() {
-  stopLive();
-  if (!session || OFFLINE_ONLY) return;
+function liveWsUrl(code: string) {
+  const path = roomPath(`/api/rooms/${code}/ws`);
+  const abs = path.startsWith("http") ? path : `${location.origin}${path.startsWith("/") ? path : `/${path}`}`;
+  const token = session?.token ? `?token=${encodeURIComponent(session.token)}` : "";
+  return `${abs.replace(/^http/, "ws")}${token}`;
+}
+function startEventSource() {
+  if (!session) return;
   try {
     const stream = new EventSource(roomPath(`/api/rooms/${session.code}/stream`));
     stream.onmessage = () => refresh();
     stream.onerror = () => { stream.close(); };
     es = stream;
-  } catch { /* poll */ }
+  } catch { /* poll remains */ }
+}
+function startLive() {
+  stopLive();
+  if (!session || OFFLINE_ONLY) return;
+  liveOpened = false;
+  const connect = () => {
+    if (!session) return;
+    try {
+      const sock = new WebSocket(liveWsUrl(session.code));
+      liveSock = sock;
+      sock.onopen = () => { liveOpened = true; liveRetry = 0; };
+      sock.onmessage = () => refresh();
+      sock.onerror = () => { try { sock.close(); } catch { /* already closed */ } };
+      sock.onclose = () => {
+        if (liveSock !== sock) return;
+        liveSock = null;
+        if (!liveOpened) {
+          startEventSource();
+          return;
+        }
+        const wait = Math.min(8000, 500 * 2 ** liveRetry);
+        liveRetry += 1;
+        liveRetryTimer = window.setTimeout(connect, wait);
+      };
+    } catch {
+      startEventSource();
+    }
+  };
+  connect();
   pollTimer = window.setInterval(refresh, 2000);
 }
 function stopLive() {
   if (pollTimer) window.clearInterval(pollTimer);
-  pollTimer = null; es?.close(); es = null;
+  if (liveRetryTimer) window.clearTimeout(liveRetryTimer);
+  pollTimer = null;
+  liveRetryTimer = null;
+  es?.close();
+  es = null;
+  if (liveSock) {
+    const sock = liveSock;
+    liveSock = null;
+    try { sock.close(); } catch { /* already closed */ }
+  }
 }
 
 function placeCursor() {
@@ -3168,7 +3298,7 @@ async function recognize() {
   await hydrateSaves();
 }
 async function boot() {
-  // TODO(DELUXE-PASS-2): Xbox Gamepad API. Mapping lives in src/frameworks/controller/placeholder.ts. Do not add it in the Golden Cartridge pass.
+  startGamepadLoop();
   const roomQ = (new URLSearchParams(location.search).get("room") || "").trim().toUpperCase();
   applyLayout();
   const unlock = () => unlockAudio();
@@ -3191,6 +3321,8 @@ async function boot() {
       if (battleForecast) { clearForecast(); return; }
       if (document.querySelector(".battle")) { document.querySelector(".battle")?.dispatchEvent(new Event("click")); return; }
       if (allyPrompt) { allyPrompt = null; gameScreen(); return; }
+      if (nukePrompt) { nukePrompt = null; gameScreen(); return; }
+      if (stationPop) { stationPop = null; gameScreen(); return; }
       if (screen === "game" && (pickedCountry || mapView.w < MAP_W)) { resetWorldView(); return; }
       goBack();
       return;
@@ -3208,21 +3340,27 @@ async function boot() {
   window.addEventListener("resize", () => applyLayout());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
+      pauseForBackground();
       const pendingOrder = readPendingOrder<any>();
       if (pendingOrder?.code) beacon(roomPath(`/api/rooms/${pendingOrder.code}/orders`), pendingOrder.body);
       if (!OFFLINE_ONLY && profileId) beacon(`/api/saves?profileId=${encodeURIComponent(profileId)}`, lockerCache);
       void persistSolo();
     } else {
+      resumeFromBackground();
       void wakeRecover();
     }
   });
   window.addEventListener("pagehide", () => {
+    pauseForBackground();
     const pendingOrder = readPendingOrder<any>();
     if (pendingOrder?.code) beacon(roomPath(`/api/rooms/${pendingOrder.code}/orders`), pendingOrder.body);
     if (!OFFLINE_ONLY && profileId) beacon(`/api/saves?profileId=${encodeURIComponent(profileId)}`, lockerCache);
     void persistSolo();
   });
-  window.addEventListener("pageshow", (ev) => { if ((ev as PageTransitionEvent).persisted) void wakeRecover(); });
+  window.addEventListener("pageshow", (ev) => {
+    resumeFromBackground();
+    if ((ev as PageTransitionEvent).persisted) void wakeRecover();
+  });
   window.addEventListener("online", () => { void wakeRecover(); });
   await recognize();
   try { campaigns = await api("/api/campaigns"); } catch { campaigns = []; }

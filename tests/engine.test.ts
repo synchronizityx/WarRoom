@@ -155,7 +155,7 @@ describe("WarRoom engine", () => {
       open.rng = 1000 + i * 97;
       open.nations.tur.kind = "neutral";
       maybeSpinOpenWorld(open);
-      if (open.nations.tur.kind === "power") rose = true;
+      if (String(open.nations.tur.kind) === "power") rose = true;
     }
     expect(rose).toBe(true);
 

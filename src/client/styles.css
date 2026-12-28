@@ -215,7 +215,7 @@ body.ingame .deck .intelbox { max-height: min(42dvh, 320px); overflow: auto; }
 }
 .title-hero, .title-menu { position: relative; z-index: 1; min-width: 0; min-height: 0; }
 .title-hero { display: grid; align-content: center; justify-items: center; gap: 10px; text-align: center; }
-.title-menu { display: grid; align-content: center; gap: 8px; }
+.title-menu { display: grid; align-content: center; gap: 8px; padding-bottom: 34px; }
 .logo-row { display: flex; justify-content: center; align-items: center; }
 .kicker { margin: 0; color: #9fd4ff; font-weight: 800; letter-spacing: .16em; font-size: 12px; }
 .cold-open {
@@ -398,10 +398,13 @@ body.era-ww2 .map-wrap, body.era-ww2 .command { border-color: #c45a4a; }
 body.era-revwar { --sea: #1b2744; --gold: #d8c07a; --bg: #14203a; --ink: #f7f1df; }
 body.era-revwar #tv { background: #1a2238; }
 body.era-modern { --bg: #07111c; --panel: #102033; --gold: #d7b15a; --line: #8aa0b8; }
+body.era-coldwar { --bg: #1a0708; --panel: #2a1012; --gold: #e23b3b; --line: #c45a4a; --sea: #2a1014; --ink: #f7e8e4; }
+body.era-coldwar .map-wrap, body.era-coldwar .command { border-color: #c41e3a; }
 body.era-openworld { --bg: #0b1a1c; --panel: #123033; --gold: #3ec6c0; --sea: #0a3a42; }
 body.era-ufo1947 { --gold: #7dffb3; --ink: #d7ffe8; --bg: #0b1210; --panel: #1a2420; --line: #8a938c; }
 .mode[data-mode="sp"] { border-color: #8aa0b8; background: linear-gradient(#102033, #07111c); }
 .mode[data-mode="ww2"] { border-color: #d8d8d8; background: linear-gradient(#2a2a2a, #0c0c0c); color: #f2f2f2; }
+.mode-coldwar, .mode[data-mode="coldwar"] { border-color: #e23b3b; background: linear-gradient(#6a1218, #2a0708); color: #ffe8e4; }
 .mode[data-mode="revwar"] { border-color: #c43c3c; background: linear-gradient(#1b2744, #3a1218); }
 .mode[data-mode="open"] { border-color: #3ec6c0; background: linear-gradient(#123033, #0b1a1c); }
 .mode-1947 { border-color: #7dffb3 !important; background: linear-gradient(#2a3330, #0d1612) !important; color: #d7ffe8; }
@@ -554,7 +557,7 @@ body.shake-hard #tv { animation: shakeHard .32s linear; }
 .debug-panel { margin-top: 8px; padding: 8px 10px; border: 1px solid #355; border-radius: 10px; color: #8aa; font-size: 12px; font-family: monospace; }
 .title-stage, .screen { position: relative; }
 .rgn-stamp {
-  position: absolute; right: 12px; bottom: 10px;
+  position: absolute; right: 12px; bottom: 10px; z-index: 8;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 3px 8px 3px 5px; border: 1px solid rgba(183,164,106,.38);
   border-radius: 4px 10px 10px 4px; color: rgba(196,204,214,.62);
@@ -569,7 +572,8 @@ body.shake-hard #tv { animation: shakeHard .32s linear; }
   color: inherit; font: inherit; letter-spacing: inherit; cursor: default;
 }
 .ufo-pad {
-  display: block; width: 100%; height: 56px; margin: 0; padding: 0;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: block; width: 100%; height: 48px; margin: 0; padding: 0;
   background: transparent; border: 0; box-shadow: none; cursor: default;
 }
 body.ufo-armed .rgn-stamp {
@@ -652,6 +656,14 @@ body.era-ufo1947 .warstrike { background: linear-gradient(#8b1e2d, #3a0810) !imp
   radial-gradient(circle at 80% 10%, rgba(240,193,75,.22), transparent 28%),
   radial-gradient(circle at top, #3a1020, #070b12 60%); }
 .title-stage h1 { font-size: 56px; text-shadow: 0 0 24px rgba(240,193,75,.55); }
+@media (min-width: 901px) and (max-height: 860px) {
+  .title-stage { padding: 10px 14px 12px; gap: 10px; }
+  .title-menu { gap: 6px; align-content: start; padding-top: 2px; }
+  .title-menu .mode { min-height: 52px; padding: 8px 10px; }
+  .title-menu .mode span { margin-top: 2px; font-size: 12px; }
+  .title-menu .play-online { min-height: 52px; padding: 8px 12px; }
+  .globe-map { width: min(34vw, 210px); }
+}
 @media (max-width: 900px) {
   .title-stage { grid-template-columns: 1fr; padding: 10px 12px 12px; gap: 8px; align-content: start; overflow: auto; }
   .title-hero, .title-menu { min-height: auto; align-content: start; }
@@ -1055,4 +1067,26 @@ body.ingame .deck .market, body.ingame .deck .intelbox { position: absolute; rig
 }
 body.phone.ingame .dock .crisiscard .dilemma,
 body.phone.ingame .dock .crisiscard .action span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.phone.ingame.crisis-need .map-wrap { flex: 0 1 18dvh; min-height: 72px; }
+body.phone.ingame.crisis-need .dock-drawer { max-height: none; overflow: visible; }
+body.phone.ingame.crisis-need .crisiscard { padding: 4px 6px; margin: 0; }
+body.phone.ingame.crisis-need .crisiscard h3 { font-size: 13px; margin: 0 0 2px; }
+body.phone.ingame.crisis-need .crisiscard .dilemma { -webkit-line-clamp: 2; font-size: 11px; line-height: 1.2; max-height: 2.5em; }
+body.phone.ingame.crisis-need .crisiscard .actions { gap: 4px; }
+body.phone.ingame.crisis-need .crisiscard .action { min-height: 44px; padding: 4px 6px; }
+body.phone.ingame.crisis-need .crisiscard .action span,
+body.phone.ingame.crisis-need .crisiscard .muted,
+body.phone.ingame.crisis-need .harvest-meters { display: none; }
+.station-modal {
+  position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  background: rgba(2, 6, 12, 0.62); padding: 16px;
+}
+.station-card {
+  width: min(420px, 92vw); background: #101826; border: 2px solid #93c5fd; padding: 12px; color: #f7f1df;
+}
+.station-card button { min-height: 44px; margin-top: 8px; }
+.contagion-desk { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.contagion-desk button { min-height: 44px; }
+body.gamepad-on button:focus { outline: 2px solid #ffe08a; outline-offset: 2px; }
+body:not(.gamepad-on) .pad-glyph { display: none; }
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { maybeCameoNote, publicLive, pushLiveMove, pushNote, sanitizeNote } from "../src/shared/roomLive.ts";
+import { maybeCameoNote, publicLive, pushLiveMove, pushNote, sanitizeNote, type RoomLiveBag } from "../src/shared/roomLive.ts";
 
 describe("room live bag", () => {
   it("keeps rival moves visible without leaking pending internals", () => {
-    const bag = {};
+    const bag: RoomLiveBag = {};
     pushLiveMove(bag, { seat: "p1", power: "usa", type: "aid", target: "can", label: "AID", at: 1, n: 1 });
     const view = publicLive(bag, "p2");
     expect(view.rivalMoves).toHaveLength(1);
@@ -13,8 +13,8 @@ describe("room live bag", () => {
 
   it("caps notes and sanitizes player text", () => {
     expect(sanitizeNote("  hello   room  ")).toBe("hello room");
-    const bag = {};
-    pushNote(bag, { id: "1", from: "p1", name: "JON", text: "hold the line", at: 2, kind: "player" });
+    const bag: RoomLiveBag = {};
+    pushNote(bag, { id: "1", from: "p1", name: "HOUSE 1", text: "hold the line", at: 2, kind: "player" });
     expect(bag.notes).toHaveLength(1);
   });
 

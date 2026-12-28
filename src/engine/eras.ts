@@ -459,10 +459,46 @@ export const ERAS: Record<EraId, EraPack> = {
     crises: REV_CRISES,
     opening: "1776. THE COAST, THE WINTER, THE ALLIANCE.",
   },
+  coldwar: {
+    id: "coldwar",
+    title: "Cold War",
+    maxTurns: 12,
+    battleSkin: "BOMBERS · SUBS · PROXY FRONTS",
+    defaultPlayer: "usa",
+    defaultOpponent: "ussr",
+    powers: [
+      { id: "usa", name: "United States" },
+      { id: "ussr", name: "Soviet Union" },
+      { id: "uk", name: "United Kingdom" },
+      { id: "prc", name: "People's Republic of China" },
+    ],
+    orderLabels: MODERN_ORDERS,
+    nations: coldWarNations,
+    crises: [],
+    opening: "COLD WAR. TWO SUPERPOWERS. THE MAP HOLDS ITS BREATH.",
+  },
 };
 
+function coldWarNations(): Record<string, Nation> {
+  const board = worldNations(createNations());
+  const rus = board.rus;
+  if (rus && !board.ussr) {
+    board.ussr = makeNation({
+      ...rus,
+      id: "ussr",
+      name: "Soviet Union",
+      short: "USSR",
+      kind: "power",
+      factions: [fac("politburo", "Politburo", 68, "hold the bloc"), fac("stavka", "General Staff", 60, "match the West")],
+    });
+  }
+  if (board.usa) board.usa.kind = "power";
+  if (board.ussr) board.ussr.kind = "power";
+  return board;
+}
+
 export function eraPack(id?: string): EraPack {
-  if (id === "ww2" || id === "revwar" || id === "openworld" || id === "modern" || id === "ufo1947") return ERAS[id];
+  if (id === "ww2" || id === "revwar" || id === "openworld" || id === "modern" || id === "ufo1947" || id === "coldwar") return ERAS[id];
   return ERAS.modern;
 }
 
@@ -492,5 +528,10 @@ export function applyEraOpening(state: MatchState, era: EraPack) {
   if (era.id === "ufo1947") {
     state.tension = 44;
     state.hostility = 38;
+  }
+  if (era.id === "coldwar") {
+    state.tension = 58;
+    state.hostility = 54;
+    state.heat = 28;
   }
 }

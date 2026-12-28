@@ -2,7 +2,9 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import type { Duplex } from "node:stream";
 import { fileURLToPath } from "node:url";
+import { acceptWebSocket, attachWs, isWebSocketUpgrade, sendWsText } from "./liveSocket.ts";
 import {
   CAMPAIGNS,
   ERAS,
@@ -57,6 +59,7 @@ interface Room {
   state: MatchState;
   tokens: Record<string, string>;
   clients: Set<http.ServerResponse>;
+  sockets: Set<Duplex>;
   stateVersion: number;
   actions: ActionRecord[];
   resetVotes: string[];
@@ -76,6 +79,7 @@ function loadRooms() {
     try {
       const room = JSON.parse(fs.readFileSync(path.join(DATA, file), "utf8")) as Room;
       room.clients = new Set();
+      room.sockets = new Set();
       room.stateVersion = room.stateVersion || 1;
       room.actions = room.actions || [];
       room.resetVotes = room.resetVotes || [];
@@ -113,7 +117,7 @@ const saves = new Map<string, SaveLocker>();
 function viewOf(room: Room, you?: PowerId) {
   const view = publicView(room.state, room.code, you, {
     rivalJoined: room.state.mode !== "mp" || !!room.tokens.p2,
-  }) as Record<string, unknown>;
+  }) as unknown as Record<string, unknown>;
   view.stateVersion = room.stateVersion || 1;
   const seat = you === room.state.players[1]?.power ? "p2" : you === room.state.players[0]?.power ? "p1" : undefined;
   Object.assign(view, publicLive(room, seat));
@@ -171,13 +175,25 @@ function readBody(req: http.IncomingMessage): Promise<any> {
   });
 }
 
+function livePayload(room: Room) {
+  return JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase, stateVersion: room.stateVersion || 1 });
+}
+
 function broadcast(room: Room) {
-  const payload = `data: ${JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase, stateVersion: room.stateVersion || 1 })}\n\n`;
+  const body = livePayload(room);
+  const payload = `data: ${body}\n\n`;
   for (const client of room.clients) {
     try {
       client.write(payload);
     } catch {
       room.clients.delete(client);
+    }
+  }
+  for (const socket of room.sockets) {
+    try {
+      sendWsText(socket, body);
+    } catch {
+      room.sockets.delete(socket);
     }
   }
 }
@@ -281,7 +297,7 @@ const server = http.createServer(async (req, res) => {
       const profileId = newId();
       const created: ProfileRecord = {
         profileId,
-        screenName: sanitizeScreenName(body.screenName || "", "JON"),
+        screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"),
         deviceIds: body.deviceId ? [body.deviceId] : [],
         hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
         networkHashes: [networkHash],
@@ -296,7 +312,7 @@ const server = http.createServer(async (req, res) => {
       const networkHash = await sha256Hex(`${req.socket.remoteAddress || ""}|local`);
       let hit = profiles.get(body.profileId);
       if (!hit) {
-        hit = { profileId: body.profileId || newId(), screenName: sanitizeScreenName(body.screenName || "", "JON"), deviceIds: [], hardwareHashes: [], networkHashes: [], seats: [] };
+        hit = { profileId: body.profileId || newId(), screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"), deviceIds: [], hardwareHashes: [], networkHashes: [], seats: [] };
         profiles.set(hit.profileId, hit);
       }
       if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
@@ -361,12 +377,12 @@ const server = http.createServer(async (req, res) => {
         difficulty: (body.difficulty || "medium") as Difficulty,
         playerPower,
         opponentPower,
-        playerName: sanitizeScreenName(body.name, "JON"),
+        playerName: sanitizeScreenName(body.name, "HOUSE 1"),
       });
       const roomCode = sanitizeRoomCode(body.code || "") || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });
       const t = token();
-      const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set(), stateVersion: 1, actions: [], resetVotes: [], liveMoves: [], notes: [] };
+      const room: Room = { code: roomCode, state, tokens: { p1: t }, clients: new Set(), sockets: new Set(), stateVersion: 1, actions: [], resetVotes: [], liveMoves: [], notes: [] };
       if (vsAi) room.tokens.p2 = token();
       rooms.set(roomCode, room);
       saveRoom(room);
@@ -388,7 +404,7 @@ const server = http.createServer(async (req, res) => {
       const era = eraPack(room.state.era);
       const power = (body.power || room.state.players[1].power) as PowerId;
       room.state.players[1].power = power === room.state.players[0].power ? oppositePower(era, power) : power;
-      room.state.players[1].name = sanitizeScreenName(body.name, "NATE");
+      room.state.players[1].name = sanitizeScreenName(body.name, "HOUSE 2");
       const t = token();
       room.tokens.p2 = t;
       room.stateVersion = (room.stateVersion || 1) + 1;
@@ -658,6 +674,11 @@ const server = http.createServer(async (req, res) => {
       json(res, 200, { chain: whyChain(room.state, nationId as any, field, you) });
       return;
     }
+    const wsGate = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/ws$/i);
+    if (wsGate && req.method === "GET") {
+      json(res, 426, { error: "WebSocket required" });
+      return;
+    }
     const stream = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/stream$/i);
     if (stream && req.method === "GET") {
       const room = rooms.get(stream[1].toUpperCase());
@@ -680,6 +701,36 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     json(res, 500, { error: String(err) });
   }
+});
+
+server.on("upgrade", (req, socket, head) => {
+  const url = new URL(req.url || "/", `http://${req.headers.host || "local"}`);
+  const live = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/(ws|stream)$/i);
+  if (!live || !isWebSocketUpgrade(req)) {
+    socket.destroy();
+    return;
+  }
+  const room = rooms.get(live[1].toUpperCase());
+  const tok = url.searchParams.get("token") || (req.headers["x-warroom-token"] as string | undefined);
+  if (!room || !seatFrom(room, tok)) {
+    socket.destroy();
+    return;
+  }
+  if (head.length) socket.unshift(head);
+  acceptWebSocket(req, socket);
+  room.sockets.add(socket);
+  try {
+    sendWsText(socket, JSON.stringify({ type: "hello", turn: room.state.turn, stateVersion: room.stateVersion || 1 }));
+  } catch { /* client already gone */ }
+  attachWs(
+    socket,
+    (text) => {
+      if (text === "ping") {
+        try { sendWsText(socket, JSON.stringify({ type: "pong", at: Date.now() })); } catch { /* closed */ }
+      }
+    },
+    () => { room.sockets.delete(socket); },
+  );
 });
 
 server.listen(PORT, "0.0.0.0", () => {

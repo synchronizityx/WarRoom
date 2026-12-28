@@ -30,6 +30,8 @@ import {
 } from "./units.ts";
 import { applyBalanceFriction, applyInertia, applyShark, rareUnlocked, SHARK_BANNER, wildChance, worldMood } from "./inertia.ts";
 import { fireGrudge, maybeDefuseFromOrders, noteBullyOrders } from "./grudge.ts";
+import { applyDomesticPushback, stampTraits } from "./institutions.ts";
+import { applyNuclearLaunch } from "./nuclear.ts";
 import { applyRegimeOrder, GOV_TYPES, stampGovernments, tickRegime } from "./government.ts";
 import { applyMarketOrder, publicMarket, stampMarkets, tickMarkets, tradeMarket } from "./markets.ts";
 import { forceWildcard, maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard, wildcardWaiting } from "./wildcards.ts";
@@ -106,6 +108,7 @@ export function createMatch(opts: {
       const board = era.nations();
       stampGovernments(board, era.id);
       stampUnitPools(board, era.id);
+      stampTraits(board);
       if (board[playerPower]) board[playerPower].kind = "power";
       if (board[opponentPower]) board[opponentPower].kind = "power";
       return board;
@@ -221,6 +224,10 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   }
   if (order.type === "dossier" && order.cardId && order.choiceId) {
     resolveDossier(state, state.players.find((p) => p.power === power)?.id || "p1", order.cardId, order.choiceId);
+    return;
+  }
+  if (order.type === "nuke") {
+    applyNuclearLaunch(state, power, targetId);
     return;
   }
   if (order.type === "tariff") {
@@ -391,7 +398,7 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
       applyDelta(state, target, "gdp", -3, cause, `${target.short} MARKET FLINCH`, "Air raid sirens are bad for shops.");
       resolveBattle(state, power, target.id, "airstrike", cause, order.stance, order.boost, order.commit, "air");
     }
-  } else if (WAR_TYPES.has(order.type) && order.type !== "mobilize" && order.type !== "strike" && order.type !== "blockade" && order.type !== "airstrike" && order.type !== "air") {
+  } else if (WAR_TYPES.has(order.type) && !["mobilize", "strike", "blockade", "airstrike", "air"].includes(order.type)) {
     applyWarAbility(state, power, target.id, order.type, cause, order.stance, order.boost, order.commit);
     if (state.era === "ufo1947" && order.type === "defend") {
       applyDelta(state, self, "intel", 4, cause, titleFor("TIN-FOIL JAMMER"), "The saucers hate the fashion. It works.");
@@ -1170,7 +1177,7 @@ function economyTick(state: MatchState) {
       if (loud) applyDelta(state, n, field, d, "", title, body);
       else bump(n, field, d);
     };
-    const tradeDrag = n.sanctions.length * 2 + Object.values(n.tariffs).reduce((a, b) => a + (b || 0), 0) * 0.02;
+    const tradeDrag = n.sanctions.length * 2 + Object.values(n.tariffs).reduce<number>((sum, value) => sum + (value || 0), 0) * 0.02;
     const energyNeed = n.compute * 0.08 + n.industry * 0.05 + n.ai * 0.04;
     if (n.oil < 35 || n.energy < energyNeed) tick("industry", -3, `${n.short} OIL/GRID BROWNOUT`, "Industry waits on fuel and the grid.");
     if (n.rareEarths < 30) tick("chips", -3, `${n.short} EARTHS SHORT`, "Fabs stall without magnets and metals.");
@@ -1372,6 +1379,7 @@ export function resolveTurn(state: MatchState) {
   applyInertia(state, seats);
   applyBalanceFriction(state);
   applyShark(state, seats);
+  applyDomesticPushback(state, seats);
   tickMarkets(state);
 
   const scenarioHeads = state.headlines.filter((h) => SCENARIOS.some((s) => s.headlines.includes(h) || s.title === h || s.best === h || s.disaster === h));
@@ -1383,7 +1391,7 @@ export function resolveTurn(state: MatchState) {
   maybeSpinOpenWorld(state);
   state.bulletin = [
     ...state.headlines,
-    state.battle ? state.battle.verdict : "No open clash this turn.",
+    (state.battle as { verdict?: string } | null)?.verdict || "No open clash this turn.",
     `Turn ${state.turn} closed. Tension ${Math.round(state.tension)}.`,
   ];
 
@@ -1505,6 +1513,7 @@ export const MATCH_SCHEMA = 2;
 export function migrateMatch(state: MatchState): MatchState {
   if (!state) return state;
   stampGovernments(state.nations, state.era);
+  stampTraits(state.nations);
   for (const n of Object.values(state.nations || {})) {
     if (n.resentment == null || !Number.isFinite(n.resentment)) n.resentment = 0;
     n.resentment = Math.max(0, Math.min(100, n.resentment));

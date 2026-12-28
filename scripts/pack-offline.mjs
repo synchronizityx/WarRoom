@@ -51,6 +51,7 @@ Solo / local modes on the title screen:
 - WWIII
 - WWII
 - Revolution (1776)
+- Cold War
 - Open World
 
 Sound starts after the first tap or key. Use SFX ON / OFF on the board.

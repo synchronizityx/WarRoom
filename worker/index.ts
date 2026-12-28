@@ -33,6 +33,7 @@ import {
   type LiveMove,
   type RoomNote,
 } from "../src/shared/roomLive.ts";
+import { notesShouldPersist } from "../src/shared/quota.ts";
 
 interface Env {
   ROOMS: DurableObjectNamespace;
@@ -125,13 +126,8 @@ async function networkSignature(req: Request): Promise<string> {
 }
 
 export class WarRoomDO extends DurableObject<Env> {
-  sockets: Set<WritableStreamDefaultWriter<Uint8Array>>;
-  heartbeat: number | null;
-
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    this.sockets = new Set();
-    this.heartbeat = null;
     this.ctx.blockConcurrencyWhile(async () => {
       this.ctx.storage.sql.exec(`
         CREATE TABLE IF NOT EXISTS room_state (
@@ -204,20 +200,25 @@ export class WarRoomDO extends DurableObject<Env> {
   }
 
   push(room: RoomDump) {
-    const payload = new TextEncoder().encode(`data: ${JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase, stateVersion: room.stateVersion })}\n\n`);
-    for (const writer of this.sockets) {
-      writer.write(payload).catch(() => this.sockets.delete(writer));
+    const payload = JSON.stringify({ type: "update", turn: room.state.turn, phase: room.state.phase, stateVersion: room.stateVersion });
+    for (const socket of this.ctx.getWebSockets()) {
+      try { socket.send(payload); } catch { /* hibernated or closed */ }
     }
   }
 
-  ensureHeartbeat() {
-    if (this.heartbeat != null) return;
-    this.heartbeat = setInterval(() => {
-      const ping = new TextEncoder().encode(`: ping ${Date.now()}\n\n`);
-      for (const writer of this.sockets) {
-        writer.write(ping).catch(() => this.sockets.delete(writer));
-      }
-    }, 25000) as unknown as number;
+  async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+    const text = typeof message === "string" ? message : new TextDecoder().decode(message);
+    if (text === "ping") {
+      try { ws.send(JSON.stringify({ type: "pong", at: Date.now() })); } catch { /* closed */ }
+    }
+  }
+
+  async webSocketClose(_ws: WebSocket, _code: number, _reason: string, _wasClean: boolean) {
+    /* hibernation API drops the socket; idle rooms sleep with no timers */
+  }
+
+  async webSocketError(_ws: WebSocket, _error: unknown) {
+    /* closed sockets are omitted from getWebSockets() */
   }
 
   async fetch(req: Request) {
@@ -241,7 +242,7 @@ export class WarRoomDO extends DurableObject<Env> {
         difficulty: (body.difficulty || "medium") as Difficulty,
         playerPower,
         opponentPower,
-        playerName: sanitizeScreenName(body.name, "JON"),
+        playerName: sanitizeScreenName(body.name, "HOUSE 1"),
       });
       const t = newSeatToken();
       const room: RoomDump = {
@@ -275,7 +276,7 @@ export class WarRoomDO extends DurableObject<Env> {
       const era = eraPack(room.state.era);
       const power = (body.power || room.state.players[1].power) as PowerId;
       room.state.players[1].power = power === room.state.players[0].power ? oppositePower(era, power) : power;
-      room.state.players[1].name = sanitizeScreenName(body.name, "NATE");
+      room.state.players[1].name = sanitizeScreenName(body.name, "HOUSE 2");
       const t = newSeatToken();
       room.tokens.p2 = t;
       if (body.profileId) room.profiles.p2 = body.profileId;
@@ -325,8 +326,9 @@ export class WarRoomDO extends DurableObject<Env> {
       const tok = req.headers.get("x-warroom-token") || url.searchParams.get("token");
       const seat = seatFrom(room, tok);
       if (!seat) return json(401, { error: "Bad token" });
+      const prevVersion = room.notesVersion;
       tickCameo(room);
-      this.persist(room);
+      if (notesShouldPersist(prevVersion, room.notesVersion)) this.persist(room);
       return json(200, { notes: room.notes || [], notesVersion: room.notesVersion || 0 });
     }
 
@@ -484,17 +486,18 @@ export class WarRoomDO extends DurableObject<Env> {
       return json(200, spectatorView(room, you));
     }
 
-    if (url.pathname === "/stream") {
-      const { readable, writable } = new TransformStream();
-      const writer = writable.getWriter();
-      this.sockets.add(writer);
-      this.ensureHeartbeat();
-      await writer.write(new TextEncoder().encode(`data: ${JSON.stringify({ type: "hello", turn: room.state.turn, stateVersion: room.stateVersion })}\n\n`));
-      const close = () => { this.sockets.delete(writer); };
-      req.signal.addEventListener("abort", close);
-      return new Response(readable, {
-        headers: { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive", ...CORS },
-      });
+    if (url.pathname === "/stream" || url.pathname === "/ws") {
+      if (req.headers.get("Upgrade") !== "websocket") {
+        return json(426, { error: "WebSocket required" });
+      }
+      const pair = new WebSocketPair();
+      const client = pair[0];
+      const server = pair[1];
+      this.ctx.acceptWebSocket(server);
+      try {
+        server.send(JSON.stringify({ type: "hello", turn: room.state.turn, stateVersion: room.stateVersion }));
+      } catch { /* client already gone */ }
+      return new Response(null, { status: 101, webSocket: client });
     }
 
     return json(404, { error: "Unknown room route" });
@@ -529,7 +532,24 @@ export class ProfileDO extends DurableObject<Env> {
           network_hash TEXT NOT NULL,
           created_at INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS profile_devices (
+          device_id TEXT PRIMARY KEY,
+          profile_id TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS profile_hardware (
+          hardware_hash TEXT NOT NULL,
+          profile_id TEXT NOT NULL,
+          PRIMARY KEY (hardware_hash, profile_id)
+        );
+        CREATE TABLE IF NOT EXISTS profile_networks (
+          network_hash TEXT NOT NULL,
+          profile_id TEXT NOT NULL,
+          PRIMARY KEY (network_hash, profile_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_profile_hardware_hash ON profile_hardware(hardware_hash);
+        CREATE INDEX IF NOT EXISTS idx_profile_networks_hash ON profile_networks(network_hash);
       `);
+      this.backfillProfileIndex();
     });
   }
 
@@ -537,17 +557,74 @@ export class ProfileDO extends DurableObject<Env> {
     return this.ctx.id.name === "index";
   }
 
-  private readProfiles(): ProfileRecord[] {
-    return this.ctx.storage.sql.exec<{
-      profile_id: string; screen_name: string; hardware_hashes: string; network_hashes: string; device_ids: string; seats: string;
-    }>("SELECT * FROM profiles").toArray().map((r) => ({
+  private rowToProfile(r: {
+    profile_id: string; screen_name: string; hardware_hashes: string; network_hashes: string; device_ids: string; seats: string;
+  }): ProfileRecord {
+    return {
       profileId: r.profile_id,
       screenName: r.screen_name,
       hardwareHashes: JSON.parse(r.hardware_hashes),
       networkHashes: JSON.parse(r.network_hashes),
       deviceIds: JSON.parse(r.device_ids),
       seats: JSON.parse(r.seats),
-    }));
+    };
+  }
+
+  private readProfile(profileId: string): ProfileRecord | undefined {
+    const row = this.ctx.storage.sql.exec<{
+      profile_id: string; screen_name: string; hardware_hashes: string; network_hashes: string; device_ids: string; seats: string;
+    }>("SELECT profile_id, screen_name, hardware_hashes, network_hashes, device_ids, seats FROM profiles WHERE profile_id = ?", profileId).toArray()[0];
+    return row ? this.rowToProfile(row) : undefined;
+  }
+
+  private lookupProfiles(query: { deviceId?: string; hardwareHash?: string; networkHash?: string }): ProfileRecord[] {
+    const ids = new Set<string>();
+    if (query.deviceId) {
+      const hit = this.ctx.storage.sql.exec<{ profile_id: string }>(
+        "SELECT profile_id FROM profile_devices WHERE device_id = ?",
+        query.deviceId,
+      ).toArray()[0];
+      if (hit) ids.add(hit.profile_id);
+    }
+    if (query.hardwareHash) {
+      for (const row of this.ctx.storage.sql.exec<{ profile_id: string }>(
+        "SELECT profile_id FROM profile_hardware WHERE hardware_hash = ?",
+        query.hardwareHash,
+      ).toArray()) ids.add(row.profile_id);
+    }
+    if (query.networkHash) {
+      for (const row of this.ctx.storage.sql.exec<{ profile_id: string }>(
+        "SELECT profile_id FROM profile_networks WHERE network_hash = ?",
+        query.networkHash,
+      ).toArray()) ids.add(row.profile_id);
+    }
+    return [...ids].map((id) => this.readProfile(id)).filter((p): p is ProfileRecord => !!p);
+  }
+
+  private indexProfile(p: ProfileRecord) {
+    this.ctx.storage.sql.exec("DELETE FROM profile_devices WHERE profile_id = ?", p.profileId);
+    this.ctx.storage.sql.exec("DELETE FROM profile_hardware WHERE profile_id = ?", p.profileId);
+    this.ctx.storage.sql.exec("DELETE FROM profile_networks WHERE profile_id = ?", p.profileId);
+    for (const id of p.deviceIds) {
+      this.ctx.storage.sql.exec("INSERT OR REPLACE INTO profile_devices (device_id, profile_id) VALUES (?, ?)", id, p.profileId);
+    }
+    for (const hash of p.hardwareHashes) {
+      this.ctx.storage.sql.exec("INSERT OR REPLACE INTO profile_hardware (hardware_hash, profile_id) VALUES (?, ?)", hash, p.profileId);
+    }
+    for (const hash of p.networkHashes) {
+      this.ctx.storage.sql.exec("INSERT OR REPLACE INTO profile_networks (network_hash, profile_id) VALUES (?, ?)", hash, p.profileId);
+    }
+  }
+
+  private backfillProfileIndex() {
+    const indexed = this.ctx.storage.sql.exec<{ n: number }>("SELECT COUNT(*) as n FROM profile_devices").toArray()[0]?.n || 0;
+    const profiles = this.ctx.storage.sql.exec<{ n: number }>("SELECT COUNT(*) as n FROM profiles").toArray()[0]?.n || 0;
+    if (indexed || !profiles) return;
+    for (const row of this.ctx.storage.sql.exec<{
+      profile_id: string; screen_name: string; hardware_hashes: string; network_hashes: string; device_ids: string; seats: string;
+    }>("SELECT profile_id, screen_name, hardware_hashes, network_hashes, device_ids, seats FROM profiles").toArray()) {
+      this.indexProfile(this.rowToProfile(row));
+    }
   }
 
   private writeProfile(p: ProfileRecord) {
@@ -564,6 +641,7 @@ export class ProfileDO extends DurableObject<Env> {
       JSON.stringify(p.seats),
       Date.now(),
     );
+    this.indexProfile(p);
   }
 
   private roomCount(): number {
@@ -577,9 +655,8 @@ export class ProfileDO extends DurableObject<Env> {
 
     if (this.isIndex() && url.pathname === "/identify" && req.method === "POST") {
       const body = await req.json() as { deviceId?: string; hardwareHash?: string; networkHash?: string; screenName?: string; confirmProfileId?: string };
-      const profiles = this.readProfiles();
       if (body.confirmProfileId) {
-        const hit = profiles.find((p) => p.profileId === body.confirmProfileId);
+        const hit = this.readProfile(body.confirmProfileId);
         if (!hit) return json(404, { error: "Unknown profile" });
         const ownsDevice = deviceOwnsProfile(hit, body.deviceId);
         if (ownsDevice) {
@@ -596,10 +673,11 @@ export class ProfileDO extends DurableObject<Env> {
           matches: [],
         });
       }
+      const profiles = this.lookupProfiles({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash });
       const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash }, profiles);
       const picked = pickIdentifyResult(ranked);
       if (picked.auto) {
-        const hit = profiles.find((p) => p.profileId === picked.auto!.profileId)!;
+        const hit = this.readProfile(picked.auto.profileId)!;
         if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) {
           hit.networkHashes.push(body.networkHash);
           this.writeProfile(hit);
@@ -622,7 +700,7 @@ export class ProfileDO extends DurableObject<Env> {
       const profileId = newId();
       const created: ProfileRecord = {
         profileId,
-        screenName: sanitizeScreenName(body.screenName || "", "JON"),
+        screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"),
         deviceIds: body.deviceId ? [body.deviceId] : [],
         hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
         networkHashes: body.networkHash ? [body.networkHash] : [],
@@ -634,12 +712,11 @@ export class ProfileDO extends DurableObject<Env> {
 
     if (this.isIndex() && url.pathname === "/bind" && req.method === "POST") {
       const body = await req.json() as { profileId?: string; screenName?: string; deviceId?: string; hardwareHash?: string; networkHash?: string; seat?: { code: string; seat: string; token: string; playerId: string } };
-      const profiles = this.readProfiles();
-      let hit = profiles.find((p) => p.profileId === body.profileId);
+      let hit = body.profileId ? this.readProfile(body.profileId) : undefined;
       if (!hit) {
         hit = {
           profileId: body.profileId || newId(),
-          screenName: sanitizeScreenName(body.screenName || "", "JON"),
+          screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"),
           deviceIds: [],
           hardwareHashes: [],
           networkHashes: [],
@@ -772,11 +849,11 @@ export default {
       return stub.fetch(new Request(new URL("/create", url.origin), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...body, code, name: sanitizeScreenName(body.name, "JON") }),
+        body: JSON.stringify({ ...body, code, name: sanitizeScreenName(body.name, "HOUSE 1") }),
       }));
     }
 
-    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|market|dossier|reset|stream|live|notes))?$/i);
+    const match = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)(?:\/(join|orders|wildcard|market|dossier|reset|stream|ws|live|notes))?$/i);
     if (!match) return json(404, { error: "Not found" });
     const code = sanitizeRoomCode(match[1]);
     const action = match[2] || "state";

@@ -23,7 +23,20 @@ const FIELD: Record<string, string> = {
   intel: "intel",
   industry: "industry",
   unrest: "unrest",
+  military: "readiness",
+  heat: "heat",
 };
+
+export function normalizeEraTag(raw?: string): string {
+  const tag = String(raw || "openworld").toLowerCase().replace(/_/g, "-");
+  if (tag === "wwii" || tag === "ww2") return "ww2";
+  if (tag === "wwiii" || tag === "modern") return "modern";
+  if (tag === "open" || tag === "openworld") return "openworld";
+  if (tag === "cold-war" || tag === "coldwar") return "coldwar";
+  if (tag === "1776" || tag === "revwar") return "revwar";
+  if (tag === "1947" || tag === "ufo1947") return "ufo1947";
+  return tag;
+}
 
 export function allPackEvents(): PackEvent[] {
   const seen = new Set<string>();
@@ -64,12 +77,14 @@ export function toPackCrisis(event: PackEvent): CrisisCard {
   };
 }
 
-function eraFits(event: PackEvent, era: string) {
-  const tag = (event.era || "openworld").toLowerCase();
-  if (era === "ww2") return tag === "ww2" || (event.tags || []).includes("ww2");
-  if (era === "revwar") return tag === "revwar" || tag === "1776" || (event.tags || []).includes("1776");
-  if (era === "ufo1947") return tag === "ufo1947" || tag === "1947";
-  if (era === "modern") return tag !== "ww2" && tag !== "revwar" && tag !== "1776" && tag !== "1947";
+export function eraFits(event: PackEvent, era: string) {
+  const tag = normalizeEraTag(event.era);
+  const tags = (event.tags || []).map((t) => normalizeEraTag(t.replace(/^mode:/, "")));
+  if (era === "ww2") return tag === "ww2" || tags.includes("ww2");
+  if (era === "revwar") return tag === "revwar" || tags.includes("revwar");
+  if (era === "ufo1947") return tag === "ufo1947";
+  if (era === "coldwar") return tag === "coldwar" || tags.includes("coldwar");
+  if (era === "modern") return tag !== "ww2" && tag !== "revwar" && tag !== "ufo1947";
   return true;
 }
 

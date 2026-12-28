@@ -1,6 +1,6 @@
-/** TODO(DELUXE-PASS-2): wire HTML5 Gamepad API from this mapping. Not part of the Golden Cartridge. */
+/** HTML5 Gamepad mapping used by src/client/gamepad.ts. */
 export const CONTROLLER_HOOK = {
-  requiredNextBuild: true,
+  requiredNextBuild: false,
   api: "Gamepad API",
   clientBoot: "src/client/main.ts boot()",
   keepMouse: true,

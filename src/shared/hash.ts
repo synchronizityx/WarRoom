@@ -30,7 +30,7 @@ export function sanitizeRoomCode(raw: string): string {
   return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 }
 
-export function sanitizeScreenName(raw: string, fallback = "JON"): string {
+export function sanitizeScreenName(raw: string, fallback = "COMMANDER"): string {
   const clean = String(raw || "").replace(/[^\w \-'.]/g, "").trim().slice(0, 18);
   return clean || fallback;
 }

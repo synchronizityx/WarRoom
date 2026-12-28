@@ -173,7 +173,7 @@ test("blackmarket desk: desktop, iPhone, and 2-player wildcard reveal", async ({
   await b.setViewportSize({ width: 390, height: 844 });
   await a.goto("/");
   await enterRoom(a);
-  await a.locator("#screenName").fill("JON");
+  await a.locator("#screenName").fill("HOUSE 1");
   await a.getByRole("button", { name: /^PLAY ONLINE/ }).click();
   await a.getByRole("button", { name: "Create Room" }).click();
   await a.locator("#roomName").fill(room);

@@ -4,12 +4,12 @@ import type { MatchState, Nation, Order, PowerId } from "./types.ts";
 
 const HAM = new Set([
   "strike", "air", "airstrike", "blockade", "amphibious", "drones", "cyberwar", "sof",
-  "artillery", "missile", "navy", "sanction", "space", "mobilize", "nofly", "raise",
+  "artillery", "missile", "navy", "sanction", "space", "mobilize", "nofly", "raise", "nuke",
 ]);
 
 const RIDICULOUS = new Set([
   "strike", "air", "airstrike", "amphibious", "cyberwar", "sof", "nofly",
-  "missile", "drones", "artillery", "meat", "earths", "space", "blockade", "raise",
+  "missile", "drones", "artillery", "meat", "earths", "space", "blockade", "raise", "nuke",
 ]);
 
 const CALM = new Set(["negotiate", "aid", "ceasefire", "mediate", "humaid", "peacekeep", "grain", "meds"]);

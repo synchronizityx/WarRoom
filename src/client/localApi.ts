@@ -29,7 +29,7 @@ function nid() {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function code() {
+function code(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(5));
   let out = "";

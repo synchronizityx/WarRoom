@@ -2,7 +2,7 @@ export type PowerId = string;
 export type NeutralId = string;
 export type NationId = string;
 export type Mode = "mp" | "sp" | "campaign";
-export type EraId = "modern" | "ww2" | "revwar" | "openworld" | "ufo1947";
+export type EraId = "modern" | "ww2" | "revwar" | "openworld" | "ufo1947" | "coldwar";
 export type Difficulty = "low" | "medium" | "high";
 export type OrderType =
   | "tariff"
@@ -64,6 +64,7 @@ export type OrderType =
   | "peacekeep"
   | "humaid"
   | "satrecon"
+  | "nuke"
   | "cyberdef"
   | "missiledef"
   | "navmod"
@@ -153,6 +154,15 @@ export interface Nation {
   gov: string;
   bornGov: string;
   resentment?: number;
+  traits?: {
+    institutionalStability: number;
+    economicResilience: number;
+    militaryReadiness: number;
+    politicalCohesion: number;
+    publicTolerance: number;
+    diplomaticRelationships: number;
+    strategicAmbitions: number;
+  };
 }
 
 export interface Factor {
@@ -407,7 +417,7 @@ export interface PublicMatch {
     counters: { id: string; label: string; hits: string }[];
     lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
     gold?: number;
-  };
+  } | null;
   govTypes?: { id: string; label: string }[];
   resentment?: string | null;
   chatter?: string;
