@@ -756,7 +756,6 @@ export class ProfileDO extends DurableObject<Env> {
         requested: body.screenName,
         taken: this.takenNames(),
         slot: slot && !this.metaGet(`primary:${slot}`) ? slot : null,
-        seed: Date.now() + profileId.length,
       });
       const created: ProfileRecord = {
         profileId,

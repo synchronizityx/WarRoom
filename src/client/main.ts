@@ -1,6 +1,7 @@
 import { anthem, isMuted, mailChime, pauseForBackground, resumeFromBackground, scorePickNow, setMuted, setScoreContext, setScorePick, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip, type ScoreTrack } from "./audio.ts";
 import { flagSvg as rawFlag, hasRealFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
+import { contagionBannerMarkup } from "./contagionBanner.ts";
 import { pictoSvg, pictoWord, selfBadge, targetBadge } from "./pictos.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
 import { titleGlobeSvg } from "./globe.ts";
@@ -36,6 +37,10 @@ function flagSvg(id: string, w = 72, h = 48) {
 }
 function faceSvg(id: string, size = 36) {
   return leaderSvg(id, eraNow(), size);
+}
+function crisisTitleHtml(card: { title?: string; badge?: string }) {
+  const badge = card?.badge ? ` <span class="deck-badge">${card.badge}</span>` : "";
+  return `<h3>${card.title || ""}${badge}</h3>`;
 }
 function nationMarks(id: string, flagW = 56, flagH = 36, face = 36) {
   return `<span class="voiceface" data-voice="${id}" role="button" tabindex="0" aria-label="${leaderName(id, eraNow())}">${faceSvg(id, Math.max(face, 28))}</span>${flagSvg(id, flagW, flagH)}`;
@@ -1827,7 +1832,7 @@ function phoneDockHtml(locked: boolean) {
   const moves = verbMoves();
   const answered = selected.find((o) => o.type === "choice");
   const crisis = match?.crisis
-    ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p>${answered ? `<p class="answered">ANSWERED: ${answered.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || answered ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
+    ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p>${crisisTitleHtml(match.crisis)}<p class="dilemma">${match.crisis.body}</p>${answered ? `<p class="answered">ANSWERED: ${answered.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || answered ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
     : "";
   const drawer = dockTab === "market"
     ? `${marketHtml() || `<p class="muted">Market opens in modern and Open World.</p>`}`
@@ -1982,7 +1987,7 @@ function gameScreen() {
     ${harvestHtml()}
     ${duelHtml()}
     ${ambientHtml()}
-    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p>${selected.find((o) => o.type === "choice") ? `<p class="answered">ANSWERED: ${selected.find((o) => o.type === "choice")?.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || selected.some((o) => o.type === "choice") ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
+    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p>${crisisTitleHtml(match.crisis)}<p class="dilemma">${match.crisis.body}</p>${selected.find((o) => o.type === "choice") ? `<p class="answered">ANSWERED: ${selected.find((o) => o.type === "choice")?.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || selected.some((o) => o.type === "choice") ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
     <div class="slots">${[0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("")}</div>
     ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button><button class="primary" id="quickRematchDeck">QUICK REMATCH</button></div>` : ""}
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
@@ -2297,7 +2302,7 @@ function renderPad() {
   if (crisisBox) {
     const answeredPad = selected.find((o) => o.type === "choice");
     crisisBox.innerHTML = match.crisis
-      ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p>${answeredPad ? `<p class="answered">ANSWERED: ${answeredPad.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${answeredPad ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
+      ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p>${crisisTitleHtml(match.crisis)}<p class="dilemma">${match.crisis.body}</p>${answeredPad ? `<p class="answered">ANSWERED: ${answeredPad.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${answeredPad ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
       : "";
     crisisBox.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
       if (ordersLocked() || selected.some((o) => o.type === "choice")) return;
@@ -2791,12 +2796,7 @@ function visibleHeadlines() {
   return heads.filter((h: string) => !/PULSE LIGHTS UP|CONTAINED\.|BURNED OUT/i.test(h));
 }
 function contagionBannerHtml() {
-  const alert = liveContagionAlert();
-  if (!alert?.headline) return "";
-  const key = `${alert.kind}:${alert.headline}`;
-  if (contagionFlash === key) return "";
-  const action = alert.kind === "outbreak" ? "OPEN COUNTERS" : "DISMISS";
-  return `<div class="contagion-alert" id="contagionAlert" role="alertdialog" aria-live="assertive"><b>${alert.kind === "outbreak" ? "GLOBAL CONTAGION ALERT" : "CONTAGION UPDATE"}</b><p>${alert.headline}</p><div class="contagion-alert-actions"><button type="button" class="primary" data-contagion-open>${action}</button><button type="button" class="ghost" data-contagion-dismiss>DISMISS</button></div></div>`;
+  return contagionBannerMarkup(liveContagionAlert(), contagionFlash);
 }
 
 function flashDeltas(rows?: { nationId: string; text: string; good: boolean }[]) {

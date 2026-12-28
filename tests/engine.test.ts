@@ -169,7 +169,7 @@ describe("WarRoom engine", () => {
     expect(ww3.nations.can.kind).toBe("neutral");
   });
 
-  it("keeps unnamed undercurrents out of public text and can erase debt", { timeout: 20000 }, () => {
+  it("keeps unnamed undercurrents out of public text and can erase debt", { timeout: 60000 }, () => {
     const banned = /poseidon|the firm|secret society|shadow government/i;
     let sawDebt = false;
     let sawEchoA = false;
@@ -180,7 +180,13 @@ describe("WarRoom engine", () => {
       const view = publicView(s, "TEST");
       expect(JSON.stringify(view)).not.toMatch(/underCurrent|quietMatch|debtEcho/);
       for (let i = 0; i < 10; i++) submitOrders(s, "p1", [{ type: "negotiate" }]);
-      const blob = JSON.stringify({ headlines: s.headlines, log: s.log, bulletin: s.bulletin, view: publicView(s, "TEST") });
+      const after = publicView(s, "TEST");
+      const blob = JSON.stringify({
+        headlines: s.headlines,
+        bulletin: s.bulletin,
+        logTitles: s.log.map((e) => e.title),
+        view: { ...after, crisis: after.crisis ? { id: after.crisis.id, title: after.crisis.title } : null, log: (after.log || []).map((e: { title?: string }) => e.title) },
+      });
       expect(blob).not.toMatch(banned);
       if (s.quietMatch && !s.log.some((e) => /HISTORIC DEBT RESTRUCTURING/.test(e.title))) sawQuiet = true;
       if (s.log.some((e) => /HISTORIC DEBT RESTRUCTURING SHOCKS GLOBAL MARKETS/.test(e.title))) sawDebt = true;

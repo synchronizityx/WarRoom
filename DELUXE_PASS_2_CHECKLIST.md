@@ -4,7 +4,7 @@ The full 22-hour Deluxe Bible is still the destination. Golden Cartridge is the 
 
 Search the repo for `TODO(DELUXE-PASS-2)` before starting Pass 2. Do not delete those comments until the matching line is done.
 
-Bible source: `C:\Users\jonat\Pictures\WarRoom\WARROOM_DELUXE_COMPLETE_BIBLE_AND_PROMPT.txt`
+Bible source: the Deluxe complete bible and prompt file.
 
 ## Section 1 — North star, layout, lobby, modes, map, combat, online, Xbox
 - [ ] 4–5 chunky surface buttons: LIGHT MAP / DARK MAP / MARKET / INTEL / PASS TURN — `src/client/main.ts`, `src/client/index.html`

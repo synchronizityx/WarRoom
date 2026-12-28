@@ -217,6 +217,7 @@ export interface CrisisCard {
   body: string;
   source: "crisis" | "rare" | "campaign" | "hook";
   choices: CrisisChoice[];
+  badge?: string;
 }
 
 export interface WildcardOffer {
@@ -277,6 +278,7 @@ export interface MatchState {
   heatHighTurns?: number;
   leadTurns?: number;
   packSeen?: string[];
+  lastAccountabilityTurn?: number;
   harvest?: {
     treasury: number;
     stability: number;

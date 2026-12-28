@@ -6,8 +6,8 @@ import harvestTurns from "../src/engine/content/packs/southernHarvestTurns.json"
 import tradeTickers from "../src/engine/content/packs/longNegotiationTickers.json";
 
 describe("Ashline content packs", () => {
-  it("loads 693 unique scenario cards and labeled ticker blurbs", () => {
-    expect(packEventCount()).toBe(693);
+  it("loads 1598 unique scenario cards and labeled ticker blurbs", () => {
+    expect(packEventCount()).toBe(1598);
     const ids = allPackEvents().map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(TICKER_BLURBS.length).toBeGreaterThanOrEqual(500);
@@ -27,7 +27,7 @@ describe("Ashline content packs", () => {
     const seen = new Set<string>();
     for (let i = 0; i < 400; i++) {
       const pick = pickEvent(deck, "canada", 4, seen, () => (i % 100) / 100);
-      if (pick?.tags.includes("canada")) own += 1;
+      if (pick?.tags.includes("canada") && !pick.tags.includes("accountability")) own += 1;
     }
     expect(own / 400).toBeGreaterThan(0.3);
     expect(own / 400).toBeLessThan(0.55);

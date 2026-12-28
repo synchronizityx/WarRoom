@@ -1,4 +1,5 @@
 import type { MatchState, NationId, Order, PowerId } from "./types.ts";
+import { leaderHonorific } from "../client/leaders.ts";
 
 // TODO(DELUXE-PASS-2): Appendix D headline fixes D-22 through D-28, including peaceful-move templates and no filler lines.
 
@@ -7,8 +8,16 @@ function tag(state: MatchState, id?: NationId) {
   return (state.nations[id]?.short || id).toUpperCase();
 }
 
+function liveActor(state: MatchState, id?: NationId) {
+  if (!id) return "A RIVAL";
+  if (state.era === "modern" || state.era === "openworld") {
+    return leaderHonorific(id, state.era).toUpperCase();
+  }
+  return tag(state, id);
+}
+
 function orderLine(state: MatchState, power: PowerId, order: Order): string {
-  const self = tag(state, power);
+  const self = liveActor(state, power);
   const foe = tag(state, order.target || state.players.find((p) => p.power !== power)?.power);
   if (order.type === "choice") {
     const choice = state.crisis?.choices.find((c) => c.id === order.choiceId);
@@ -77,7 +86,7 @@ export function buildHeadlines(state: MatchState, seats: { power: PowerId; order
 
   if (state.battle) {
     const lost = state.battle.defenderTroopsLost ? ` ${tag(state, state.battle.defender)} LOSES ${state.battle.defenderTroopsLost}K TROOPS.` : "";
-    push(`${tag(state, state.battle.attacker)} STRIKES ${tag(state, state.battle.defender)}. ${state.battle.verdict.toUpperCase()}.${lost}`);
+    push(`${liveActor(state, state.battle.attacker)} STRIKES ${tag(state, state.battle.defender)}. ${state.battle.verdict.toUpperCase()}.${lost}`);
   } else if (state.crisis) {
     push(`${state.crisis.title.toUpperCase()} HITS THE BOARD AFTER THIS TURN'S MOVES.`);
   }

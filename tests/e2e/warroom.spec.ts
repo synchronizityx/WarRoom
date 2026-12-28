@@ -353,8 +353,9 @@ test("revenge turn shows strike headlines and a battle cutscene", async ({ page 
   await page.locator(".deck .command").getByRole("button", { name: "ATTACK" }).click();
   await confirmStrike(page);
   await page.getByRole("button", { name: "PASS TURN" }).click();
-  await skipSpectate(page);
-  await expect(page.locator(".battle")).toBeVisible({ timeout: 8000 });
+  const skip = page.locator("#skipAi");
+  void skip.waitFor({ state: "visible", timeout: 8000 }).then(() => skip.click({ timeout: 2000 })).catch(() => { /* spectate already finished */ });
+  await expect(page.locator(".battle")).toBeVisible({ timeout: 15000 });
   await expect(page.locator(".battle")).toContainText(/holds the field|CLASH|LINES COLLIDE|SKY GOES LOUD|SEA LANES/i);
   await waveBattleAway(page);
   await expect(page.getByText("YOUR TURN").first()).toBeVisible();

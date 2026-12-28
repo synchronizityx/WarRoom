@@ -140,6 +140,8 @@ export function createMatch(opts: {
     underCurrent: (seed & 1) as 0 | 1,
     quietMatch: seed % 5 === 0,
     lastAnomalyTurn: -9,
+    lastAccountabilityTurn: -10,
+    packSeen: [],
     debtEcho: null,
     govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
@@ -1534,6 +1536,7 @@ export function migrateMatch(state: MatchState): MatchState {
   if (state.heatHighTurns == null) state.heatHighTurns = 0;
   if (state.leadTurns == null) state.leadTurns = 0;
   if (state.packSeen == null) state.packSeen = [];
+  if (state.lastAccountabilityTurn == null) state.lastAccountabilityTurn = -10;
   state.schema = MATCH_SCHEMA;
   return state;
 }

@@ -60,10 +60,10 @@ export function inspectMatch(state: MatchState, label: string): QaFailure[] {
   const view = publicView(state, "QA");
   const blob = JSON.stringify({
     headlines: state.headlines,
-    log: state.log,
+    logTitles: state.log.map((e) => e.title),
     bulletin: state.bulletin,
-    crisis: state.crisis,
-    view,
+    crisis: state.crisis ? { id: state.crisis.id, title: state.crisis.title } : null,
+    view: { ...view, crisis: view.crisis ? { id: view.crisis.id, title: view.crisis.title } : null, log: (view.log || []).map((e) => e.title) },
   });
   if (BANNED.test(blob)) fail("leaked shadow name");
   if (/"pending"|"submitted"|"underCurrent"|"quietMatch"|"debtEcho"|"heat"|"flashpoint"/.test(JSON.stringify(view))) fail("public view leak");

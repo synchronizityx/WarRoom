@@ -4,6 +4,51 @@ import { PACKS, TICKER_BLURBS } from "./packs/index.ts";
 export { TICKER_BLURBS, PACKS };
 import { pickEvent, type Card } from "./pickEvent.ts";
 import type { PackEvent } from "./types.ts";
+import { nationAliasTags } from "./nationAliases.ts";
+
+const HELD_4B = /^(chain_cuba|chain_missiles|mirror_[a-e]|side_one|side_two|wildcard)$/;
+
+export function isHeld4BCard(event: { tags?: string[] }) {
+  return (event.tags || []).some((tag) => HELD_4B.test(String(tag).toLowerCase()));
+}
+
+function exclusiveGroups(event: { tags?: string[] }) {
+  return (event.tags || [])
+    .map((tag) => String(tag).toLowerCase())
+    .filter((tag) => tag.startsWith("exclusive_group:"));
+}
+
+let EXCLUSIVE_INDEX: Map<string, string[]> | null = null;
+
+function exclusiveIndex() {
+  if (EXCLUSIVE_INDEX) return EXCLUSIVE_INDEX;
+  const index = new Map<string, string[]>();
+  for (const event of allPackEvents()) {
+    for (const group of exclusiveGroups(event)) {
+      const ids = index.get(group) || [];
+      ids.push(event.id);
+      index.set(group, ids);
+    }
+  }
+  EXCLUSIVE_INDEX = index;
+  return index;
+}
+
+export function rememberPackPick(state: MatchState, pick: PackEvent) {
+  const seen = new Set(state.packSeen || []);
+  seen.add(pick.id);
+  const groups = exclusiveGroups(pick);
+  if (groups.length) {
+    const index = exclusiveIndex();
+    for (const group of groups) {
+      for (const id of index.get(group) || []) seen.add(id);
+    }
+  }
+  state.packSeen = [...seen];
+  if ((pick.tags || []).some((tag) => String(tag).toLowerCase() === "accountability")) {
+    state.lastAccountabilityTurn = state.turn;
+  }
+}
 
 const FIELD: Record<string, string> = {
   budget: "treasury",
@@ -38,7 +83,10 @@ export function normalizeEraTag(raw?: string): string {
   return tag;
 }
 
+let PACK_EVENT_CACHE: PackEvent[] | null = null;
+
 export function allPackEvents(): PackEvent[] {
+  if (PACK_EVENT_CACHE) return PACK_EVENT_CACHE;
   const seen = new Set<string>();
   const out: PackEvent[] = [];
   for (const pack of PACKS) {
@@ -49,6 +97,7 @@ export function allPackEvents(): PackEvent[] {
       out.push(event);
     }
   }
+  PACK_EVENT_CACHE = out;
   return out;
 }
 
@@ -59,11 +108,13 @@ export function packEventCount() {
 const PACK_EFFECTS = new Map<string, Record<string, number>>();
 
 export function toPackCrisis(event: PackEvent): CrisisCard {
+  const badge = (event.tags || []).some((tag) => String(tag).toLowerCase() === "2026") ? "2026" : undefined;
   return {
     id: event.id,
     title: event.title,
     body: event.brief || event.body || "",
     source: "crisis",
+    ...(badge ? { badge } : {}),
     choices: event.choices.slice(0, 3).map((choice, i) => {
       const id = choice.id || `c${i + 1}`;
       if (choice.effects) PACK_EFFECTS.set(`${event.id}:${id}`, choice.effects);
@@ -91,21 +142,38 @@ export function eraFits(event: PackEvent, era: string) {
   return true;
 }
 
-export function pickPackCrisis(state: MatchState): CrisisCard | null {
-  if (state.turn < 2) return null;
-  const nation = (state.players[0]?.power || "").toLowerCase();
-  const seen = new Set(state.packSeen || []);
+const ERA_DECKS = new Map<string, Array<PackEvent & Card>>();
+
+function eraDeck(era: string) {
+  const cached = ERA_DECKS.get(era);
+  if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, state.era))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),
       minTurn: event.minTurn || 2,
       requires: event.requires || null,
     }));
-  const pick = pickEvent(deck as Array<PackEvent & Card>, nation === "can" ? "canada" : nation === "arg" ? "argentina" : nation, state.turn, seen, () => nextRng(state));
+  ERA_DECKS.set(era, deck as Array<PackEvent & Card>);
+  return ERA_DECKS.get(era)!;
+}
+
+export function pickPackCrisis(state: MatchState): CrisisCard | null {
+  if (state.turn < 2) return null;
+  const nation = (state.players[0]?.power || "").toLowerCase();
+  const seen = new Set(state.packSeen || []);
+  const deck = eraDeck(state.era);
+  const pick = pickEvent(
+    deck as Array<PackEvent & Card>,
+    nationAliasTags(nation),
+    state.turn,
+    seen,
+    () => nextRng(state),
+    state.lastAccountabilityTurn ?? -10,
+  );
   if (!pick) return null;
-  state.packSeen = [...seen, pick.id];
+  rememberPackPick(state, pick);
   return toPackCrisis(pick);
 }
 

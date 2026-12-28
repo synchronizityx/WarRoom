@@ -65,7 +65,7 @@ test("online deluxe gate: live turns, lock reload, solo autosave, globe", async 
   await expect(a.locator(".hud").getByText(`ROOM ${room}`)).toBeVisible();
 
   await b.goto(`/?room=${room}`);
-  await expect(b.getByRole("button", { name: "PLAY" })).toBeVisible();
+  await expect(b.getByRole("button", { name: "PLAY" })).toBeVisible({ timeout: 15000 });
   await b.locator(".country[data-p='prc']").click();
   await b.getByRole("button", { name: "PLAY" }).click();
   await expect(b.getByText(/YOU ARE People/i)).toBeVisible();

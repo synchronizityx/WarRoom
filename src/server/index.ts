@@ -289,7 +289,7 @@ const server = http.createServer(async (req, res) => {
       const taken = [...profiles.values()].map((p) => p.screenName);
       const created: ProfileRecord = {
         profileId,
-        screenName: sanitizeScreenName(assignVisitorHandle({ requested: body.screenName, taken, seed: Date.now() }), pickFallbackHandle(taken)),
+        screenName: sanitizeScreenName(assignVisitorHandle({ requested: body.screenName, taken }), pickFallbackHandle(taken)),
         deviceIds: body.deviceId ? [body.deviceId] : [],
         hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
         networkHashes: [networkHash],

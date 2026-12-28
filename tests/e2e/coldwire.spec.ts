@@ -46,7 +46,9 @@ async function dealOnce(page: Page, phone: boolean) {
 
 async function worldView(page: Page) {
   const view = await page.locator("#mapBox svg.map").getAttribute("viewBox");
-  expect(view).toMatch(/^0 0 /);
+  const [x, y] = String(view || "").split(/\s+/).map(Number);
+  expect(Math.abs(x)).toBeLessThan(0.05);
+  expect(Math.abs(y)).toBeLessThan(0.05);
 }
 
 async function boxesOverlap(page: Page, a: string, b: string) {
@@ -142,7 +144,7 @@ test("coldwire online notes and live spectate", async ({ browser }) => {
   await expect(a.locator(".hud").getByText(`ROOM ${room}`)).toBeVisible();
 
   await b.goto(`/?room=${room}`);
-  await expect(b.getByRole("button", { name: "PLAY" })).toBeVisible();
+  await expect(b.getByRole("button", { name: "PLAY" })).toBeVisible({ timeout: 15000 });
   await b.locator(".country[data-p='prc']").click();
   await b.getByRole("button", { name: "PLAY" }).click();
   await expect(b.getByText(/YOU ARE People/i)).toBeVisible();

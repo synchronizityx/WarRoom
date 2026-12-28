@@ -226,18 +226,30 @@ export function assignVisitorHandle(opts: {
   if (opts.slot) return PRIMARY_HANDLES[opts.slot];
   const requested = String(opts.requested || "").trim();
   if (requested && !isGenericHandle(requested)) return requested;
-  return pickSciFiHandle(opts.taken, opts.seed ?? Date.now());
+  return pickSciFiHandle(opts.taken, opts.seed);
 }
 
 export function pickFallbackHandle(taken: Iterable<string> = []) {
   return pickSciFiHandle(taken, 17);
 }
 
-export function pickSciFiHandle(taken: Iterable<string> = [], seed = Date.now()): string {
+function cryptoPoolIndex(size: number) {
+  if (size <= 1) return 0;
+  const buf = new Uint32Array(1);
+  const limit = Math.floor(0x100000000 / size) * size;
+  let value = 0;
+  do {
+    crypto.getRandomValues(buf);
+    value = buf[0] >>> 0;
+  } while (value >= limit);
+  return value % size;
+}
+
+export function pickSciFiHandle(taken: Iterable<string> = [], seed?: number): string {
   const used = new Set([...taken].map((n) => n.trim().toLowerCase()));
   const open = SCIFI_HANDLES.filter((name) => !used.has(name.toLowerCase()));
   const pool = open.length ? open : [...SCIFI_HANDLES];
-  const idx = Math.abs(Math.floor(seed)) % pool.length;
+  const idx = seed == null ? cryptoPoolIndex(pool.length) : Math.abs(Math.floor(seed)) % pool.length;
   return pool[idx];
 }
 
