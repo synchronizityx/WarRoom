@@ -108,10 +108,12 @@ describe("HomePass P1 systems", () => {
     const cold = allPackEvents().filter((e) => normalizeEraTag(e.era) === "coldwar");
     expect(cold.length).toBeGreaterThan(0);
     expect(cold.every((e) => eraFits(e, "coldwar"))).toBe(true);
+    expect(cold.filter((e) => !(e.tags || []).map((t) => normalizeEraTag(t.replace(/^mode:/, ""))).includes("modern") && normalizeEraTag(e.era) !== "modern").every((e) => !eraFits(e, "modern"))).toBe(true);
   });
 
   it("uses neutral name fallbacks", () => {
     expect(sanitizeScreenName("")).toBe("COMMANDER");
+    expect(sanitizeScreenName("Chloé Delacroix")).toBe("Chloé Delacroix");
     expect(sanitizeScreenName("", "HOUSE 1")).toBe("HOUSE 1");
     expect(sanitizeScreenName("", "HOUSE 2")).toBe("HOUSE 2");
   });
@@ -155,7 +157,7 @@ describe("HomePass P1 systems", () => {
     match.market = match.market || { prices: {}, held: {}, infection: { usa: { inflation: 2, cyber: 1 } } };
     match.market.infection.usa = { inflation: 2, cyber: 1, bio: 1, unrest: 1 };
     expect(applyMarketOrder(match, "usa", { type: "counter", choiceId: "backstop", target: "usa" }).ok).toBe(true);
-    expect(match.market!.infection.usa.inflation).toBe(1);
+    expect(match.market!.infection.usa.inflation).toBe(0);
     expect(applyMarketOrder(match, "usa", { type: "counter", choiceId: "quarantine", target: "usa" }).ok).toBe(true);
     expect(applyMarketOrder(match, "prc", { type: "counter", choiceId: "disinfo", target: "usa" }).ok).toBe(true);
     expect((match.market!.infection.usa.unrest || 0) >= 1).toBe(true);

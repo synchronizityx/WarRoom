@@ -1382,10 +1382,17 @@ export function resolveTurn(state: MatchState) {
   applyDomesticPushback(state, seats);
   tickMarkets(state);
 
+  const contagionHeads = [
+    state.market?.alert?.headline,
+    ...state.headlines.filter((h) => /PULSE LIGHTS UP|CONTAINED|BURNED OUT/i.test(h)),
+  ].filter((h): h is string => !!h);
   const scenarioHeads = state.headlines.filter((h) => SCENARIOS.some((s) => s.headlines.includes(h) || s.title === h || s.best === h || s.disaster === h));
-  state.headlines = [...scenarioHeads, ...buildHeadlines(state, seats)].filter((h, i, arr) => arr.indexOf(h) === i).slice(0, 3);
+  state.headlines = [...contagionHeads, ...scenarioHeads, ...buildHeadlines(state, seats)].filter((h, i, arr) => arr.indexOf(h) === i).slice(0, 3);
   if (state.sharkJustOn) {
     state.headlines = [SHARK_BANNER, ...state.headlines.filter((h) => h !== SHARK_BANNER)].slice(0, 3);
+  }
+  if (state.market?.alert?.headline) {
+    state.headlines = [state.market.alert.headline, ...state.headlines.filter((h) => h !== state.market!.alert!.headline)].slice(0, 3);
   }
   maybeUndercurrent(state);
   maybeSpinOpenWorld(state);
@@ -1422,6 +1429,9 @@ export function resolveTurn(state: MatchState) {
   if (directed) state.headlines = [directed, ...state.headlines].slice(0, 3);
   maybeTimeoutWildcard(state);
   spawnWildcardAfterTurn(state);
+  if (state.market?.alert?.headline) {
+    state.headlines = [state.market.alert.headline, ...state.headlines.filter((h) => h !== state.market!.alert!.headline)].slice(0, 3);
+  }
   state.pending = { p1: null, p2: null };
   state.submitted = { p1: false, p2: false };
   state.phase = "bulletin";

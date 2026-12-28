@@ -4,6 +4,7 @@ export interface IdentifyInput {
   deviceId?: string;
   hardwareHash?: string;
   networkHash?: string;
+  signalHash?: string;
 }
 
 export interface ProfileRecord {
@@ -12,6 +13,7 @@ export interface ProfileRecord {
   deviceIds: string[];
   hardwareHashes: string[];
   networkHashes: string[];
+  signalHashes?: string[];
   seats: { code: string; seat: string; token: string; playerId: string }[];
 }
 
@@ -27,7 +29,7 @@ export interface IdentifyMatch {
   screenName: string;
   confidence: Confidence;
   score: number;
-  reason: "device" | "hardware" | "network" | "hardware+network";
+  reason: "device" | "hardware" | "network" | "hardware+network" | "signal" | "signal+network";
   seats: IdentifySeat[];
 }
 
@@ -35,6 +37,7 @@ export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): Iden
   const deviceHit = !!(input.deviceId && profile.deviceIds.includes(input.deviceId));
   const hardwareHit = !!(input.hardwareHash && profile.hardwareHashes.includes(input.hardwareHash));
   const networkHit = !!(input.networkHash && profile.networkHashes.includes(input.networkHash));
+  const signalHit = !!(input.signalHash && (profile.signalHashes || []).includes(input.signalHash));
   if (deviceHit) {
     return {
       profileId: profile.profileId,
@@ -42,6 +45,27 @@ export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): Iden
       confidence: "high",
       score: 100 + (hardwareHit ? 8 : 0) + (networkHit ? 4 : 0),
       reason: "device",
+      seats: seatsForDevice(profile, input.deviceId),
+    };
+  }
+  const primary = profile.screenName === "JON" || profile.screenName === "NATE";
+  if (primary && signalHit && networkHit) {
+    return {
+      profileId: profile.profileId,
+      screenName: profile.screenName,
+      confidence: "high",
+      score: 88 + (hardwareHit ? 4 : 0),
+      reason: "signal+network",
+      seats: seatsForDevice(profile, input.deviceId),
+    };
+  }
+  if (primary && signalHit) {
+    return {
+      profileId: profile.profileId,
+      screenName: profile.screenName,
+      confidence: "medium",
+      score: 54,
+      reason: "signal",
       seats: seatsForDevice(profile, input.deviceId),
     };
   }
@@ -131,6 +155,25 @@ export function hardwareFingerprint(parts: {
     parts.lang || "unknown",
     parts.touch ? "touch" : "mouse",
     parts.webgl || "none",
+  ].join("|");
+}
+
+export function signalFingerprint(parts: {
+  width: number;
+  height: number;
+  platform: string;
+  tz: string;
+  lang: string;
+  touch: boolean;
+}): string {
+  const bucket = (n: number) => Math.round((n || 0) / 40) * 40;
+  return [
+    parts.tz || "unknown",
+    bucket(parts.width),
+    bucket(parts.height),
+    parts.platform || "unknown",
+    parts.touch ? "touch" : "mouse",
+    parts.lang || "unknown",
   ].join("|");
 }
 

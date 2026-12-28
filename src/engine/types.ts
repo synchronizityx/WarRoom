@@ -364,6 +364,11 @@ export interface MatchState {
     lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
     eventFired?: string[];
     shadowUsed?: Record<string, { turn: number; count: number }>;
+    spontaneousRolled?: boolean;
+    spontaneousArmed?: boolean;
+    spontaneousUsed?: boolean;
+    outbreakTurn?: number;
+    alert?: { kind: "outbreak" | "contained" | "burnout"; contagion: string; origin: string; originName: string; headline: string } | null;
   };
   lastDossierActor?: PowerId;
 }
@@ -417,6 +422,7 @@ export interface PublicMatch {
     counters: { id: string; label: string; hits: string }[];
     lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
     gold?: number;
+    alert?: { kind: "outbreak" | "contained" | "burnout"; contagion: string; origin: string; originName: string; headline: string } | null;
   } | null;
   govTypes?: { id: string; label: string }[];
   resentment?: string | null;

@@ -16,7 +16,7 @@ import { chatterLine, chipsFor, victoryTracks } from "../engine/units.ts";
 import { migrateMatch } from "../engine/resolve.ts";
 import type { CommitSize } from "../engine/wars.ts";
 import { localApi } from "./localApi.ts";
-import { defaultSeatName, hardwareHash, healDeviceId } from "./identity.ts";
+import { defaultSeatName, hardwareHash, healDeviceId, signalHash } from "./identity.ts";
 import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePendingOrder, writeSlot } from "./locker.ts";
 import { inProgressSolo, mergeLockers, slotForMode, type SaveLocker } from "../shared/saves.ts";
 import { newId } from "../shared/hash.ts";
@@ -152,6 +152,8 @@ let onlineArmed = localStorage.getItem("warroom-online") === "1";
 let deviceId = "";
 let profileId = localStorage.getItem("warroom-profile") || "";
 let hwHash = "";
+let sigHash = "";
+let contagionFlash = "";
 let identifyConfidence: "high" | "medium" | "low" = "low";
 let identifyMatches: { profileId: string; screenName: string; seats?: { code: string; token: string; playerId: string }[] }[] = [];
 let syncLabel = "";
@@ -280,7 +282,13 @@ function nameChipHtml() {
 }
 function bindNameChip() {
   const nameBox = document.getElementById("screenName") as HTMLInputElement | null;
-  const save = () => { if (nameBox) saveScreenName(nameBox.value); };
+  const save = () => {
+    if (!nameBox) return;
+    const next = saveScreenName(nameBox.value);
+    if (next && profileId && deviceId) {
+      void api("/api/bind", { method: "POST", body: JSON.stringify({ profileId, screenName: next, deviceId, hardwareHash: hwHash, signalHash: sigHash }) }).catch(() => { /* rename stays local if bind fails */ });
+    }
+  };
   nameBox?.addEventListener("change", save);
   nameBox?.addEventListener("blur", save);
   document.getElementById("editName")?.addEventListener("click", () => {
@@ -1629,7 +1637,7 @@ function countryScreen(joining = false) {
 async function bindSeat(data: { code: string; token: string; playerId: string }) {
   if (OFFLINE_ONLY || !profileId) return;
   try {
-    await api("/api/bind", { method: "POST", body: JSON.stringify({ profileId, screenName: shownName(data.playerId), deviceId, hardwareHash: hwHash, seat: { code: data.code, token: data.token, playerId: data.playerId, seat: data.playerId } }) });
+    await api("/api/bind", { method: "POST", body: JSON.stringify({ profileId, screenName: screenName() || undefined, deviceId, hardwareHash: hwHash, signalHash: sigHash, seat: { code: data.code, token: data.token, playerId: data.playerId, seat: data.playerId } }) });
   } catch { /* bind is best-effort */ }
 }
 async function continueGame() {
@@ -1655,7 +1663,7 @@ async function jumpRecognized(hit?: { seats?: { code: string; token?: string; pl
 async function confirmIdentity(id?: string) {
   if (!id) return;
   try {
-    const data = await api("/api/identify", { method: "POST", body: JSON.stringify({ deviceId, hardwareHash: hwHash, confirmProfileId: id, screenName: shownName() }) });
+    const data = await api("/api/identify", { method: "POST", body: JSON.stringify({ deviceId, hardwareHash: hwHash, signalHash: sigHash, confirmProfileId: id, screenName: screenName() || undefined }) });
     profileId = data.profileId;
     localStorage.setItem("warroom-profile", profileId);
     identifyConfidence = "high";
@@ -1922,6 +1930,7 @@ function gameScreen() {
     ${victoryHtml()}
     ${armyChipsHtml()}
     ${sharkBannerHtml()}
+    ${contagionBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
     ${nukePromptHtml()}
@@ -2734,7 +2743,29 @@ function bindDeluxe() {
     sfx("tap");
     gameScreen();
   }));
+  document.querySelector("[data-contagion-dismiss]")?.addEventListener("click", () => {
+    const alert = match?.market?.alert;
+    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    gameScreen();
+  });
+  document.querySelector("[data-contagion-open]")?.addEventListener("click", () => {
+    const alert = match?.market?.alert;
+    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    deskTab = "market";
+    dockTab = "market";
+    showContagion = true;
+    gameScreen();
+  });
 }
+function contagionBannerHtml() {
+  const alert = match?.market?.alert;
+  if (!alert?.headline) return "";
+  const key = `${match?.turn || 0}:${alert.headline}`;
+  if (contagionFlash === key) return "";
+  const action = alert.kind === "outbreak" ? "OPEN COUNTERS" : "DISMISS";
+  return `<div class="contagion-alert" id="contagionAlert" role="alertdialog" aria-live="assertive"><b>${alert.kind === "outbreak" ? "GLOBAL CONTAGION ALERT" : "CONTAGION UPDATE"}</b><p>${alert.headline}</p><div class="contagion-alert-actions"><button type="button" class="primary" data-contagion-open>${action}</button><button type="button" class="ghost" data-contagion-dismiss>DISMISS</button></div></div>`;
+}
+
 function flashDeltas(rows?: { nationId: string; text: string; good: boolean }[]) {
   if (!rows?.length) return;
   livePops = rows.map((r) => ({ id: r.nationId, text: r.text, good: r.good }));
@@ -2927,6 +2958,7 @@ function recapScreen() {
   app.innerHTML = `
     <div class="newsflash">
     ${sharkBannerHtml()}
+    ${contagionBannerHtml()}
     ${wildcardModalHtml()}
     <div class="top"><div class="brand">WARROOM</div><div class="you">${nationMarks(youNation().id, 28, 18, 28)} YOU ARE ${displayName(youNation().id)} · ${leaderName(youNation().id, eraNow())}</div>
       <div class="top-actions chrome-zone">
@@ -2962,6 +2994,20 @@ function recapScreen() {
     recapScreen();
   });
   document.getElementById("leave")?.addEventListener("click", () => { extras = []; void persistSolo(); saveSession(null); clearRoomQuery(); titleScreen(); });
+  document.querySelector("[data-contagion-dismiss]")?.addEventListener("click", () => {
+    const alert = match?.market?.alert;
+    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    recapScreen();
+  });
+  document.querySelector("[data-contagion-open]")?.addEventListener("click", () => {
+    const alert = match?.market?.alert;
+    if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+    recap = false;
+    deskTab = "market";
+    dockTab = "market";
+    showContagion = true;
+    gameScreen();
+  });
   document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; spectating = false; document.body.classList.remove("ai-turn", "spectating"); gameScreen(); sfx("yourturn"); };
   paintAttractBanner();
   document.getElementById("rematch")?.addEventListener("click", rematch);
@@ -3281,15 +3327,16 @@ async function recognize() {
   if (OFFLINE_ONLY) return;
   deviceId = await healDeviceId();
   hwHash = await hardwareHash();
+  sigHash = await signalHash();
   try {
-    const data = await api("/api/identify", { method: "POST", body: JSON.stringify({ deviceId, hardwareHash: hwHash, screenName: screenName() }) });
+    const data = await api("/api/identify", { method: "POST", body: JSON.stringify({ deviceId, hardwareHash: hwHash, signalHash: sigHash, screenName: screenName() }) });
     identifyConfidence = data.confidence || "low";
     identifyMatches = data.matches?.length ? data.matches : (data.profileId ? [{ profileId: data.profileId, screenName: data.screenName, seats: data.seats }] : []);
     if (data.profileId) {
       profileId = data.profileId;
       localStorage.setItem("warroom-profile", profileId);
     }
-    if (data.screenName && !screenName() && data.confidence === "high") saveScreenName(data.screenName);
+    if (data.screenName && (!screenName() || data.fresh || data.confidence === "high")) saveScreenName(data.screenName);
     if (data.confidence === "high" && data.seats?.[0]?.token && !session) {
       const seat = data.seats[0];
       saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
@@ -3323,6 +3370,12 @@ async function boot() {
       if (allyPrompt) { allyPrompt = null; gameScreen(); return; }
       if (nukePrompt) { nukePrompt = null; gameScreen(); return; }
       if (stationPop) { stationPop = null; gameScreen(); return; }
+      if (document.getElementById("contagionAlert")) {
+        const alert = match?.market?.alert;
+        if (alert?.headline) contagionFlash = `${match?.turn || 0}:${alert.headline}`;
+        gameScreen();
+        return;
+      }
       if (screen === "game" && (pickedCountry || mapView.w < MAP_W)) { resetWorldView(); return; }
       goBack();
       return;

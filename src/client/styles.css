@@ -1087,6 +1087,16 @@ body.phone.ingame.crisis-need .harvest-meters { display: none; }
 .station-card button { min-height: 44px; margin-top: 8px; }
 .contagion-desk { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .contagion-desk button { min-height: 44px; }
+.contagion-alert {
+  position: absolute; left: 12px; right: 12px; top: 72px; z-index: 36;
+  background: #3a1020; border: 2px solid #ff5a5a; color: #ffe8e4; padding: 10px 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45);
+}
+.contagion-alert b { display: block; letter-spacing: .08em; color: #ffe08a; }
+.contagion-alert p { margin: 6px 0 8px; }
+.contagion-alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.contagion-alert-actions button { min-height: 44px; }
+body.phone.ingame .contagion-alert { top: 56px; left: 8px; right: 8px; padding: 8px; }
 body.gamepad-on button:focus { outline: 2px solid #ffe08a; outline-offset: 2px; }
 body:not(.gamepad-on) .pad-glyph { display: none; }
 

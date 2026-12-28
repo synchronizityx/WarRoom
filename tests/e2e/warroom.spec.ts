@@ -19,6 +19,7 @@ async function enterRoom(page: Page) {
 async function startSp(page: Page) {
   await page.goto("/");
   await page.locator("#coldOpen, .wordmark, .play-online, .hud").first().waitFor({ timeout: 10000 });
+  await dismissBlockingOverlays(page);
   if (await page.getByRole("button", { name: "Leave", exact: true }).count()) {
     await page.getByRole("button", { name: "Leave", exact: true }).click();
   }
@@ -422,6 +423,14 @@ test("first-time multiplayer loop needs no tutorial", async ({ browser }) => {
   await p1.close();
   await p2.close();
 });
+
+async function dismissBlockingOverlays(page: Page) {
+  const battle = page.locator(".battle");
+  if (await battle.count()) await battle.click({ timeout: 1500 }).catch(() => { /* already gone */ });
+  const contagion = page.locator("[data-contagion-dismiss]");
+  if (await contagion.count()) await contagion.click({ timeout: 1500 }).catch(() => { /* already gone */ });
+  await dismissWildcard(page);
+}
 
 async function dismissWildcard(page: Page) {
   const modal = page.locator(".wild-modal");

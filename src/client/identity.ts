@@ -1,5 +1,5 @@
 import { sha256Hex, newId } from "../shared/hash.ts";
-import { hardwareFingerprint, platformFamily } from "../shared/identity.ts";
+import { hardwareFingerprint, platformFamily, signalFingerprint } from "../shared/identity.ts";
 
 const DEVICE_KEY = "warroom-device";
 const COOKIE = "warroom_device";
@@ -75,6 +75,18 @@ function webglRenderer(): string {
   } catch {
     return "none";
   }
+}
+
+export async function signalHash(): Promise<string> {
+  const raw = signalFingerprint({
+    width: window.screen?.width || window.innerWidth,
+    height: window.screen?.height || window.innerHeight,
+    platform: platformFamily(navigator.userAgent, navigator.platform || ""),
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown",
+    lang: navigator.language || "unknown",
+    touch: (navigator.maxTouchPoints || 0) > 0,
+  });
+  return sha256Hex(raw);
 }
 
 export async function hardwareHash(): Promise<string> {

@@ -34,11 +34,13 @@ import {
   type RoomNote,
 } from "../src/shared/roomLive.ts";
 import { notesShouldPersist } from "../src/shared/quota.ts";
+import { GEO_SALT, PRIMARY_HANDLES, assignVisitorHandle, normalizeGeoKey, persistScreenName, pickFallbackHandle, primarySlotFromGeo } from "../src/shared/callsigns.ts";
 
 interface Env {
   ROOMS: DurableObjectNamespace;
   PROFILES: DurableObjectNamespace;
   ASSETS: Fetcher;
+  AUTO_HANDLE_GEO_HINTS?: string;
 }
 
 interface RoomDump {
@@ -546,8 +548,14 @@ export class ProfileDO extends DurableObject<Env> {
           profile_id TEXT NOT NULL,
           PRIMARY KEY (network_hash, profile_id)
         );
+        CREATE TABLE IF NOT EXISTS profile_signals (
+          signal_hash TEXT NOT NULL,
+          profile_id TEXT NOT NULL,
+          PRIMARY KEY (signal_hash, profile_id)
+        );
         CREATE INDEX IF NOT EXISTS idx_profile_hardware_hash ON profile_hardware(hardware_hash);
         CREATE INDEX IF NOT EXISTS idx_profile_networks_hash ON profile_networks(network_hash);
+        CREATE INDEX IF NOT EXISTS idx_profile_signals_hash ON profile_signals(signal_hash);
       `);
       this.backfillProfileIndex();
     });
@@ -566,6 +574,7 @@ export class ProfileDO extends DurableObject<Env> {
       hardwareHashes: JSON.parse(r.hardware_hashes),
       networkHashes: JSON.parse(r.network_hashes),
       deviceIds: JSON.parse(r.device_ids),
+      signalHashes: [],
       seats: JSON.parse(r.seats),
     };
   }
@@ -574,10 +583,16 @@ export class ProfileDO extends DurableObject<Env> {
     const row = this.ctx.storage.sql.exec<{
       profile_id: string; screen_name: string; hardware_hashes: string; network_hashes: string; device_ids: string; seats: string;
     }>("SELECT profile_id, screen_name, hardware_hashes, network_hashes, device_ids, seats FROM profiles WHERE profile_id = ?", profileId).toArray()[0];
-    return row ? this.rowToProfile(row) : undefined;
+    if (!row) return undefined;
+    const profile = this.rowToProfile(row);
+    profile.signalHashes = this.ctx.storage.sql.exec<{ signal_hash: string }>(
+      "SELECT signal_hash FROM profile_signals WHERE profile_id = ?",
+      profileId,
+    ).toArray().map((r) => r.signal_hash);
+    return profile;
   }
 
-  private lookupProfiles(query: { deviceId?: string; hardwareHash?: string; networkHash?: string }): ProfileRecord[] {
+  private lookupProfiles(query: { deviceId?: string; hardwareHash?: string; networkHash?: string; signalHash?: string }): ProfileRecord[] {
     const ids = new Set<string>();
     if (query.deviceId) {
       const hit = this.ctx.storage.sql.exec<{ profile_id: string }>(
@@ -598,13 +613,32 @@ export class ProfileDO extends DurableObject<Env> {
         query.networkHash,
       ).toArray()) ids.add(row.profile_id);
     }
+    if (query.signalHash) {
+      for (const row of this.ctx.storage.sql.exec<{ profile_id: string }>(
+        "SELECT profile_id FROM profile_signals WHERE signal_hash = ?",
+        query.signalHash,
+      ).toArray()) ids.add(row.profile_id);
+    }
     return [...ids].map((id) => this.readProfile(id)).filter((p): p is ProfileRecord => !!p);
+  }
+
+  private takenNames() {
+    return this.ctx.storage.sql.exec<{ screen_name: string }>("SELECT screen_name FROM profiles").toArray().map((r) => r.screen_name);
+  }
+
+  private metaGet(key: string) {
+    return this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM meta WHERE k = ?", key).toArray()[0]?.v || "";
+  }
+
+  private metaSet(key: string, value: string) {
+    this.ctx.storage.sql.exec("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", key, value);
   }
 
   private indexProfile(p: ProfileRecord) {
     this.ctx.storage.sql.exec("DELETE FROM profile_devices WHERE profile_id = ?", p.profileId);
     this.ctx.storage.sql.exec("DELETE FROM profile_hardware WHERE profile_id = ?", p.profileId);
     this.ctx.storage.sql.exec("DELETE FROM profile_networks WHERE profile_id = ?", p.profileId);
+    this.ctx.storage.sql.exec("DELETE FROM profile_signals WHERE profile_id = ?", p.profileId);
     for (const id of p.deviceIds) {
       this.ctx.storage.sql.exec("INSERT OR REPLACE INTO profile_devices (device_id, profile_id) VALUES (?, ?)", id, p.profileId);
     }
@@ -613,6 +647,9 @@ export class ProfileDO extends DurableObject<Env> {
     }
     for (const hash of p.networkHashes) {
       this.ctx.storage.sql.exec("INSERT OR REPLACE INTO profile_networks (network_hash, profile_id) VALUES (?, ?)", hash, p.profileId);
+    }
+    for (const hash of p.signalHashes || []) {
+      this.ctx.storage.sql.exec("INSERT OR REPLACE INTO profile_signals (signal_hash, profile_id) VALUES (?, ?)", hash, p.profileId);
     }
   }
 
@@ -654,15 +691,21 @@ export class ProfileDO extends DurableObject<Env> {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (this.isIndex() && url.pathname === "/identify" && req.method === "POST") {
-      const body = await req.json() as { deviceId?: string; hardwareHash?: string; networkHash?: string; screenName?: string; confirmProfileId?: string };
+      const body = await req.json() as { deviceId?: string; hardwareHash?: string; networkHash?: string; signalHash?: string; geoHash?: string; geoHints?: string; screenName?: string; confirmProfileId?: string };
+      const attach = (hit: ProfileRecord, bindDevice = deviceOwnsProfile(hit, body.deviceId)) => {
+        if (bindDevice && body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
+        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+        if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
+        hit.signalHashes = hit.signalHashes || [];
+        if (body.signalHash && !hit.signalHashes.includes(body.signalHash)) hit.signalHashes.push(body.signalHash);
+      };
       if (body.confirmProfileId) {
         const hit = this.readProfile(body.confirmProfileId);
         if (!hit) return json(404, { error: "Unknown profile" });
         const ownsDevice = deviceOwnsProfile(hit, body.deviceId);
         if (ownsDevice) {
-          if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
-          if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
-          if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+          attach(hit, true);
+          if (body.screenName) hit.screenName = sanitizeScreenName(persistScreenName(body.screenName, hit.screenName), hit.screenName);
           this.writeProfile(hit);
         }
         return json(200, {
@@ -673,22 +716,41 @@ export class ProfileDO extends DurableObject<Env> {
           matches: [],
         });
       }
-      const profiles = this.lookupProfiles({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash });
-      const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash }, profiles);
+      const slot = primarySlotFromGeo(body.geoHash, body.geoHints);
+      const profiles = this.lookupProfiles({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash, signalHash: body.signalHash });
+      const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash, signalHash: body.signalHash }, profiles);
       const picked = pickIdentifyResult(ranked);
-      if (picked.auto) {
+      if (slot) {
+        const claimed = this.metaGet(`primary:${slot}`);
+        const primary = claimed ? this.readProfile(claimed) : undefined;
+        const signalOk = !!(primary && body.signalHash && (primary.signalHashes || []).includes(body.signalHash));
+        const netOk = !!(primary && body.networkHash && primary.networkHashes.includes(body.networkHash));
+        const deviceOk = !!(primary && deviceOwnsProfile(primary, body.deviceId));
+        if (primary && (deviceOk || (signalOk && netOk))) {
+          attach(primary, true);
+          this.writeProfile(primary);
+          return json(200, { confidence: "high", profileId: primary.profileId, screenName: primary.screenName, seats: seatsForDevice(primary, body.deviceId), matches: [] });
+        }
+        if (!primary) {
+          const existing = picked.auto ? this.readProfile(picked.auto.profileId) : undefined;
+          if (existing) {
+            attach(existing, true);
+            existing.screenName = PRIMARY_HANDLES[slot];
+            this.writeProfile(existing);
+            this.metaSet(`primary:${slot}`, existing.profileId);
+            return json(200, { confidence: "high", profileId: existing.profileId, screenName: existing.screenName, seats: seatsForDevice(existing, body.deviceId), matches: [] });
+          }
+        }
+      }
+      const claimingPrimary = !!(slot && !this.metaGet(`primary:${slot}`));
+      if (!claimingPrimary && picked.auto) {
         const hit = this.readProfile(picked.auto.profileId)!;
-        if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) {
-          hit.networkHashes.push(body.networkHash);
-          this.writeProfile(hit);
-        }
-        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) {
-          hit.hardwareHashes.push(body.hardwareHash);
-          this.writeProfile(hit);
-        }
+        const primaryRecover = hit.screenName === "JON" || hit.screenName === "NATE";
+        attach(hit, deviceOwnsProfile(hit, body.deviceId) || primaryRecover);
+        this.writeProfile(hit);
         return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: seatsForDevice(hit, body.deviceId), matches: picked.matches });
       }
-      if (picked.confidence === "medium" || (picked.confidence === "high" && picked.matches.length > 1)) {
+      if (!claimingPrimary && (picked.confidence === "medium" || (picked.confidence === "high" && picked.matches.length > 1))) {
         return json(200, {
           confidence: picked.confidence,
           profileId: null,
@@ -698,35 +760,46 @@ export class ProfileDO extends DurableObject<Env> {
         });
       }
       const profileId = newId();
+      const assigned = assignVisitorHandle({
+        requested: body.screenName,
+        taken: this.takenNames(),
+        slot: slot && !this.metaGet(`primary:${slot}`) ? slot : null,
+        seed: Date.now() + profileId.length,
+      });
       const created: ProfileRecord = {
         profileId,
-        screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"),
+        screenName: sanitizeScreenName(assigned, pickFallbackHandle(this.takenNames())),
         deviceIds: body.deviceId ? [body.deviceId] : [],
         hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
         networkHashes: body.networkHash ? [body.networkHash] : [],
+        signalHashes: body.signalHash ? [body.signalHash] : [],
         seats: [],
       };
       this.writeProfile(created);
-      return json(200, { confidence: "low", profileId, screenName: created.screenName, seats: [], matches: [], fresh: true });
+      if (slot && created.screenName === PRIMARY_HANDLES[slot]) this.metaSet(`primary:${slot}`, profileId);
+      return json(200, { confidence: created.screenName === "JON" || created.screenName === "NATE" ? "high" : "low", profileId, screenName: created.screenName, seats: [], matches: [], fresh: true });
     }
 
     if (this.isIndex() && url.pathname === "/bind" && req.method === "POST") {
-      const body = await req.json() as { profileId?: string; screenName?: string; deviceId?: string; hardwareHash?: string; networkHash?: string; seat?: { code: string; seat: string; token: string; playerId: string } };
+      const body = await req.json() as { profileId?: string; screenName?: string; deviceId?: string; hardwareHash?: string; networkHash?: string; signalHash?: string; seat?: { code: string; seat: string; token: string; playerId: string } };
       let hit = body.profileId ? this.readProfile(body.profileId) : undefined;
       if (!hit) {
         hit = {
           profileId: body.profileId || newId(),
-          screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"),
+          screenName: sanitizeScreenName(assignVisitorHandle({ requested: body.screenName, taken: this.takenNames() }), pickFallbackHandle(this.takenNames())),
           deviceIds: [],
           hardwareHashes: [],
           networkHashes: [],
+          signalHashes: [],
           seats: [],
         };
       }
-      if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+      if (body.screenName) hit.screenName = sanitizeScreenName(persistScreenName(body.screenName, hit.screenName), hit.screenName);
       if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
       if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
       if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
+      hit.signalHashes = hit.signalHashes || [];
+      if (body.signalHash && !hit.signalHashes.includes(body.signalHash)) hit.signalHashes.push(body.signalHash);
       if (body.seat) {
         hit.seats = hit.seats.filter((s) => s.code !== body.seat!.code);
         hit.seats.unshift(body.seat);
@@ -803,10 +876,12 @@ export default {
 
     if (url.pathname === "/api/identify" && req.method === "POST") {
       const body = await req.json() as Record<string, string>;
+      const cf = (req as Request & { cf?: { city?: string; region?: string; regionCode?: string; country?: string } }).cf;
+      const geoHash = await sha256Hex(`${GEO_SALT}|${normalizeGeoKey({ country: cf?.country, region: cf?.regionCode || cf?.region, city: cf?.city })}`);
       return profileIndex(env).fetch(new Request(new URL("/identify", url.origin), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...body, networkHash: net }),
+        body: JSON.stringify({ ...body, networkHash: net, geoHash, geoHints: env.AUTO_HANDLE_GEO_HINTS || "" }),
       }));
     }
 

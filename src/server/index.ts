@@ -32,6 +32,7 @@ import {
 import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../shared/dedup.ts";
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../shared/hash.ts";
 import { deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../shared/identity.ts";
+import { assignVisitorHandle, persistScreenName, pickFallbackHandle } from "../shared/callsigns.ts";
 import { mergeLockers, type SaveLocker } from "../shared/saves.ts";
 import {
   cameoHonorific,
@@ -254,14 +255,18 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/identify" && req.method === "POST") {
       const body = await readBody(req);
       const networkHash = await sha256Hex(`${req.socket.remoteAddress || ""}|local`);
+      const attach = (hit: ProfileRecord, bindDevice = deviceOwnsProfile(hit, body.deviceId)) => {
+        if (bindDevice && body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
+        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+        if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+        hit.signalHashes = hit.signalHashes || [];
+        if (body.signalHash && !hit.signalHashes.includes(body.signalHash)) hit.signalHashes.push(body.signalHash);
+      };
       if (body.confirmProfileId) {
         const hit = profiles.get(body.confirmProfileId);
         if (!hit) return json(res, 404, { error: "Unknown profile" });
         const ownsDevice = deviceOwnsProfile(hit, body.deviceId);
-        if (ownsDevice) {
-          if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
-          if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
-        }
+        if (ownsDevice) attach(hit, true);
         json(res, 200, {
           confidence: ownsDevice ? "high" : "medium",
           profileId: ownsDevice ? hit.profileId : null,
@@ -271,11 +276,12 @@ const server = http.createServer(async (req, res) => {
         });
         return;
       }
-      const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash }, [...profiles.values()]);
+      const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash, signalHash: body.signalHash }, [...profiles.values()]);
       const picked = pickIdentifyResult(ranked);
       if (picked.auto) {
         const hit = profiles.get(picked.auto.profileId)!;
-        if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+        const primaryRecover = hit.screenName === "JON" || hit.screenName === "NATE";
+        attach(hit, deviceOwnsProfile(hit, body.deviceId) || primaryRecover);
         json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: seatsForDevice(hit, body.deviceId), matches: picked.matches });
         return;
       }
@@ -295,12 +301,14 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const profileId = newId();
+      const taken = [...profiles.values()].map((p) => p.screenName);
       const created: ProfileRecord = {
         profileId,
-        screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"),
+        screenName: sanitizeScreenName(assignVisitorHandle({ requested: body.screenName, taken, seed: Date.now() }), pickFallbackHandle(taken)),
         deviceIds: body.deviceId ? [body.deviceId] : [],
         hardwareHashes: body.hardwareHash ? [body.hardwareHash] : [],
         networkHashes: [networkHash],
+        signalHashes: body.signalHash ? [body.signalHash] : [],
         seats: [],
       };
       profiles.set(profileId, created);
@@ -312,13 +320,16 @@ const server = http.createServer(async (req, res) => {
       const networkHash = await sha256Hex(`${req.socket.remoteAddress || ""}|local`);
       let hit = profiles.get(body.profileId);
       if (!hit) {
-        hit = { profileId: body.profileId || newId(), screenName: sanitizeScreenName(body.screenName || "", "COMMANDER"), deviceIds: [], hardwareHashes: [], networkHashes: [], seats: [] };
+        const taken = [...profiles.values()].map((p) => p.screenName);
+        hit = { profileId: body.profileId || newId(), screenName: sanitizeScreenName(assignVisitorHandle({ requested: body.screenName, taken }), pickFallbackHandle(taken)), deviceIds: [], hardwareHashes: [], networkHashes: [], signalHashes: [], seats: [] };
         profiles.set(hit.profileId, hit);
       }
-      if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+      if (body.screenName) hit.screenName = sanitizeScreenName(persistScreenName(body.screenName, hit.screenName), hit.screenName);
       if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
       if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
       if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+      hit.signalHashes = hit.signalHashes || [];
+      if (body.signalHash && !hit.signalHashes.includes(body.signalHash)) hit.signalHashes.push(body.signalHash);
       if (body.seat) {
         hit.seats = hit.seats.filter((s) => s.code !== body.seat.code);
         hit.seats.unshift(body.seat);

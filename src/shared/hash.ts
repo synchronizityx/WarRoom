@@ -31,6 +31,6 @@ export function sanitizeRoomCode(raw: string): string {
 }
 
 export function sanitizeScreenName(raw: string, fallback = "COMMANDER"): string {
-  const clean = String(raw || "").replace(/[^\w \-'.]/g, "").trim().slice(0, 18);
+  const clean = String(raw || "").replace(/[^\p{L}\p{N} \-'.]/gu, "").trim().slice(0, 18);
   return clean || fallback;
 }

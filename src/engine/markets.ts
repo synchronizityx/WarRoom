@@ -62,13 +62,29 @@ export const MARKET_EVENTS: MarketEvent[] = [
 
 export const SHADOW_BUST_CHANCE = 0.28;
 
+export interface ContagionAlert {
+  kind: "outbreak" | "contained" | "burnout";
+  contagion: ContagionId;
+  origin: string;
+  originName: string;
+  headline: string;
+}
+
 export interface MarketState {
   prices: Record<string, number>;
   held: Record<string, Partial<Record<string, number>>>;
   infection: Record<string, Partial<Record<string, number>>>;
   lastEvent?: MarketEvent | { id: string; title: string; body: string; swings: Record<string, number> } | null;
   eventFired?: string[];
+  shadowUsed?: Record<string, { turn: number; count: number }>;
+  spontaneousRolled?: boolean;
+  spontaneousArmed?: boolean;
+  spontaneousUsed?: boolean;
+  outbreakTurn?: number;
+  alert?: ContagionAlert | null;
 }
+
+export const SPONTANEOUS_OUTBREAK_CHANCE = 0.065;
 
 function emptyHeld(): Partial<Record<CommodityId, number>> {
   return { oil: 0, earths: 0, chips: 0, grain: 0, gold: 0, meds: 0 };
@@ -150,6 +166,7 @@ export function tickMarkets(state: MatchState) {
   maybeMarketEvent(state);
   maybeSpawnContagion(state);
   spreadContagion(state);
+  burnOutContagion(state);
   applyContagionBite(state);
 }
 
@@ -220,8 +237,9 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
     const targetId = (order.target || power) as NationId;
     const bag = state.market!.infection[targetId] || {};
     if (counter.weapon) bag[counter.hits] = Math.min(3, (bag[counter.hits] || 0) + 1);
-    else bag[counter.hits] = Math.max(0, (bag[counter.hits] || 0) - 1);
+    else bag[counter.hits] = Math.max(0, (bag[counter.hits] || 0) - 2);
     state.market!.infection[targetId] = bag;
+    if (!counter.weapon) noteContainment(state, counter.hits, targetId);
     if (counter.id === "vaccines") bump(self, "vaccines", -3);
     if (counter.id === "firewall") bump(self, "ai", -2);
     if (counter.id === "media") bump(self, "gold", -2);
@@ -254,20 +272,62 @@ export function tradeMarket(state: MatchState, playerId: string, choiceId: strin
   return { ok: true, bust: result.bust };
 }
 
+export function infectionActive(state: MatchState) {
+  return Object.values(state.market?.infection || {}).some((bag) => Object.values(bag).some((n) => (n || 0) > 0));
+}
+
+function contagionLabel(kind: ContagionId) {
+  return CONTAGIONS.find((c) => c.id === kind)?.label || kind.toUpperCase();
+}
+
+function setContagionAlert(state: MatchState, alert: ContagionAlert) {
+  const market = state.market!;
+  market.alert = alert;
+  state.headlines = [alert.headline, ...state.headlines.filter((h) => h !== alert.headline)].slice(0, 3);
+}
+
+function noteContainment(state: MatchState, kind: ContagionId, origin: string) {
+  if (infectionActive(state)) return;
+  const originName = state.nations[origin]?.short || origin;
+  setContagionAlert(state, {
+    kind: "contained",
+    contagion: kind,
+    origin,
+    originName,
+    headline: `${contagionLabel(kind)} CONTAINED. ${originName} HOLDS THE LINE.`,
+  });
+}
+
 function maybeSpawnContagion(state: MatchState) {
   const market = state.market!;
-  const active = Object.values(market.infection).some((bag) => Object.values(bag).some((n) => (n || 0) > 0));
-  if (active) return;
+  if (market.spontaneousUsed) return;
+  if (infectionActive(state)) return;
   if (state.era !== "modern" && state.era !== "openworld" && state.era !== "coldwar") return;
-  if (nextRng(state) > 0.18) return;
+  if (state.turn < 2) return;
+  if (!market.spontaneousRolled) {
+    market.spontaneousRolled = true;
+    market.spontaneousArmed = nextRng(state) < SPONTANEOUS_OUTBREAK_CHANCE;
+  }
+  if (!market.spontaneousArmed) return;
   const kind = CONTAGIONS[Math.floor(nextRng(state) * CONTAGIONS.length)].id;
   const seed = state.players[Math.floor(nextRng(state) * state.players.length)].power;
   market.infection[seed] = { ...(market.infection[seed] || {}), [kind]: 1 };
-  state.headlines = [`${CONTAGIONS.find((c) => c.id === kind)?.label} PULSE LIGHTS UP ${state.nations[seed]?.short || seed}.`, ...state.headlines].slice(0, 3);
+  market.spontaneousUsed = true;
+  market.spontaneousArmed = false;
+  market.outbreakTurn = state.turn;
+  const originName = state.nations[seed]?.short || seed;
+  setContagionAlert(state, {
+    kind: "outbreak",
+    contagion: kind,
+    origin: seed,
+    originName,
+    headline: `${contagionLabel(kind)} PULSE LIGHTS UP ${originName}.`,
+  });
 }
 
 function spreadContagion(state: MatchState) {
   const market = state.market!;
+  if (market.outbreakTurn === state.turn) return;
   const infected = Object.entries(market.infection).filter(([, bag]) => Object.values(bag).some((n) => (n || 0) > 0));
   if (!infected.length) return;
   const next: MarketState["infection"] = {};
@@ -281,14 +341,47 @@ function spreadContagion(state: MatchState) {
       if (stage <= 0) continue;
       for (const other of nations) {
         if (other.id === id) continue;
-        if (Math.abs(other.lon - src.lon) > 38 || Math.abs(other.lat - src.lat) > 38) continue;
-        if (nextRng(state) > 0.22 + stage * 0.08) continue;
+        const dLon = Math.abs(other.lon - src.lon);
+        const dLat = Math.abs(other.lat - src.lat);
+        const near = dLon <= 22 && dLat <= 22;
+        const corridor = dLon <= 46 && dLat <= 46;
+        if (!corridor) continue;
+        const chance = near ? 0.09 + stage * 0.03 : 0.025;
+        if (nextRng(state) > chance) continue;
         next[other.id] = { ...(next[other.id] || market.infection[other.id] || {}) };
         next[other.id][c.id] = Math.min(3, (next[other.id][c.id] || 0) + 1);
       }
     }
   }
   market.infection = next;
+}
+
+function burnOutContagion(state: MatchState) {
+  const market = state.market!;
+  if (!infectionActive(state)) return;
+  let burned: { kind: ContagionId; origin: string } | null = null;
+  for (const [id, bag] of Object.entries(market.infection)) {
+    for (const c of CONTAGIONS) {
+      const stage = bag[c.id] || 0;
+      if (stage <= 0) continue;
+      const fade = stage <= 1 ? 0.34 : 0.16;
+      if (nextRng(state) < fade) {
+        bag[c.id] = Math.max(0, stage - 1);
+        if ((bag[c.id] || 0) <= 0) burned = { kind: c.id, origin: id };
+      }
+    }
+    market.infection[id] = bag;
+  }
+  if (!infectionActive(state) && burned) {
+    const originName = state.nations[burned.origin]?.short || burned.origin;
+    setContagionAlert(state, {
+      kind: "burnout",
+      contagion: burned.kind,
+      origin: burned.origin,
+      originName,
+      headline: `${contagionLabel(burned.kind)} BURNED OUT IN ${originName}.`,
+    });
+  }
 }
 
 function applyContagionBite(state: MatchState) {
@@ -316,5 +409,6 @@ export function publicMarket(state: MatchState, you?: PowerId) {
     counters: COUNTERS,
     lastEvent: market.lastEvent || null,
     gold: you ? state.nations[you]?.gold : undefined,
+    alert: market.alert || null,
   };
 }
