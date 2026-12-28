@@ -77,7 +77,7 @@ describe("Patch 4A pack load", () => {
     });
     expect(period.length).toBeGreaterThan(0);
     expect(period.every((event) => eraFits(event, "revwar"))).toBe(true);
-    expect(period.some((event) => eraFits(event, "modern") || eraFits(event, "ww2") || eraFits(event, "coldwar") || eraFits(event, "ufo1947"))).toBe(false);
+    expect(period.some((event) => eraFits(event, "modern") || eraFits(event, "openworld") || eraFits(event, "ww2") || eraFits(event, "coldwar") || eraFits(event, "ufo1947"))).toBe(false);
     const modernish = events.filter((event) => ["open", "openworld", "modern"].includes(String(event.era || "").toLowerCase()));
     expect(modernish.some((event) => eraFits(event, "revwar") || eraFits(event, "ww2") || eraFits(event, "ufo1947"))).toBe(false);
   });

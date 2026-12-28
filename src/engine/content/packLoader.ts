@@ -135,8 +135,8 @@ export function eraFits(event: PackEvent, era: string) {
   if (era === "revwar") return tag === "revwar" || tags.includes("revwar");
   if (era === "ufo1947") return tag === "ufo1947";
   if (era === "coldwar") return tag === "coldwar" || tags.includes("coldwar");
-  if (era === "modern") {
-    if (tags.includes("modern") || tag === "modern") return true;
+  if (era === "modern" || era === "openworld") {
+    if (tags.includes("modern") || tag === "modern" || tag === "openworld") return true;
     return tag !== "ww2" && tag !== "revwar" && tag !== "ufo1947" && tag !== "coldwar";
   }
   return true;
