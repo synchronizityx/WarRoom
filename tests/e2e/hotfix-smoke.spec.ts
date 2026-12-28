@@ -27,6 +27,7 @@ async function startSp(page: Page) {
 }
 
 async function pickCrisis(page: Page) {
+  if (!(await page.locator(".crisiscard").count())) return;
   const dock = page.locator("#phoneDock");
   if (await dock.count() && await dock.isVisible()) {
     const dockChoice = dock.locator(".crisiscard [data-choice]").first();
@@ -58,7 +59,7 @@ async function dealOnce(page: Page, phone: boolean) {
     }
     await dock.getByRole("button", { name: "DEAL", exact: true }).click();
     await dock.getByRole("button", { name: "MAKE DEAL" }).click();
-    await expect(dock).not.toHaveClass(/open/);
+    await expect(dock).toHaveClass(/open/);
     return;
   }
   await page.locator(".deck .command").getByRole("button", { name: "DEAL", exact: true }).click();
@@ -80,7 +81,7 @@ async function runFeelCheck(page: Page, phone: boolean) {
 
   await startSp(page);
   await pickCrisis(page);
-  await expect(page.getByRole("button", { name: "WORLD" })).toBeVisible();
+  await expect(page.locator("#worldReset")).toBeVisible();
   await page.locator("#mapBox [data-n='can']").first().click();
   await dealOnce(page, phone);
   await expect(page.locator(".pop").first()).toBeVisible();
@@ -97,7 +98,7 @@ async function runFeelCheck(page: Page, phone: boolean) {
     await news.waitFor({ state: "visible", timeout: 8000 });
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* clash turns return to the map */ }
-  await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible({ timeout: 8000 });
   const view = await page.locator("#mapBox svg.map").getAttribute("viewBox");
   expect(view).toMatch(/^0 0 /);
   expect(errors).toEqual([]);

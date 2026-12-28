@@ -9,6 +9,7 @@ import {
   resolveDossier,
   submitWildcardVote,
   tradeMarket,
+  lockDuel,
   type Difficulty,
   type EraId,
   type MatchState,
@@ -18,7 +19,7 @@ import {
 } from "../src/engine/index.ts";
 import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../src/shared/dedup.ts";
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../src/shared/hash.ts";
-import { pickIdentifyResult, rankMatches, type ProfileRecord } from "../src/shared/identity.ts";
+import { deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../src/shared/identity.ts";
 import { mergeLockers, type SaveLocker, type SaveSlot } from "../src/shared/saves.ts";
 import {
   cameoHonorific,
@@ -86,12 +87,17 @@ function spectatorView(room: RoomDump, you?: PowerId) {
   const seat = you === room.state.players[1]?.power ? "p2" : you === room.state.players[0]?.power ? "p1" : undefined;
   Object.assign(view, publicLive(room, seat));
   if (!you) {
-    view.nations = (room.state ? Object.values(room.state.nations) : []).map((n) => ({ ...n, hidden: [] }));
     view.lastOrders = [];
     view.log = [];
     view.market = null;
     view.resentment = null;
     view.myWildcardVote = null;
+    view.lastWildcardReveal = undefined;
+    view.lastDossierDelta = undefined;
+    view.dossiers = { unlocked: [], locked: 0 };
+    view.policyDuel = null;
+    view.ambientIncident = null;
+    view.harvest = undefined;
     view.crisis = room.state.crisis ? { id: "public", title: "Crisis in play", body: "", choices: [] } : null;
     view.rivalMoves = [];
     view.notes = [];
@@ -397,6 +403,21 @@ export class WarRoomDO extends DurableObject<Env> {
       return json(200, view);
     }
 
+    if (url.pathname === "/duel" && req.method === "POST") {
+      const body = await req.json() as { token?: string; move?: string };
+      const tok = req.headers.get("x-warroom-token") || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(401, { error: "Bad token" });
+      const result = lockDuel(room.state, seat, String(body.move || ""));
+      if (!result.ok) return json(400, result);
+      room.stateVersion += 1;
+      this.persist(room);
+      await this.touchAlarm();
+      this.push(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      return json(200, spectatorView(room, you));
+    }
+
     if (url.pathname === "/orders" && req.method === "POST") {
       const body = await req.json() as { token?: string; orders?: Order[]; clientActionId?: string; expectedTurn?: number };
       const tok = req.headers.get("x-warroom-token") || body.token;
@@ -560,12 +581,20 @@ export class ProfileDO extends DurableObject<Env> {
       if (body.confirmProfileId) {
         const hit = profiles.find((p) => p.profileId === body.confirmProfileId);
         if (!hit) return json(404, { error: "Unknown profile" });
-        if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
-        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
-        if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
-        if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
-        this.writeProfile(hit);
-        return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: [] });
+        const ownsDevice = deviceOwnsProfile(hit, body.deviceId);
+        if (ownsDevice) {
+          if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+          if (body.networkHash && !hit.networkHashes.includes(body.networkHash)) hit.networkHashes.push(body.networkHash);
+          if (body.screenName) hit.screenName = sanitizeScreenName(body.screenName, hit.screenName);
+          this.writeProfile(hit);
+        }
+        return json(200, {
+          confidence: ownsDevice ? "high" : "medium",
+          profileId: ownsDevice ? hit.profileId : null,
+          screenName: hit.screenName,
+          seats: seatsForDevice(hit, body.deviceId),
+          matches: [],
+        });
       }
       const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash: body.networkHash }, profiles);
       const picked = pickIdentifyResult(ranked);
@@ -579,7 +608,7 @@ export class ProfileDO extends DurableObject<Env> {
           hit.hardwareHashes.push(body.hardwareHash);
           this.writeProfile(hit);
         }
-        return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: picked.matches });
+        return json(200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: seatsForDevice(hit, body.deviceId), matches: picked.matches });
       }
       if (picked.confidence === "medium" || (picked.confidence === "high" && picked.matches.length > 1)) {
         return json(200, {
@@ -587,7 +616,7 @@ export class ProfileDO extends DurableObject<Env> {
           profileId: null,
           screenName: picked.matches[0]?.screenName || "",
           seats: [],
-          matches: picked.matches.map((m) => ({ profileId: m.profileId, screenName: m.screenName, seats: m.seats, confidence: m.confidence })),
+          matches: picked.matches.map((m) => ({ profileId: m.profileId, screenName: m.screenName, seats: m.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId })), confidence: m.confidence })),
         });
       }
       const profileId = newId();

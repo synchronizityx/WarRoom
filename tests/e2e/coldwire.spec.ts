@@ -18,6 +18,7 @@ async function startSp(page: Page) {
 }
 
 async function pickCrisis(page: Page) {
+  if (!(await page.locator(".crisiscard").count())) return;
   const dock = page.locator("#phoneDock");
   if (await dock.count() && await dock.isVisible()) {
     const dockChoice = dock.locator(".crisiscard [data-choice]").first();
@@ -60,13 +61,17 @@ async function boxesOverlap(page: Page, a: string, b: string) {
 async function runColdwire(page: Page, phone: boolean) {
   await startSp(page);
   await pickCrisis(page);
+  await expect(page.locator("#stateBanner")).toContainText(/YOUR TURN|ACTIONS LEFT|TAP A NATION|CRISIS/);
+
+  await page.locator("#mapBox [data-n='can']").first().click();
+  await expect(page.locator("#mapBox svg.map")).not.toHaveAttribute("viewBox", /^0 0 /);
+  await dealOnce(page, phone);
   await expect(page.locator("#stateBanner")).toContainText(/ACTION CONFIRMED|ACTIONS LEFT|TAP A NATION/);
   await page.waitForTimeout(1400);
   await worldView(page);
   await expect(page.locator("#stateBanner")).toContainText("2 ACTIONS LEFT — TAP A NATION");
 
   await page.locator("#mapBox [data-n='can']").first().click();
-  await expect(page.locator("#mapBox svg.map")).not.toHaveAttribute("viewBox", /^0 0 /);
   await dealOnce(page, phone);
   await expect(page.locator("#stateBanner")).toContainText(/ACTION CONFIRMED|ACTIONS LEFT|TAP A NATION/);
   await page.waitForTimeout(1400);

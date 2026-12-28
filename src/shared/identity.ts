@@ -15,13 +15,20 @@ export interface ProfileRecord {
   seats: { code: string; seat: string; token: string; playerId: string }[];
 }
 
+export interface IdentifySeat {
+  code: string;
+  seat: string;
+  playerId: string;
+  token?: string;
+}
+
 export interface IdentifyMatch {
   profileId: string;
   screenName: string;
   confidence: Confidence;
   score: number;
   reason: "device" | "hardware" | "network" | "hardware+network";
-  seats: ProfileRecord["seats"];
+  seats: IdentifySeat[];
 }
 
 export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): IdentifyMatch | null {
@@ -35,7 +42,7 @@ export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): Iden
       confidence: "high",
       score: 100 + (hardwareHit ? 8 : 0) + (networkHit ? 4 : 0),
       reason: "device",
-      seats: profile.seats,
+      seats: seatsForDevice(profile, input.deviceId),
     };
   }
   if (hardwareHit && networkHit) {
@@ -45,7 +52,7 @@ export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): Iden
       confidence: "medium",
       score: 62,
       reason: "hardware+network",
-      seats: profile.seats,
+      seats: seatsForDevice(profile, input.deviceId),
     };
   }
   if (hardwareHit) {
@@ -55,7 +62,7 @@ export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): Iden
       confidence: "medium",
       score: 48,
       reason: "hardware",
-      seats: profile.seats,
+      seats: seatsForDevice(profile, input.deviceId),
     };
   }
   if (networkHit) {
@@ -65,7 +72,7 @@ export function scoreProfile(input: IdentifyInput, profile: ProfileRecord): Iden
       confidence: "medium",
       score: 36,
       reason: "network",
-      seats: profile.seats,
+      seats: seatsForDevice(profile, input.deviceId),
     };
   }
   return null;
@@ -76,6 +83,18 @@ export function rankMatches(input: IdentifyInput, profiles: ProfileRecord[]): Id
     .map((p) => scoreProfile(input, p))
     .filter((m): m is IdentifyMatch => !!m)
     .sort((a, b) => b.score - a.score);
+}
+
+export function seatsForDevice(profile: ProfileRecord, deviceId?: string): IdentifySeat[] {
+  const ownsDevice = !!(deviceId && profile.deviceIds.includes(deviceId));
+  if (!ownsDevice) {
+    return profile.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId }));
+  }
+  return profile.seats.map((s) => ({ ...s }));
+}
+
+export function deviceOwnsProfile(profile: ProfileRecord, deviceId?: string) {
+  return !!(deviceId && profile.deviceIds.includes(deviceId));
 }
 
 export function pickIdentifyResult(matches: IdentifyMatch[]) {

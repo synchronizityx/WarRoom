@@ -71,7 +71,7 @@ test("title never dumps into a board", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^WWII / })).toBeVisible();
   await expect(page.getByRole("button", { name: /Revolution \(1776\)/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Open World/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /1947/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
   await expect(page.locator(".globe-map")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("WHY?");
@@ -93,7 +93,7 @@ test("turn 1 military attack is 1-2 clicks", async ({ page }) => {
   await page.getByRole("button", { name: "PASS TURN" }).click();
   await skipSpectate(page);
   await waveBattleAway(page);
-  await expect(page.getByText("YOUR TURN")).toBeVisible();
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible();
   await expect(page.locator("#mapBox")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -101,7 +101,7 @@ test("turn 1 military attack is 1-2 clicks", async ({ page }) => {
 test("single player asks country then shows turn guide", async ({ page }) => {
   const errors = await watchErrors(page);
   await startSp(page);
-  await expect(page.getByText("YOUR TURN")).toBeVisible();
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible();
   await page.locator("#mapBox [data-n='can']").first().hover();
   await expect(page.locator("#hoverTip")).toContainText("Canada");
   await pickCrisis(page);
@@ -221,15 +221,14 @@ test("bad room links bounce back to title", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^PLAY ONLINE/ })).toBeVisible();
 });
 
-test("1947 stays hidden until R then the pad, then it flashes", async ({ page }) => {
+test("1947 is on the menu and the R pad flashes the internal mark", async ({ page }) => {
   await page.goto("/");
   await enterRoom(page);
-  await expect(page.getByRole("button", { name: /1947/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /1947/ })).toBeVisible();
   await page.locator("[data-rgn-r]").click();
   await expect(page.locator("body")).toHaveClass(/ufo-armed/);
   await page.locator("#ufoPad").click();
-  await expect(page.locator("body")).toHaveClass(/ufo-flash/);
-  await expect(page.getByRole("heading", { name: "1947" })).toBeVisible({ timeout: 2000 });
+  await expect(page.locator("#ashlineDiag")).toHaveText("ASHLINE");
 });
 
 async function assertOnScreen(page: Page, locator: ReturnType<Page["locator"]>, height: number) {
@@ -245,7 +244,7 @@ async function assertBoard(page: Page, mobile: boolean, size = mobile ? { width:
   const errors = await watchErrors(page);
   await page.setViewportSize(size);
   await startSp(page);
-  await expect(page.getByText("YOUR TURN")).toBeVisible();
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible();
   const tv = page.locator("#tv");
   const box = await tv.boundingBox();
   expect(box).toBeTruthy();
@@ -261,7 +260,9 @@ async function assertBoard(page: Page, mobile: boolean, size = mobile ? { width:
     await expect(page.getByRole("button", { name: "Leave", exact: true })).toBeVisible();
     await expect(page.locator(".action-pips").first()).toBeVisible();
     await pickCrisis(page);
-    await dock.getByRole("button", { name: "ACTIONS" }).click();
+    if (!(await dock.getByRole("button", { name: "ATTACK" }).isVisible().catch(() => false))) {
+      await dock.getByRole("button", { name: "ACTIONS" }).click();
+    }
     await assertOnScreen(page, dock.getByRole("button", { name: "ATTACK" }), size.height);
     await assertOnScreen(page, dock.getByRole("button", { name: "BUILD" }), size.height);
     await assertOnScreen(page, dock.getByRole("button", { name: "DEAL", exact: true }), size.height);
@@ -328,7 +329,7 @@ test("revenge turn shows strike headlines and a battle cutscene", async ({ page 
   await expect(page.locator(".battle")).toBeVisible({ timeout: 8000 });
   await expect(page.locator(".battle")).toContainText(/holds the field|CLASH|LINES COLLIDE|SKY GOES LOUD|SEA LANES/i);
   await waveBattleAway(page);
-  await expect(page.getByText("YOUR TURN")).toBeVisible();
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible();
   await expect(page.locator("#mapBox")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("THE BOARD MOVES");
   const ticker = await page.locator(".ticker").innerText();
@@ -409,7 +410,11 @@ async function dismissWildcard(page: Page) {
   const vote = page.locator("[data-wild='no']");
   if (await vote.count()) await vote.click();
   const close = page.locator("[data-wild-close]");
-  try { await close.waitFor({ state: "visible", timeout: 2500 }); await close.click(); } catch { /* vote sealed without a local reveal */ }
+  try {
+    await close.waitFor({ state: "visible", timeout: 2500 });
+    await page.waitForTimeout(650);
+    await close.click();
+  } catch { /* vote sealed without a local reveal */ }
   try { await expect(modal).toHaveCount(0, { timeout: 2500 }); } catch { /* reveal can linger until the next poll */ }
 }
 
@@ -417,10 +422,13 @@ async function playTurn(page: Page, mobile: boolean) {
   await dismissWildcard(page);
   await pickCrisis(page);
   if (mobile) {
-    await page.locator("#phoneDock").getByRole("button", { name: "ACTIONS" }).click();
-    await page.locator("#phoneDock").getByRole("button", { name: "DEAL", exact: true }).click();
-    await page.locator("#phoneDock").getByRole("button", { name: "MAKE DEAL" }).click();
-    await page.locator("#phoneDock").getByRole("button", { name: "PASS TURN" }).click();
+    const dock = page.locator("#phoneDock");
+    if (!(await dock.getByRole("button", { name: "DEAL", exact: true }).isVisible().catch(() => false))) {
+      await dock.getByRole("button", { name: "ACTIONS" }).click();
+    }
+    await dock.getByRole("button", { name: "DEAL", exact: true }).click();
+    await dock.getByRole("button", { name: "MAKE DEAL" }).click();
+    await dock.getByRole("button", { name: "PASS TURN" }).click();
   } else {
     await page.locator(".deck .command").getByRole("button", { name: "DEAL", exact: true }).click();
     await page.locator(".deck .command").getByRole("button", { name: "MAKE DEAL" }).click();
@@ -439,7 +447,7 @@ async function playTurn(page: Page, mobile: boolean) {
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* clash turns return straight to the map */ }
   await dismissWildcard(page);
-  await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible({ timeout: 8000 });
 }
 
 test("three snackable turns stay on screen on desktop and mobile", async ({ page }) => {
@@ -486,7 +494,7 @@ test("last action auto-ends the turn and zooms the map back out", async ({ page 
     await news.waitFor({ state: "visible", timeout: 8000 });
     await page.getByRole("button", { name: "NEXT TURN" }).click();
   } catch { /* battle turns may return to the map */ }
-  await expect(page.getByText("YOUR TURN")).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("YOUR TURN").first()).toBeVisible({ timeout: 8000 });
   const view = await page.locator("#mapBox svg.map").getAttribute("viewBox");
   expect(view).toMatch(/^0 0 /);
   expect(errors).toEqual([]);

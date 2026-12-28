@@ -152,6 +152,7 @@ export interface Nation {
   liberated: boolean;
   gov: string;
   bornGov: string;
+  resentment?: number;
 }
 
 export interface Factor {
@@ -196,6 +197,8 @@ export interface CrisisChoice {
   id: string;
   label: string;
   hint: string;
+  effects?: Record<string, number>;
+  outcome?: string;
 }
 
 export interface CrisisCard {
@@ -260,6 +263,36 @@ export interface DelayedFx {
 }
 
 export interface MatchState {
+  schema?: number;
+  heatHighTurns?: number;
+  leadTurns?: number;
+  packSeen?: string[];
+  harvest?: {
+    treasury: number;
+    stability: number;
+    publicConfidence: number;
+    industry: number;
+    agriculture: number;
+    exports: number;
+    infrastructure: number;
+    tradeAccess: number;
+    debtPressure: number;
+  };
+  tickerChannel?: "mixed" | "world" | "sports" | "unconfirmed";
+  dmMode?: "observer" | "scenario_director" | "hidden_architect";
+  policyDuel?: {
+    id: string;
+    title: string;
+    body: string;
+    sealed: Record<string, string | null>;
+    revealed?: boolean;
+  } | null;
+  ambientIncident?: {
+    id: string;
+    title: string;
+    body: string;
+    choices: { id: string; label: string }[];
+  } | null;
   id: string;
   seed: number;
   rng: number;
@@ -320,7 +353,9 @@ export interface MatchState {
     infection: Record<string, Partial<Record<string, number>>>;
     lastEvent?: { id: string; title: string; body: string; swings: Record<string, number> } | null;
     eventFired?: string[];
+    shadowUsed?: Record<string, { turn: number; count: number }>;
   };
+  lastDossierActor?: PowerId;
 }
 
 export interface PublicMatch {
@@ -377,6 +412,17 @@ export interface PublicMatch {
   resentment?: string | null;
   chatter?: string;
   tracks?: { military: number; economic: number; diplomatic: number; collapse: number };
+  harvest?: MatchState["harvest"];
+  policyDuel?: {
+    id: string;
+    title: string;
+    body: string;
+    revealed: boolean;
+    myMove: string | null;
+    moves: Record<string, string | null> | null;
+  } | null;
+  ambientIncident?: MatchState["ambientIncident"];
+  dmMode?: MatchState["dmMode"];
 }
 
 export const POWERS: PowerId[] = ["usa", "prc", "eu", "rus"];

@@ -1,4 +1,4 @@
-import { anthem, isMuted, mailChime, setMuted, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip } from "./audio.ts";
+import { anthem, isMuted, mailChime, scorePickNow, setMuted, setScoreContext, setScorePick, sfx, sfxForMove, titleSting, ufoChirp, unlockAudio, voiceBlip, type ScoreTrack } from "./audio.ts";
 import { flagSvg as rawFlag, hasRealFlag, isoToNation, landFill } from "./flags.ts";
 import { leaderName, leaderSvg } from "./leaders.ts";
 import { pictoSvg, pictoWord, selfBadge, targetBadge } from "./pictos.ts";
@@ -7,7 +7,11 @@ import { titleGlobeSvg } from "./globe.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
+import { clashMeters, clashOrders, applyClashOrder } from "../engine/tacticalClash.ts";
+import { stationPopover } from "../engine/antarctic.ts";
+import { DM_MODES } from "../engine/dmArchitect.ts";
 import { chatterLine, chipsFor, victoryTracks } from "../engine/units.ts";
+import { migrateMatch } from "../engine/resolve.ts";
 import type { CommitSize } from "../engine/wars.ts";
 import { localApi } from "./localApi.ts";
 import { defaultSeatName, hardwareHash, healDeviceId } from "./identity.ts";
@@ -63,7 +67,7 @@ let recap = false;
 let pickedCountry: string | null = null;
 let openHeadline: number | null = null;
 let screen: "title" | "mode" | "country" | "game" | "news" = "title";
-let draft = { kind: "sp", era: "modern", difficulty: "medium", campaignId: "", room: "", joining: false, power: "usa" };
+let draft = { kind: "sp", era: "modern", difficulty: "medium", campaignId: "", room: "", joining: false, power: "usa", dmMode: "observer" };
 let cursorX = 80;
 let cursorY = 80;
 let layout: "dual" | "direct" | "pc" = (localStorage.getItem("warroom-layout") as "dual" | "direct" | "pc") || "dual";
@@ -85,6 +89,7 @@ let lastStages: Record<string, string> = {};
 let livePops: { id: string; text: string; good: boolean }[] = [];
 let showStats = false;
 let boardNote = "";
+let marketNote = "";
 let crisisFlipKey = "";
 let crisisFlip = "";
 let attract = false;
@@ -120,6 +125,13 @@ let suppressMapClick = false;
 let zoomAnim = 0;
 let pinchDist = 0;
 let lastMapTap = 0;
+let lastMapTapX = 0;
+let lastMapTapY = 0;
+let commitBusy = false;
+let lastCommitAt = 0;
+let lastCommitKey = "";
+let wildRevealAt = 0;
+let submittedPips = 3;
 let snapTimer: number | null = null;
 let notesOpen = false;
 let notesSeenAt = 0;
@@ -418,10 +430,12 @@ function landPlace(id: string) {
   return LAND.find((f) => isoToNation(f.iso, era) === id) || null;
 }
 function displayName(id: string) {
-  return match?.nations.find((n: any) => n.id === id)?.name
+  if (id === "usa") return match?.era === "ufo1947" ? "United States, 1947" : "United States";
+  const raw = match?.nations.find((n: any) => n.id === id)?.name
     || powersFor(match?.era || draft.era).find((p) => p.id === id)?.name
     || landPlace(id)?.name
     || id.toUpperCase();
+  return raw === "United States of America" ? "United States" : raw;
 }
 function nationById(id: string | null | undefined) {
   if (!id || !match) return null;
@@ -557,16 +571,24 @@ function clashArt(kind: string, era = "modern") {
     ? `<g class="unit left"><ellipse cx="58" cy="58" rx="28" ry="10" fill="#9aa7b8"/><ellipse cx="58" cy="52" rx="12" ry="8" fill="#7dd3fc"/><path class="beam" d="M58 66 L42 96 L74 96 Z" fill="#7dffb3" opacity=".55"/></g>`
     : air
       ? `<g class="unit left"><polygon points="28,58 78,50 86,58 78,66" fill="#7dd3fc"/><polygon points="52,50 60,36 66,50" fill="#e0f2fe"/></g>`
-      : sea
-        ? `<g class="unit left"><path d="M24 70 h52 l-8 12 h-36z" fill="#7dd3fc"/><rect x="42" y="52" width="10" height="18" fill="#e0f2fe"/></g>`
-        : `<g class="unit left"><rect x="26" y="58" width="48" height="16" rx="3" fill="#7dd3fc"/><rect x="40" y="46" width="18" height="14" fill="#e0f2fe"/><circle cx="38" cy="76" r="5" fill="#0f172a"/><circle cx="62" cy="76" r="5" fill="#0f172a"/></g>`;
+    : sea
+      ? (era === "revwar"
+        ? `<g class="unit left"><path d="M18 74 Q50 58 92 74 L84 86 H26 Z" fill="#8b5a2b"/><path d="M48 40 L48 74" stroke="#f7f1df" stroke-width="2"/><path d="M48 42 L72 58 L48 62 Z" fill="#f7f1df"/><circle cx="34" cy="78" r="3" fill="#1a120c"/></g>`
+        : `<g class="unit left"><path d="M24 70 h52 l-8 12 h-36z" fill="#7dd3fc"/><rect x="42" y="52" width="10" height="18" fill="#e0f2fe"/></g>`)
+      : (era === "revwar"
+        ? `<g class="unit left"><circle cx="46" cy="46" r="7" fill="#f1d2b0"/><rect x="38" y="54" width="16" height="22" fill="#1d4e89"/><rect x="34" y="74" width="8" height="14" fill="#1a120c"/><rect x="50" y="74" width="8" height="14" fill="#1a120c"/><rect x="54" y="58" width="22" height="3" fill="#d6d3d1"/></g>`
+        : `<g class="unit left"><rect x="26" y="58" width="48" height="16" rx="3" fill="#7dd3fc"/><rect x="40" y="46" width="18" height="14" fill="#e0f2fe"/><circle cx="38" cy="76" r="5" fill="#0f172a"/><circle cx="62" cy="76" r="5" fill="#0f172a"/></g>`);
   const rightUnit = ufo
     ? `<g class="unit right"><polygon points="250,62 292,54 300,62 292,70" fill="#fb7185"/><rect x="268" y="48" width="8" height="10" fill="#fecdd3"/></g>`
     : air
       ? `<g class="unit right"><polygon points="292,58 242,50 234,58 242,66" fill="#fb7185"/><polygon points="268,50 260,36 254,50" fill="#fecdd3"/></g>`
       : sea
-        ? `<g class="unit right"><path d="M244 70 h52 l-8 12 h-36z" fill="#fb7185"/><rect x="268" y="52" width="10" height="18" fill="#fecdd3"/></g>`
-        : `<g class="unit right"><rect x="246" y="58" width="48" height="16" rx="3" fill="#fb7185"/><rect x="262" y="46" width="18" height="14" fill="#fecdd3"/><circle cx="258" cy="76" r="5" fill="#0f172a"/><circle cx="280" cy="76" r="5" fill="#0f172a"/></g>`;
+        ? (era === "revwar"
+          ? `<g class="unit right"><path d="M228 74 Q268 56 304 74 L296 86 H236 Z" fill="#7f1d1d"/><path d="M268 38 L268 74" stroke="#f7f1df" stroke-width="2"/><path d="M268 40 L246 56 L268 60 Z" fill="#f8fafc"/><circle cx="286" cy="78" r="3" fill="#1a120c"/></g>`
+          : `<g class="unit right"><path d="M244 70 h52 l-8 12 h-36z" fill="#fb7185"/><rect x="268" y="52" width="10" height="18" fill="#fecdd3"/></g>`)
+        : (era === "revwar"
+          ? `<g class="unit right"><circle cx="274" cy="46" r="7" fill="#f1d2b0"/><rect x="266" y="54" width="16" height="22" fill="#9f1239"/><rect x="262" y="74" width="8" height="14" fill="#1a120c"/><rect x="278" y="74" width="8" height="14" fill="#1a120c"/><rect x="244" y="58" width="22" height="3" fill="#d6d3d1"/></g>`
+          : `<g class="unit right"><rect x="246" y="58" width="48" height="16" rx="3" fill="#fb7185"/><rect x="262" y="46" width="18" height="14" fill="#fecdd3"/><circle cx="258" cy="76" r="5" fill="#0f172a"/><circle cx="280" cy="76" r="5" fill="#0f172a"/></g>`);
   return `<svg class="clash-art" viewBox="0 0 320 120" aria-hidden="true">
     <rect width="320" height="120" fill="${sky}"/>
     <path d="M0 96 H320" stroke="#d4b45a" stroke-width="2" opacity=".5"/>
@@ -839,7 +861,7 @@ function snapBackAfterAction() {
     pickedCountry = null;
     hoverCountry = null;
     verb = null;
-    dockTab = null;
+    dockTab = isPhonePortrait() ? "actions" : null;
     void animateView(worldView(), 340).then(() => {
       if (screen === "game") gameScreen();
     });
@@ -973,6 +995,13 @@ function countryPins(era: string) {
   const h = zoomed ? 36 : 24;
   return `<g class="pin focus-pin" data-n="${id}" transform="translate(${p.x},${p.y})"><circle class="ring" r="${zoomed ? 22 : 14}"></circle><foreignObject x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}">${flagSvg(id, w, h)}</foreignObject></g>`;
 }
+function antarcticMarks() {
+  if (!match || (match.era !== "modern" && match.era !== "openworld")) return "";
+  const a = project(12, -72);
+  const b = project(-58, -75);
+  return `<g class="station" data-station="06" transform="translate(${a.x},${a.y})"><circle r="5" fill="#dbeafe" stroke="#93c5fd"/><text y="-8" text-anchor="middle" fill="#dbeafe" font-size="8">STATION 06</text></g>
+    <g class="station" data-station="04" transform="translate(${b.x},${b.y})"><circle r="5" fill="#dbeafe" stroke="#93c5fd"/><text y="-8" text-anchor="middle" fill="#dbeafe" font-size="8">STATION 04</text></g>`;
+}
 function verbMoves() {
   const era = eraNow();
   if (era === "ufo1947") {
@@ -1065,8 +1094,9 @@ function closeActionMenus() {
   pending = null;
   previewMove = null;
   allyPrompt = null;
-  dockTab = null;
+  dockTab = isPhonePortrait() ? "actions" : null;
   deskTab = null;
+  lastCommitKey = "";
 }
 function coldOpenSeen() {
   try { return sessionStorage.getItem("warroom-open") === "1"; } catch { return false; }
@@ -1103,6 +1133,7 @@ function setStage(kind: "menu" | "game") {
   document.body.classList.toggle("menu", kind === "menu");
   document.body.classList.remove("era-modern", "era-ww2", "era-revwar", "era-openworld", "era-ufo1947");
   if (kind === "game" && match?.era) document.body.classList.add(`era-${match.era}`);
+  setScoreContext(kind === "game" ? (match?.era || "modern") : "modern", match?.heat ?? 18, !!match?.shark);
   if (kind === "menu") {
     document.querySelectorAll(".battle, .forecast").forEach((el) => el.remove());
     document.body.classList.remove("ai-turn", "resolving");
@@ -1254,6 +1285,8 @@ function titleScreen() {
           <button class="mode" data-mode="ww2"><b>WWII</b><span>Compressed theaters. Fast turns.</span></button>
           <button class="mode" data-mode="revwar"><b>Revolution (1776)</b><span>Patriots vs Crown.</span></button>
           <button class="mode" data-mode="open"><b>Open World</b><span>Starts grounded. Then the map can wander.</span></button>
+          <button class="mode mode-1947" data-mode="ufo"><b>1947</b><span>Gray &amp; Green. Operation Weather Balloon.</span></button>
+          <button class="mode" data-mode="camp"><b>Campaign</b><span>Harvest, trade talks, and director matches.</span></button>
         </div>
         ${session || inProgressSolo(lockerCache) ? `<button id="cont">CONTINUE</button>` : ""}
         ${identifyConfidence === "high" && identifyMatches[0] && !session ? `<button class="primary" id="welcomeBack">WELCOME BACK, ${identifyMatches[0].screenName || shownName()} — JUMP IN</button>` : ""}
@@ -1320,17 +1353,13 @@ function titleScreen() {
     if (!rgnArmed) return;
     rgnArmed = false;
     document.body.classList.remove("ufo-armed");
-    document.body.classList.add("ufo-glitch", "ufo-flash");
+    sfx("ping");
     const signal = document.createElement("div");
     signal.className = "ufo-signal";
-    signal.textContent = "SIGNAL INTERCEPTED // 1947";
+    signal.id = "ashlineDiag";
+    signal.textContent = "ASHLINE";
     tv.appendChild(signal);
-    ufoChirp();
-    window.setTimeout(() => {
-      document.body.classList.remove("ufo-glitch", "ufo-flash");
-      signal.remove();
-      modeScreen("ufo");
-    }, 720);
+    window.setTimeout(() => { signal.remove(); }, 5000);
   });
   armAttract();
 }
@@ -1346,6 +1375,7 @@ function settingsScreen() {
       <button data-layout="dual" class="${layout === "dual" ? "active" : ""}"><b>DUAL-SCREEN MODE</b><span>Phone layout. Top 16:9 game. Bottom mini-map and controls.</span></button>
       <button data-layout="direct" class="${layout === "direct" ? "active" : ""}"><b>DIRECT-TOUCH MODE</b><span>Larger map. Tap countries with your finger.</span></button>
       <button id="mute" class="${isMuted() ? "active" : ""}"><b>${isMuted() ? "SOUND OFF" : "SOUND ON"}</b><span>Clicks, map flips, gold clinks, radar pings, launches, and news chimes.</span></button>
+      <button id="music" ><b>MUSIC ${String(scorePickNow()).toUpperCase()}</b><span>AUTO follows the era and heat. 1–5 locks a tone-scape.</span></button>
     </div>`;
   document.getElementById("back")!.onclick = titleScreen;
   app.querySelectorAll("[data-layout]").forEach((b) => b.addEventListener("click", () => {
@@ -1360,12 +1390,19 @@ function settingsScreen() {
     void persistSettings();
     settingsScreen();
   };
+  document.getElementById("music")!.onclick = () => {
+    const order: ScoreTrack[] = ["auto", 1, 2, 3, 4, 5];
+    const i = order.indexOf(scorePickNow());
+    setScorePick(order[(i + 1) % order.length]);
+    sfx("tap");
+    settingsScreen();
+  };
 }
 
 function modeScreen(kind: string) {
   draft.kind = kind;
   draft.joining = false;
-  draft.era = kind === "ww2" ? "ww2" : kind === "revwar" ? "revwar" : kind === "open" ? "openworld" : kind === "ufo" ? "ufo1947" : "modern";
+  draft.era = kind === "ww2" ? "ww2" : kind === "revwar" ? "revwar" : kind === "open" || kind === "camp" ? "openworld" : kind === "ufo" ? "ufo1947" : "modern";
   screen = "mode";
   setStage("menu");
   if (kind === "mp") {
@@ -1407,17 +1444,27 @@ function modeScreen(kind: string) {
       <div class="card"><h3>AI difficulty</h3><div class="diff">
         <button data-d="low">Low</button><button data-d="medium" class="active">Med</button><button data-d="high">High</button>
       </div></div>
-      ${kind === "camp" ? `<div class="card"><h3>Scenario</h3><select id="camp">${campaigns.map((c) => `<option value="${c.id}">${c.title}</option>`).join("")}</select></div>` : ""}
+      ${kind === "camp" ? `<div class="card"><h3>Scenario</h3><select id="camp">${campaigns.map((c) => `<option value="${c.id}">${c.title}</option>`).join("")}</select></div>
+      <div class="card"><h3>Director</h3><div class="diff">${DM_MODES.map((m) => `<button type="button" data-dm="${m.id}" class="${m.id === "observer" ? "active" : ""}">${m.label}</button>`).join("")}</div></div>` : ""}
       <button class="primary" id="next">Choose Country</button>
     </div>`;
   document.getElementById("back")!.onclick = titleScreen;
+  app.querySelectorAll("[data-dm]").forEach((b) => b.addEventListener("click", () => {
+    draft.dmMode = (b as HTMLElement).dataset.dm || "observer";
+    app.querySelectorAll("[data-dm]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+  }));
   app.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => {
     draft.difficulty = (b as HTMLElement).dataset.d!;
     app.querySelectorAll("[data-d]").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
   }));
   document.getElementById("next")!.onclick = () => {
-    if (kind === "camp") draft.campaignId = (document.getElementById("camp") as HTMLSelectElement).value;
+    if (kind === "camp") {
+      draft.campaignId = (document.getElementById("camp") as HTMLSelectElement).value;
+      const camp = campaigns.find((c) => c.id === draft.campaignId);
+      if (camp?.player && camp.player !== "any") draft.power = camp.player;
+    }
     countryScreen(false);
   };
 }
@@ -1535,7 +1582,7 @@ async function continueGame() {
   const payload = slot?.payload as { session?: Session; match?: any; draft?: typeof draft } | undefined;
   if (payload?.session && payload.match) {
     saveSession(payload.session);
-    match = payload.match;
+    match = migrateMatch(payload.match);
     if (payload.draft) draft = { ...draft, ...payload.draft };
     gameScreen();
     startLive();
@@ -1543,9 +1590,9 @@ async function continueGame() {
   }
   titleScreen();
 }
-async function jumpRecognized(hit?: { seats?: { code: string; token: string; playerId: string }[] }) {
+async function jumpRecognized(hit?: { seats?: { code: string; token?: string; playerId: string }[] }) {
   const seat = hit?.seats?.[0];
-  if (!seat) { titleScreen(); return; }
+  if (!seat?.token) { titleScreen(); return; }
   saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
   await resumeMatch();
 }
@@ -1558,7 +1605,10 @@ async function confirmIdentity(id?: string) {
     identifyConfidence = "high";
     identifyMatches = [{ profileId, screenName: data.screenName, seats: data.seats }];
     if (data.screenName) saveScreenName(data.screenName);
-    if (data.seats?.[0]) return jumpRecognized({ seats: data.seats });
+    if (data.seats?.[0]?.token) return jumpRecognized({ seats: data.seats });
+    if (session) return resumeMatch();
+    const slot = inProgressSolo(lockerCache);
+    if (slot) return continueGame();
     titleScreen();
   } catch {
     titleScreen();
@@ -1608,8 +1658,11 @@ function ordersLocked() {
   if (match.mode === "mp") return false;
   return !!aiTurn;
 }
+function actionCount() {
+  return selected.filter((o) => o.type !== "choice").length;
+}
 function pipCount() {
-  return Math.max(0, 3 - selected.length);
+  return Math.max(0, 3 - actionCount());
 }
 function unreadNotes() {
   const notes = match?.notes || [];
@@ -1652,7 +1705,7 @@ function maybeNotesAlert(prevVersion = 0) {
 async function broadcastLive(order: { type: string; target?: string; label?: string }) {
   if (!session || match?.mode !== "mp" || OFFLINE_ONLY) return;
   try {
-    await api(`/api/rooms/${session.code}/live`, { method: "POST", body: JSON.stringify({ ...order, n: selected.length, token: session.token }) });
+    await api(`/api/rooms/${session.code}/live`, { method: "POST", body: JSON.stringify({ ...order, n: actionCount(), token: session.token }) });
   } catch { /* live cue is best-effort */ }
 }
 function applyRivalMoves() {
@@ -1671,7 +1724,7 @@ function applyRivalMoves() {
   }
 }
 function pipsHtml() {
-  const left = pipCount();
+  const left = match?.mode === "mp" && iHaveSubmitted() ? submittedPips : pipCount();
   return `<span class="pips action-pips" aria-label="Actions ${left}/3">${[0, 1, 2].map((i) => `<i class="${i < left ? "on" : "off"}"></i>`).join("")}<b>${left}/3</b></span>`;
 }
 function spectateBannerHtml() {
@@ -1681,16 +1734,22 @@ function spectateBannerHtml() {
   return `<div class="spectate" id="spectateBanner">${actor ? nationMarks(actor, 36, 24, 36) : ""}<div><b>${actor ? displayName(actor) : "OPPONENT"}</b><span>${spectateFocus?.headline || "Opponent is moving"}</span></div></div>
     ${spectating ? `<button type="button" class="skip-ai" id="skipAi">SKIP >></button>` : ""}`;
 }
+function harvestHtml() {
+  if (!match?.harvest) return "";
+  const short: Record<string, string> = { treasury: "CASH", stability: "STAB", publicConfidence: "TRUST", industry: "IND", agriculture: "FARM", exports: "EXPORT", infrastructure: "INFRA", tradeAccess: "TRADE", debtPressure: "DEBT" };
+  return `<div class="harvest-meters">${Object.entries(match.harvest).map(([k, v]) => `<span>${short[k] || k} ${v}</span>`).join("")}</div>`;
+}
 function phoneDockHtml(locked: boolean) {
   const moves = verbMoves();
+  const answered = selected.find((o) => o.type === "choice");
   const crisis = match?.crisis
-    ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b></button>`).join("")}</div></div>`
+    ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p>${answered ? `<p class="answered">ANSWERED: ${answered.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || answered ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
     : "";
   const drawer = dockTab === "market"
     ? `${marketHtml() || `<p class="muted">Market opens in modern and Open World.</p>`}`
     : dockTab === "intel"
-      ? `${crisis}${intelHtml()}${resentmentHtml()}`
-      : `${commandStripHtml("dock-command")}`;
+      ? `${harvestHtml()}${crisis}${needsCrisis() ? "" : `${intelHtml()}${resentmentHtml()}`}`
+      : `${harvestHtml()}${commandStripHtml("dock-command")}`;
   const open = dockTab ? "open" : "";
   return `<div class="dock ${open}" id="phoneDock">
     <div class="dock-tabs">
@@ -1712,8 +1771,8 @@ function stateCue() {
   }
   if (Date.now() < confirmFlashUntil) return { cls: "confirm", text: "ACTION CONFIRMED" };
   if (needsCrisis()) return { cls: "crisis", text: "CRISIS CHOICE REQUIRED" };
-  const left = pipCount();
-  if (left > 0 && left < 3) return { cls: "next", text: `${left} ACTION${left === 1 ? "" : "S"} LEFT — TAP A NATION` };
+  const used = actionCount();
+  if (used > 0 && used < 3) return { cls: "next", text: `ORDER ${used + 1} OF 3 SAVED · PICK A COUNTRY OR PASS TURN · ${3 - used} ACTION${3 - used === 1 ? "" : "S"} LEFT — TAP A NATION` };
   return { cls: "", text: "YOUR TURN" };
 }
 function waitBanner() {
@@ -1773,7 +1832,7 @@ function gameScreen() {
   document.body.classList.toggle("ai-turn", (locked && !match.winner && !watching) || spectating);
   document.body.classList.toggle("spectating", watching);
   document.body.classList.toggle("watching", watching);
-  document.body.classList.toggle("turn-ready", !locked && !needsCrisis() && !match.winner);
+  document.body.classList.toggle("turn-ready", !locked && !match.winner);
   document.body.classList.toggle("crisis-need", needsCrisis() && !locked);
   document.body.classList.toggle("action-confirm", Date.now() < confirmFlashUntil);
   app.innerHTML = `
@@ -1793,7 +1852,8 @@ function gameScreen() {
     </div>
     <div class="state-banner ${cue.cls}" id="stateBanner">${cue.text}</div>
     ${waitBanner() ? `<div class="ai-banner" id="aiBanner">${waitBanner()}</div>` : ""}
-    <div class="ticker"><span>WORLD NEWS · ${headline} · TURN ${match.turn} · ${rival ? stageOf(rival).label + " WITH " + displayName(rival.id) : "WAITING"}</span></div>
+    <div class="ticker"><span>${headline} · TURN ${match.turn} · ${rival ? stageOf(rival).label + " WITH " + displayName(rival.id) : "WAITING"}</span></div>
+    <div class="ticker-pills"><button type="button" data-ticker="mixed">MIXED</button><button type="button" data-ticker="world">WORLD NEWS</button><button type="button" data-ticker="sports">SPORTS &amp; CULTURE</button><button type="button" data-ticker="unconfirmed">UNCONFIRMED</button></div>
     <div class="chatter-lane"><div class="chatter" id="chatterTicker">${match.chatter || chatterLine({ tension: match.tension || 0, mood: match.worldMood, turn: match.turn || 1, shark: !!match.shark })}</div></div>
     <div class="hud">
       <b>${match.winner ? "MATCH OVER" : (!locked && !spectating && !aiTurn ? "YOUR TURN" : cue.text)}</b>
@@ -1808,7 +1868,7 @@ function gameScreen() {
     ${sharkBannerHtml()}
     ${focusBannerHtml()}
     ${allyPromptHtml()}
-    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${pins}</svg><button type="button" class="world-reset" id="worldReset">WORLD</button>${spectateBannerHtml()}</div>
+    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${antarcticMarks()}${pins}</svg><button type="button" class="world-reset" id="worldReset">WORLD</button>${spectateBannerHtml()}</div>
     ${phoneDockHtml(locked)}
     <div class="deck">
     ${resentmentHtml()}
@@ -1832,7 +1892,10 @@ function gameScreen() {
       <p class="muted">${focus.hidden?.length ? "Hidden: " + focus.hidden.join(", ") : "No hidden condition is confirmed. Audit if something feels off."}</p>
     </div>` : ""}
     ${counterHtml()}
-    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
+    ${harvestHtml()}
+    ${duelHtml()}
+    ${ambientHtml()}
+    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p>${selected.find((o) => o.type === "choice") ? `<p class="answered">ANSWERED: ${selected.find((o) => o.type === "choice")?.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || selected.some((o) => o.type === "choice") ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
     <div class="slots">${[0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("")}</div>
     ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button><button class="primary" id="quickRematchDeck">QUICK REMATCH</button></div>` : ""}
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>
@@ -1869,6 +1932,11 @@ function gameScreen() {
     gameScreen();
   }));
   document.getElementById("skipAi")?.addEventListener("click", () => { spectateSkip = true; });
+  document.querySelectorAll("[data-ticker]").forEach((b) => b.addEventListener("click", () => {
+    if (!match) return;
+    match.tickerChannel = (b as HTMLElement).dataset.ticker;
+    gameScreen();
+  }));
   bindVoices(app);
   document.getElementById("rematch")?.addEventListener("click", rematch);
   document.getElementById("quickRematch")?.addEventListener("click", rematch);
@@ -1880,6 +1948,7 @@ function gameScreen() {
   bindStrikeYard(app);
   renderPad();
   bindDeluxe();
+  bindAshlineUi();
   bindMapCamera();
   document.getElementById("worldReset")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -1894,9 +1963,9 @@ function gameScreen() {
   rememberStages();
   app.querySelectorAll("[data-ord], [data-quick]").forEach((b) => b.addEventListener("click", () => addOrder((b as HTMLElement).dataset.ord || (b as HTMLElement).dataset.quick!)));
   app.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
-    if (ordersLocked()) return;
+    if (ordersLocked() || selected.some((o) => o.type === "choice")) return;
     const choice = { type: "choice", choiceId: (b as HTMLElement).dataset.choice, cardId: match.crisis.id, label: (b as HTMLElement).querySelector("b")?.textContent || "Crisis choice" };
-    selected = [choice, ...selected.filter((o) => o.type !== "choice")].slice(0, 3);
+    selected = [...selected.filter((o) => o.type !== "choice"), choice];
     boardNote = "";
     confirmFlashUntil = Date.now() + 800;
     sfx("crisis");
@@ -1968,15 +2037,18 @@ function bindMapPicks(root: ParentNode) {
       paintFocusChip();
       paintHoverTip();
     });
-    el.addEventListener("click", () => {
+    el.addEventListener("click", (ev) => {
       if (suppressMapClick) { suppressMapClick = false; return; }
       const now = Date.now();
-      if (now - lastMapTap < 280 && !isWorldView()) {
+      const pe = ev as MouseEvent;
+      if (now - lastMapTap < 300 && Math.hypot(pe.clientX - lastMapTapX, pe.clientY - lastMapTapY) < 28 && !isWorldView()) {
         lastMapTap = 0;
         resetWorldView();
         return;
       }
       lastMapTap = now;
+      lastMapTapX = pe.clientX;
+      lastMapTapY = pe.clientY;
       const id = (el as HTMLElement).dataset.n;
       if (ordersLocked()) return;
       if (id && nationById(id)) {
@@ -2071,8 +2143,10 @@ function bindCommand(root: ParentNode) {
     b.addEventListener("pointerenter", showPreview);
     b.addEventListener("focus", showPreview);
     b.addEventListener("click", () => {
-      if (ordersLocked()) return;
       const type = (b as HTMLElement).dataset.pick!;
+      if (ordersLocked() || commitBusy || (lastCommitKey === type && Date.now() - lastCommitAt < 350)) return;
+      lastCommitAt = Date.now();
+      lastCommitKey = type;
       const label = (b as HTMLElement).dataset.label!;
       sfxForMove(type, mapMood === "pressure");
       if (verb === "build") addOrder(type, label, youNation()?.id);
@@ -2134,13 +2208,14 @@ function renderPad() {
   }
   const crisisBox = document.getElementById("padCrisis");
   if (crisisBox) {
+    const answeredPad = selected.find((o) => o.type === "choice");
     crisisBox.innerHTML = match.crisis
-      ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p><div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}"><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
+      ? `<div class="card crisiscard ${crisisFlip}"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p><h3>${match.crisis.title}</h3><p class="dilemma">${match.crisis.body}</p>${answeredPad ? `<p class="answered">ANSWERED: ${answeredPad.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${answeredPad ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>`
       : "";
     crisisBox.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
-      if (ordersLocked()) return;
+      if (ordersLocked() || selected.some((o) => o.type === "choice")) return;
       const choice = { type: "choice", choiceId: (b as HTMLElement).dataset.choice, cardId: match.crisis.id, label: (b as HTMLElement).querySelector("b")?.textContent || "Crisis choice" };
-      selected = [choice, ...selected.filter((o) => o.type !== "choice")].slice(0, 3);
+      selected = [...selected.filter((o) => o.type !== "choice"), choice];
       boardNote = "";
       confirmFlashUntil = Date.now() + 800;
       sfx("crisis");
@@ -2229,9 +2304,12 @@ function paintForecast() {
     </div>
     <p class="forecast-loss">EXPECTED LOSSES · YOU -${medium.attackerTroopsLost} / ${medium.attackerUnitLost} ${unitWord(kind)} · THEM -${medium.defenderTroopsLost}</p>
     <div class="forecast-btns">
-      <button type="button" data-commit="small">SMALL<span>${small.odds} · commit ${small.attackerCommit} · lose about ${small.attackerTroopsLost}.</span></button>
+      ${eraNow() === "revwar"
+        ? clashOrders(kind).map((o) => `<button type="button" data-clash="${o.id}">${o.label}<span>${o.hint}</span></button>`).join("")
+        : `<button type="button" data-commit="small">SMALL<span>${small.odds} · commit ${small.attackerCommit} · lose about ${small.attackerTroopsLost}.</span></button>
       <button type="button" data-commit="medium">MEDIUM<span>${medium.odds} · commit ${medium.attackerCommit} · lose about ${medium.attackerTroopsLost}.</span></button>
-      <button type="button" data-commit="allin" class="warstrike">ALL-IN<span>${allin.odds} · commit ${allin.attackerCommit} · lose about ${allin.attackerTroopsLost}.</span></button>
+      <button type="button" data-commit="allin" class="warstrike">ALL-IN<span>${allin.odds} · commit ${allin.attackerCommit} · lose about ${allin.attackerTroopsLost}.</span></button>`}
+      <button type="button" data-waveoff>WAVE OFF / DELEGATE</button>
       <button type="button" data-cancel>CANCEL</button>
     </div>
   </div>`;
@@ -2241,6 +2319,19 @@ function paintForecast() {
     clearForecast();
     sfx("undo");
   });
+  overlay.querySelector("[data-waveoff]")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const pick = battleForecast;
+    clearForecast();
+    if (pick) addOrder(pick.type, pick.label, pick.target, "standard", "medium");
+  });
+  overlay.querySelectorAll("[data-clash]").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const order = (b as HTMLElement).dataset.clash || "hold";
+    const pick = battleForecast;
+    clearForecast();
+    if (pick) void playTacticalClash(order, pick);
+  }));
   overlay.querySelectorAll("[data-commit]").forEach((b) => b.addEventListener("click", (e) => {
     e.stopPropagation();
     const commit = (((b as HTMLElement).dataset.commit || "medium") as CommitSize);
@@ -2272,7 +2363,7 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   if (ordersLocked()) return;
   allyPrompt = null;
   const target = targetOverride || pickedCountry || rivalNation()?.id;
-  if (selected.length >= 3) {
+  if (actionCount() >= 3) {
     boardNote = "THREE ORDERS MAX";
     closeActionMenus();
     gameScreen();
@@ -2297,9 +2388,9 @@ function addOrder(type: string, label?: string, targetOverride?: string, stance?
   maybeAutoEnd();
 }
 function maybeAutoEnd() {
-  if (selected.length >= 3 && !needsCrisis() && !ordersLocked() && !endingTurn) {
+  if (actionCount() >= 3 && !needsCrisis() && !ordersLocked() && !endingTurn) {
     window.setTimeout(() => {
-      if (selected.length >= 3 && !needsCrisis() && !ordersLocked() && !endingTurn) void endTurn();
+      if (actionCount() >= 3 && !needsCrisis() && !ordersLocked() && !endingTurn) void endTurn();
     }, 1180);
   }
 }
@@ -2456,6 +2547,7 @@ function wildcardModalHtml() {
   const showReveal = reveal && wildRevealDismissed !== revealKey;
   if (!card && !showReveal) return "";
   if (showReveal && !card) {
+    if (!wildRevealAt) wildRevealAt = Date.now();
     return `<div class="wild-modal" role="dialog" aria-label="Wildcard table reveal">
       <div class="wild-card reveal">
         <p class="muted">TABLE REVEAL</p>
@@ -2491,7 +2583,8 @@ function intelHtml() {
   const phone = isPhonePortrait();
   const showFiles = !phone || dossiersOpen || !!active;
   const visible = phone ? open.slice(0, 4) : open;
-  const list = visible.map((d: any) => `<button type="button" class="dossier-row" data-dossier="${d.id}"><b>${d.title}</b></button>`).join("");
+  const more = phone && open.length > 4 ? `<p class="more-files">MORE FILES BELOW ▾</p>` : "";
+  const list = visible.map((d: any) => `<button type="button" class="dossier-row" data-dossier="${d.id}"><b>${d.title}</b></button>`).join("") + more;
   const detail = active
     ? `<div class="dossier-card"><p class="muted">SPY DOSSIER</p><h3>${active.title}</h3><p>${active.body}</p><div class="actions">${active.choices.map((c: any) => `<button type="button" class="action" data-dossier-choice="${c.id}" data-dossier-id="${active.id}"><b>${c.label}</b><span class="levers">${c.hint}</span></button>`).join("")}</div></div>`
     : `<p class="muted">${open.length ? "Pick a file." : "No open files. Run SPY or raise intel to unlock more."} ${pack.locked ? `${pack.locked} still sealed.` : ""}</p>`;
@@ -2509,7 +2602,8 @@ function marketHtml() {
   const rows = (market.commodities || []).map((c: { id: string; label: string; price: number; held?: number }) =>
     `<div class="lot"><b>${c.label}</b><span>${c.price}</span><i>HELD ${c.held || 0}</i><button type="button" data-arb="buy:${c.id}">BUY LOW</button><button type="button" data-arb="sell:${c.id}">SELL HIGH</button><button type="button" data-arb="shadow:${c.id}">SHADOW SHIPMENT</button></div>`
   ).join("");
-  return `<div class="market"><b>ARBITRAGE DESK</b>${event}<div class="market-lots">${rows}</div></div>`;
+  const refuse = marketNote ? `<div class="market-event refuse"><b>DESK REFUSED</b><span>${marketNote}</span></div>` : "";
+  return `<div class="market"><b>ARBITRAGE DESK</b>${event}${refuse}<div class="market-lots">${rows}</div></div>`;
 }
 function bindDeluxe() {
   document.querySelectorAll("[data-gov-toggle]").forEach((b) => b.addEventListener("click", () => {
@@ -2527,8 +2621,10 @@ function bindDeluxe() {
     void voteWildcard((b as HTMLElement).dataset.wild === "yes" ? "yes" : "no");
   }));
   document.querySelectorAll("[data-wild-close]").forEach((b) => b.addEventListener("click", () => {
+    if (Date.now() - wildRevealAt < 600) return;
     const reveal = match?.lastWildcardReveal;
     wildRevealDismissed = reveal ? `${reveal.title}|${reveal.who}|${reveal.result}` : "x";
+    wildRevealAt = 0;
     sfx("tap");
     gameScreen();
   }));
@@ -2551,6 +2647,10 @@ function bindDeluxe() {
   }));
   document.querySelectorAll("[data-dossier-choice]").forEach((b) => b.addEventListener("click", () => {
     const cardId = (b as HTMLElement).dataset.dossierId || "";
+    const choiceKey = `dossier:${cardId}:${(b as HTMLElement).dataset.dossierChoice || ""}`;
+    if (commitBusy || (lastCommitKey === choiceKey && Date.now() - lastCommitAt < 350)) return;
+    lastCommitAt = Date.now();
+    lastCommitKey = choiceKey;
     const choiceId = (b as HTMLElement).dataset.dossierChoice || "";
     void playDossier(cardId, choiceId);
   }));
@@ -2582,8 +2682,10 @@ async function voteWildcard(vote: "yes" | "no") {
     gameScreen();
   } catch (err: any) { boardNote = err.message; gameScreen(); }
 }
+let tradeBusy = false;
 async function tradeDesk(choiceId: string) {
-  if (!session) return;
+  if (!session || tradeBusy) return;
+  tradeBusy = true;
   try {
     const before = youNation()?.gold;
     match = await api(`/api/rooms/${session.code}/market`, { method: "POST", body: JSON.stringify({ choiceId, clientActionId: newId(), token: session.token }) });
@@ -2594,7 +2696,8 @@ async function tradeDesk(choiceId: string) {
       flashDeltas([{ nationId: youNation()?.id, text: `GOLD ${after - before > 0 ? "+" : ""}${Math.round(after - before)}`, good: after >= before }]);
     }
     gameScreen();
-  } catch (err: any) { boardNote = err.message; sfx("alert"); gameScreen(); }
+  } catch (err: any) { boardNote = err.message; marketNote = err.message; sfx("alert"); gameScreen(); }
+  finally { tradeBusy = false; }
 }
 async function playDossier(cardId: string, choiceId: string) {
   if (!session) return;
@@ -2627,10 +2730,98 @@ function sharkBannerHtml() {
   if (!match.sharkJustOn && Date.now() >= sharkBannerUntil) return "";
   return `<div class="shark-alert" role="status">🦈 JUMPING THE SHARK MODE ACTIVATED</div>`;
 }
+function duelHtml() {
+  const duel = match?.policyDuel;
+  if (!duel || duel.revealed) return duel?.revealed ? `<div class="duel-card"><b>DUEL REVEALED</b><span>${duel.body}</span></div>` : "";
+  if (duel.myMove) return `<div class="duel-card"><b>SEALED</b><span>WAITING FOR THE OTHER SEAL</span></div>`;
+  return `<div class="duel-card"><b>${duel.title}</b><p>${duel.body}</p><div class="ally-btns">${["accept", "reject", "counter", "waveoff"].map((id) => `<button type="button" data-duel="${id}">${id === "waveoff" ? "WAVE OFF" : id.toUpperCase()}</button>`).join("")}</div></div>`;
+}
+function ambientHtml() {
+  const card = match?.ambientIncident;
+  if (!card) return "";
+  return `<div class="ambient-card"><b>${card.title}</b><p>${card.body}</p><div class="ally-btns">${card.choices.map((c: any) => `<button type="button" data-ambient="${c.id}">${c.label}</button>`).join("")}</div></div>`;
+}
+async function lockPolicyDuel(move: string) {
+  if (!session) return;
+  try {
+    match = await api(`/api/rooms/${session.code}/duel`, { method: "POST", body: JSON.stringify({ move, token: session.token }) });
+    sfx("lock");
+    gameScreen();
+  } catch (err: any) { boardNote = err.message; gameScreen(); }
+}
+function playTacticalClash(order: string, pick: { type: string; label: string; target: string }) {
+  return new Promise<void>((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "battle tactical";
+    const me = youNation();
+    const foe = match.nations.find((n: any) => n.id === pick.target);
+    let meters = { strength: Math.max(20, Math.round(me?.readiness || 60)), morale: Math.max(20, Math.round(me?.legitimacy || 55)), supply: Math.max(20, Math.round(me?.food || me?.grain || 50)) };
+    const kind = battleKindFor(pick.type);
+    const paint = () => {
+      overlay.innerHTML = `<button type="button" class="skipbattle">WAVE OFF / DELEGATE</button>
+        <div class="battle-split">
+          <div class="battle-side">${nationMarks(me.id, 72, 48, 56)}<h3>${displayName(me.id)}</h3>${clashArt(kind, "revwar")}</div>
+          <div class="battle-mid"><div class="boom">CLASH</div><h3>${order.toUpperCase()}</h3>
+            ${clashMeters(kind, meters.strength, meters.morale, meters.supply).map((m) => `<div class="ubar"><i style="width:${m.value}%"></i></div><p>${m.label} ${m.value}</p>`).join("")}
+          </div>
+          <div class="battle-side foe">${nationMarks(foe?.id || "", 72, 48, 56)}<h3>${displayName(foe?.id || "")}</h3>${clashArt(kind, "revwar")}</div>
+        </div>`;
+      overlay.querySelector(".skipbattle")?.addEventListener("click", finish);
+    };
+    let closed = false;
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      overlay.remove();
+      addOrder(pick.type, pick.label, pick.target, "standard", "medium");
+      resolve();
+    };
+    document.getElementById("shell")!.appendChild(overlay);
+    paint();
+    window.setTimeout(() => {
+      const next = applyClashOrder(order, meters);
+      meters = next.meters;
+      paint();
+      sfx("boom");
+    }, 4000);
+    window.setTimeout(finish, 12000);
+  });
+}
+function bindAshlineUi() {
+  document.querySelectorAll("[data-duel]").forEach((b) => b.addEventListener("click", () => { void lockPolicyDuel((b as HTMLElement).dataset.duel || "waveoff"); }));
+  document.querySelectorAll("[data-ambient]").forEach((b) => b.addEventListener("click", () => {
+    const id = (b as HTMLElement).dataset.ambient || "waveoff";
+    match.ambientIncident = null;
+    if (id !== "waveoff" && youNation()) youNation().intel = Math.min(100, (youNation().intel || 0) + 1);
+    gameScreen();
+  }));
+  document.querySelectorAll("[data-station]").forEach((el) => el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const pop = stationPopover((el as HTMLElement).dataset.station || "06", session?.playerId || "p1", match?.mode || "sp");
+    boardNote = `${pop.title} — ${pop.body}`;
+    gameScreen();
+  }));
+  paintScrollHints();
+}
+function paintScrollHints() {
+  document.querySelectorAll(".scroll-host").forEach((el) => el.classList.remove("scroll-host"));
+  const hosts = [document.getElementById("app"), document.getElementById("phoneDock"), document.querySelector(".dock-drawer"), document.querySelector(".notes-list"), document.querySelector(".countries")];
+  for (const host of hosts) {
+    if (!(host instanceof HTMLElement)) continue;
+    host.classList.add("scroll-host");
+    const down = host.scrollHeight - host.clientHeight - host.scrollTop > 8;
+    const up = host.scrollTop > 8;
+    host.querySelectorAll(".scroll-hint").forEach((n) => n.remove());
+    if (down) host.insertAdjacentHTML("beforeend", `<i class="scroll-hint down" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 6 l5 5 5-5" fill="none" stroke="#ffe08a" stroke-width="2"/></svg></i>`);
+    if (up) host.insertAdjacentHTML("afterbegin", `<i class="scroll-hint up" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 10 l5-5 5 5" fill="none" stroke="#ffe08a" stroke-width="2"/></svg></i>`);
+    host.onscroll = () => paintScrollHints();
+  }
+}
+
 function recapScreen() {
   screen = "news";
   setStage("game");
-  const headlines = (match.headlines && match.headlines.length ? match.headlines : ["THE BOARD MOVES"]).slice(0, 3);
+  const headlines = [...new Set((match.headlines && match.headlines.length ? match.headlines : ["THE BOARD MOVES"]).map((h: string) => h.trim()))].slice(0, 3);
   const me = youNation();
   const rival = rivalNation();
   const mine = match.lastOrders?.find((s: any) => s.power === me.id);
@@ -2650,7 +2841,12 @@ function recapScreen() {
     <div class="newsflash">
     ${sharkBannerHtml()}
     ${wildcardModalHtml()}
-    <div class="top"><div class="brand">WARROOM</div><div class="you">${nationMarks(youNation().id, 28, 18, 28)} YOU ARE ${displayName(youNation().id)} · ${leaderName(youNation().id, eraNow())}</div></div>
+    <div class="top"><div class="brand">WARROOM</div><div class="you">${nationMarks(youNation().id, 28, 18, 28)} YOU ARE ${displayName(youNation().id)} · ${leaderName(youNation().id, eraNow())}</div>
+      <div class="top-actions chrome-zone">
+        <button type="button" class="ghost" id="sfxToggle">${isMuted() ? "MUTED" : "MUTE"}</button>
+        <button class="ghost" id="leave" aria-label="Leave">MATCHES</button>
+      </div>
+    </div>
     <div class="screen">
       <div class="card">
         <p class="muted">BREAKING NEWS</p>
@@ -2673,6 +2869,12 @@ function recapScreen() {
     recapScreen();
   }));
   document.getElementById("copyTurn")?.addEventListener("click", () => copyTurnLink());
+  document.getElementById("sfxToggle")?.addEventListener("click", () => {
+    unlockAudio();
+    setMuted(!isMuted());
+    recapScreen();
+  });
+  document.getElementById("leave")?.addEventListener("click", () => { extras = []; void persistSolo(); saveSession(null); clearRoomQuery(); titleScreen(); });
   document.getElementById("nextTurn")!.onclick = () => { recap = false; openHeadline = null; aiTurn = false; spectating = false; document.body.classList.remove("ai-turn", "spectating"); gameScreen(); sfx("yourturn"); };
   paintAttractBanner();
   document.getElementById("rematch")?.addEventListener("click", rematch);
@@ -2692,7 +2894,7 @@ async function endTurn(pass = false) {
     gameScreen();
     return;
   }
-  if (!pass && selected.length < 3) {
+  if (!pass && actionCount() < 3) {
     boardNote = "Finish three orders, or press PASS TURN.";
     endingTurn = false;
     gameScreen();
@@ -2712,6 +2914,7 @@ async function endTurn(pass = false) {
       const boost = await mashClash();
       orders = orders.map((o) => isBattleOrder(o.type, o.target, youNation()?.id) ? { ...o, boost } : o);
     }
+    submittedPips = pipCount();
     const prevTurn = match.turn;
     const clientActionId = newId();
     const body = { orders, clientActionId, expectedTurn: prevTurn, token: session.token };
@@ -2957,7 +3160,7 @@ async function recognize() {
       localStorage.setItem("warroom-profile", profileId);
     }
     if (data.screenName && !screenName() && data.confidence === "high") saveScreenName(data.screenName);
-    if (data.confidence === "high" && data.seats?.[0] && !session) {
+    if (data.confidence === "high" && data.seats?.[0]?.token && !session) {
       const seat = data.seats[0];
       saveSession({ code: seat.code, token: seat.token, playerId: seat.playerId, mode: "mp" });
     }

@@ -35,6 +35,14 @@ describe("inference matching", () => {
     expect(picked.confidence).toBe("medium");
     expect(picked.auto).toBeNull();
     expect(picked.matches[0].screenName).toBe("NATE");
+    expect(picked.matches[0].seats[0].token).toBeUndefined();
+  });
+
+  it("returns seat tokens only for a matching device session", () => {
+    const ranked = rankMatches({ deviceId: "dev-jon", hardwareHash: "hw-jon", networkHash: "net-home" }, [jon, nate]);
+    expect(ranked[0].seats[0].token).toBe("tok-jon");
+    const wifi = rankMatches({ deviceId: "fresh", hardwareHash: "other", networkHash: "net-home" }, [jon, nate]);
+    expect(wifi.every((m) => m.seats.every((s) => !s.token))).toBe(true);
   });
 });
 

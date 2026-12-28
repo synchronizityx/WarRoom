@@ -89,8 +89,9 @@ export function stampGovernments(nations: Record<string, Nation>, era?: EraId | 
       : era === "revwar" && n.id === "crown" ? "monarchy"
       : era === "revwar" && n.id === "patriots" ? "republic"
       : bornGovFor(n.id);
-    if (!n.bornGov) n.bornGov = born;
-    if (!n.gov) n.gov = born;
+    const stampedRepublic = (!n.bornGov || n.bornGov === "republic") && (!n.gov || n.gov === "republic");
+    if (!n.bornGov || (stampedRepublic && born !== "republic")) n.bornGov = born;
+    if (!n.gov || (stampedRepublic && born !== "republic")) n.gov = born;
   }
 }
 

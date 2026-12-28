@@ -18,6 +18,7 @@ import {
   submitOrders,
   submitWildcardVote,
   tradeMarket,
+  lockDuel,
   whyChain,
   type Difficulty,
   type EraId,
@@ -28,7 +29,7 @@ import {
 } from "../engine/index.ts";
 import { findAction, rememberAction, turnMismatch, type ActionRecord } from "../shared/dedup.ts";
 import { newId, newRoomCode, newSeatToken, sanitizeRoomCode, sanitizeScreenName, sha256Hex } from "../shared/hash.ts";
-import { pickIdentifyResult, rankMatches, type ProfileRecord } from "../shared/identity.ts";
+import { deviceOwnsProfile, pickIdentifyResult, rankMatches, seatsForDevice, type ProfileRecord } from "../shared/identity.ts";
 import { mergeLockers, type SaveLocker } from "../shared/saves.ts";
 import {
   cameoHonorific,
@@ -117,11 +118,15 @@ function viewOf(room: Room, you?: PowerId) {
   const seat = you === room.state.players[1]?.power ? "p2" : you === room.state.players[0]?.power ? "p1" : undefined;
   Object.assign(view, publicLive(room, seat));
   if (!you) {
-    view.nations = Object.values(room.state.nations).map((n) => ({ ...n, hidden: [] }));
     view.lastOrders = [];
     view.log = [];
     view.market = null;
     view.resentment = null;
+    view.myWildcardVote = null;
+    view.lastWildcardReveal = undefined;
+    view.lastDossierDelta = undefined;
+    view.dossiers = { unlocked: [], locked: 0 };
+    view.crisis = room.state.crisis ? { id: "public", title: "Crisis in play", body: "", choices: [] } : null;
     view.rivalMoves = [];
     view.notes = [];
   }
@@ -236,10 +241,18 @@ const server = http.createServer(async (req, res) => {
       if (body.confirmProfileId) {
         const hit = profiles.get(body.confirmProfileId);
         if (!hit) return json(res, 404, { error: "Unknown profile" });
-        if (body.deviceId && !hit.deviceIds.includes(body.deviceId)) hit.deviceIds.push(body.deviceId);
-        if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
-        if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
-        json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: [] });
+        const ownsDevice = deviceOwnsProfile(hit, body.deviceId);
+        if (ownsDevice) {
+          if (body.hardwareHash && !hit.hardwareHashes.includes(body.hardwareHash)) hit.hardwareHashes.push(body.hardwareHash);
+          if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
+        }
+        json(res, 200, {
+          confidence: ownsDevice ? "high" : "medium",
+          profileId: ownsDevice ? hit.profileId : null,
+          screenName: hit.screenName,
+          seats: seatsForDevice(hit, body.deviceId),
+          matches: [],
+        });
         return;
       }
       const ranked = rankMatches({ deviceId: body.deviceId, hardwareHash: body.hardwareHash, networkHash }, [...profiles.values()]);
@@ -247,11 +260,22 @@ const server = http.createServer(async (req, res) => {
       if (picked.auto) {
         const hit = profiles.get(picked.auto.profileId)!;
         if (!hit.networkHashes.includes(networkHash)) hit.networkHashes.push(networkHash);
-        json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: hit.seats, matches: picked.matches });
+        json(res, 200, { confidence: "high", profileId: hit.profileId, screenName: hit.screenName, seats: seatsForDevice(hit, body.deviceId), matches: picked.matches });
         return;
       }
       if (picked.confidence !== "low") {
-        json(res, 200, { confidence: picked.confidence, profileId: null, screenName: picked.matches[0]?.screenName || "", seats: [], matches: picked.matches });
+        json(res, 200, {
+          confidence: picked.confidence,
+          profileId: null,
+          screenName: picked.matches[0]?.screenName || "",
+          seats: [],
+          matches: picked.matches.map((m) => ({
+            profileId: m.profileId,
+            screenName: m.screenName,
+            seats: m.seats.map((s) => ({ code: s.code, seat: s.seat, playerId: s.playerId })),
+            confidence: m.confidence,
+          })),
+        });
         return;
       }
       const profileId = newId();
@@ -506,6 +530,23 @@ const server = http.createServer(async (req, res) => {
       const view = viewOf(room, you);
       if (body.clientActionId) room.actions = rememberAction(room.actions || [], { clientActionId: body.clientActionId, seat, turn: room.state.turn, result: view });
       json(res, 200, view);
+      return;
+    }
+    const duel = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/duel$/i);
+    if (duel && req.method === "POST") {
+      const room = rooms.get(duel[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      const result = lockDuel(room.state, seat, String(body.move || ""));
+      if (!result.ok) return json(res, 400, result);
+      room.stateVersion = (room.stateVersion || 1) + 1;
+      saveRoom(room);
+      broadcast(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+      json(res, 200, viewOf(room, you));
       return;
     }
     const orders = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/orders$/i);

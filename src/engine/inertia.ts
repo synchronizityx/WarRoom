@@ -18,7 +18,7 @@ const CALM = new Set(["negotiate", "aid", "ceasefire", "mediate", "humaid", "pea
 const SHARK_LINE = "🦈 JUMPING THE SHARK MODE ACTIVATED";
 
 export function worldMood(heat: number, shark = false): "BUSINESS AS USUAL" | "HEATING UP" | "OFF THE RAILS" {
-  if (shark || heat >= 68) return "OFF THE RAILS";
+  if (shark || heat >= 75) return "OFF THE RAILS";
   if (heat >= 38) return "HEATING UP";
   return "BUSINESS AS USUAL";
 }
@@ -62,10 +62,26 @@ export function applyInertia(state: MatchState, seats: { orders: Order[] }[]) {
 
 export function applyShark(state: MatchState, seats: { orders: Order[] }[]) {
   state.sharkJustOn = false;
-  if (state.shark) return;
-  const orders = seats.flatMap((s) => s.orders);
-  if (ridiculousCount(orders) < 1) return;
-  if ((state.heat ?? 18) < 68) return;
+  const heat = state.heat ?? 18;
+  if (heat >= 65) state.heatHighTurns = (state.heatHighTurns || 0) + 1;
+  else state.heatHighTurns = 0;
+  if (state.shark) {
+    if (heat < 50) {
+      state.shark = false;
+      emit(state, {
+        kind: "alert",
+        title: "THE ROOM EXHALES",
+        body: "Heat dropped under 50. The wild brakes come back on.",
+        nationIds: seats.map((s) => (s as { power?: PowerId }).power).filter(Boolean) as string[],
+        causes: [],
+        factors: [],
+        visibility: "public",
+        deltas: [],
+      });
+    }
+    return;
+  }
+  if (heat < 75 && !((heat >= 65) && (state.heatHighTurns || 0) >= 3)) return;
   state.shark = true;
   state.sharkJustOn = true;
   emit(state, {
@@ -90,7 +106,13 @@ export function applyBalanceFriction(state: MatchState) {
   const leader = ranked[0];
   const trailer = ranked[1];
   const gap = leader.score - trailer.score;
-  if (gap < 16) {
+  if (gap < 15) {
+    state.leadTurns = 0;
+    state.flashpoint = false;
+    return;
+  }
+  state.leadTurns = (state.leadTurns || 0) + 1;
+  if ((state.leadTurns || 0) < 2) {
     state.flashpoint = false;
     return;
   }

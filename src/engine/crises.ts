@@ -3,6 +3,7 @@ import { nextRng } from "./rng.ts";
 import { eraPack } from "./eras.ts";
 import { DOSSIERS } from "./dossiers.ts";
 import { OPEN_WORLD_DECK } from "./openworld.ts";
+import { pickPackCrisis } from "./content/packLoader.ts";
 
 // TODO(DELUXE-PASS-2): add the Bible's 12 multipolar global crisis cards word for word. Keep this working deck until that pass.
 
@@ -13,9 +14,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "A neutral supplier holds a critical input and knows it. Bid high, invent a substitute, or share the scarce crate.",
     source: "crisis",
     choices: [
-      { id: "bid", label: "Compete For Contract", hint: "-Treasury, +Industry" },
-      { id: "sub", label: "Finance Substitutes", hint: "Slower, safer" },
-      { id: "share", label: "Negotiate Shared Access", hint: "+Trust" },
+      { id: "bid", label: "Compete For Contract", hint: "Treasury -6, Industry +5, Trade -2" },
+      { id: "sub", label: "Finance Substitutes", hint: "Treasury -4, Industry +2, Import dependence -3" },
+      { id: "share", label: "Negotiate Shared Access", hint: "Trade +4, Legitimacy +2, Sovereignty -2" },
     ],
   },
   {
@@ -24,9 +25,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "Borrowing costs jump overnight. Cut spending, spend to look credible, or print a patch.",
     source: "crisis",
     choices: [
-      { id: "cut", label: "Spending Restraint", hint: "-Unrest risk later" },
-      { id: "invest", label: "Credible Investment", hint: "Spend to signal" },
-      { id: "liquid", label: "Emergency Liquidity", hint: "Currency patch" },
+      { id: "cut", label: "Spending Restraint", hint: "Debt -5, Unrest +3, Treasury +2" },
+      { id: "invest", label: "Credible Investment", hint: "Treasury -5, Currency +3, Industry +2" },
+      { id: "liquid", label: "Emergency Liquidity", hint: "Currency +4, Debt +4, Legitimacy -2" },
     ],
   },
   {
@@ -35,9 +36,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "A shipping hub stops and containers become sculpture. Reroute, pay the workers, or wait out the sculpture.",
     source: "crisis",
     choices: [
-      { id: "talk", label: "Negotiate", hint: "+Legitimacy" },
-      { id: "reroute", label: "Reroute Trade", hint: "-Efficiency" },
-      { id: "upgrade", label: "Fund Upgrades", hint: "-Treasury" },
+      { id: "talk", label: "Negotiate", hint: "Legitimacy +3, Trade +2, Treasury -2" },
+      { id: "reroute", label: "Reroute Trade", hint: "Trade -3, Treasury -3, Industry holds" },
+      { id: "upgrade", label: "Fund Upgrades", hint: "Treasury -6, Trade +4, Industry +2" },
     ],
   },
   {
@@ -79,9 +80,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "Investors fear tomorrow and speeches make it worse. Defend the money, buy partners, or ride the spiral.",
     source: "crisis",
     choices: [
-      { id: "rates", label: "Raise Rates", hint: "Defend the money" },
-      { id: "trade", label: "Emergency Trade Deals", hint: "Buy partners" },
-      { id: "retaliate", label: "Economic Restrictions", hint: "Hit back" },
+      { id: "rates", label: "Raise Rates", hint: "Currency +5, Industry -2" },
+      { id: "trade", label: "Emergency Trade Deals", hint: "Trade +4, Currency +2" },
+      { id: "retaliate", label: "Economic Restrictions", hint: "Sovereignty +3, Hostility +6" },
     ],
   },
   {
@@ -90,9 +91,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "The cold arrives with a bill and the grid starts bargaining. Spend, ration, or dare the blackout.",
     source: "crisis",
     choices: [
-      { id: "export", label: "Export Fuel", hint: "Cash, domestic anger" },
-      { id: "save", label: "Keep Reserves Home", hint: "Warmth first" },
-      { id: "eff", label: "Emergency Efficiency", hint: "Spend to waste less" },
+      { id: "export", label: "Export Fuel", hint: "Treasury +5, Energy -4, Unrest +3" },
+      { id: "save", label: "Keep Reserves Home", hint: "Energy +5, Trade -2" },
+      { id: "eff", label: "Emergency Efficiency", hint: "Treasury -4, Energy +3" },
     ],
   },
   {
@@ -101,9 +102,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "A technology pact has a sentence nobody meant. Renegotiate the clause, comply, or suspend the pact.",
     source: "crisis",
     choices: [
-      { id: "renego", label: "Renegotiate", hint: "Time" },
-      { id: "comply", label: "Comply", hint: "Trust" },
-      { id: "suspend", label: "Suspend", hint: "Leverage" },
+      { id: "renego", label: "Renegotiate", hint: "Trade +2, Intel +2, Time spent" },
+      { id: "comply", label: "Comply", hint: "Legitimacy +3, Compute -2" },
+      { id: "suspend", label: "Suspend", hint: "Sovereignty +4, Trade -3" },
     ],
   },
   {
@@ -112,9 +113,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "The ribbon is ready and the machines are not. Delay the ceremony, fake the output, or buy the missing line.",
     source: "crisis",
     choices: [
-      { id: "rescue", label: "Rescue It", hint: "-Treasury" },
-      { id: "restruct", label: "Restructure", hint: "Partial win" },
-      { id: "cancel", label: "Cancel", hint: "Credibility hit" },
+      { id: "rescue", label: "Rescue It", hint: "Treasury -6, Industry +5" },
+      { id: "restruct", label: "Restructure", hint: "Industry +2, Legitimacy -1" },
+      { id: "cancel", label: "Cancel", hint: "Legitimacy -4, Treasury +2" },
     ],
   },
   {
@@ -123,9 +124,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "A border post reports incoming fire. Cameras disagree. Capitals do not. Calm the street, hunt the source, or let the rumor run.",
     source: "crisis",
     choices: [
-      { id: "reinforce", label: "Reinforce", hint: "+Readiness, +Tension" },
-      { id: "observe", label: "Seek Observers", hint: "Cool it" },
-      { id: "hotline", label: "Open A Hotline", hint: "Talk" },
+      { id: "reinforce", label: "Reinforce", hint: "Readiness +4, Tension +5" },
+      { id: "observe", label: "Seek Observers", hint: "Intel +3, Tension -3" },
+      { id: "hotline", label: "Open A Hotline", hint: "Legitimacy +2, Tension -4" },
     ],
   },
   {
@@ -134,9 +135,9 @@ export const CRISIS_DECK: CrisisCard[] = [
     body: "A lab changes the price of the future overnight. Fund it, race it, or share the patent.",
     source: "crisis",
     choices: [
-      { id: "fund", label: "Fund It", hint: "Compute/energy path" },
-      { id: "steal", label: "Race It", hint: "Rivalry" },
-      { id: "share", label: "Share The Patent", hint: "Soft power" },
+      { id: "fund", label: "Fund It", hint: "Treasury -5, Compute +5" },
+      { id: "steal", label: "Race It", hint: "Intel +3, Compute +3, Legitimacy -3" },
+      { id: "share", label: "Share The Patent", hint: "Legitimacy +4, Trade +2" },
     ],
   },
 ];
@@ -319,11 +320,15 @@ function crisisScore(state: MatchState, card: CrisisCard): number {
 
 export function pickCrisis(state: MatchState): CrisisCard {
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
+    const packed = pickPackCrisis(state);
+    if (packed && nextRng(state) < 0.45) return cloneCrisis(packed);
     const deck = eraPack(state.era).crises;
     const fit = deck.filter((c) => eraFit(state, c));
     const pool = fit.length ? fit : deck;
     if (pool.length) return cloneCrisis(pool[Math.floor(nextRng(state) * pool.length)]);
   }
+  const packed = pickPackCrisis(state);
+  if (packed && nextRng(state) < 0.62) return cloneCrisis(packed);
   let pool = [...CRISIS_DECK];
   if (state.era === "modern") pool = pool.concat(WWIII_DECK);
   if (state.era === "openworld") {

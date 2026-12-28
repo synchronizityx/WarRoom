@@ -8,6 +8,11 @@ let musicBus: GainNode | null = null;
 let ambientOn = false;
 let ambientTimer: number | null = null;
 let delayNode: DelayNode | null = null;
+export type ScoreTrack = "auto" | 1 | 2 | 3 | 4 | 5;
+let scorePick: ScoreTrack = "auto";
+let scoreEra = "modern";
+let scoreHeat = 18;
+let scoreShark = false;
 
 export function isMuted() {
   return muted;
@@ -235,6 +240,64 @@ const AMBIENT_CHORDS = [
 ];
 let ambientStep = 0;
 
+export function setScorePick(next: ScoreTrack) {
+  scorePick = next;
+}
+
+export function scorePickNow() {
+  return scorePick;
+}
+
+export function setScoreContext(era: string, heat = 18, shark = false) {
+  scoreEra = era || "modern";
+  scoreHeat = heat;
+  scoreShark = !!shark;
+}
+
+function activeTrack(): 1 | 2 | 3 | 4 | 5 {
+  if (scorePick !== "auto") return scorePick;
+  if (scoreShark || scoreHeat >= 75) return 5;
+  if (scoreEra === "revwar") return 2;
+  if (scoreEra === "ww2") return 3;
+  if (scoreEra === "ufo1947") return 5;
+  if (scoreHeat >= 38) return 4;
+  return 1;
+}
+
+function playScoreTick(track: 1 | 2 | 3 | 4 | 5) {
+  if (track === 1) {
+    tone(55, 4.8, "sine", 0.018, 0, 0, musicBus);
+    tone(82, 0.18, "triangle", 0.012, 0, 1.6, musicBus);
+    tone(110, 0.12, "sine", 0.01, 0, 3.2, musicBus);
+    return;
+  }
+  if (track === 2) {
+    tone(392, 0.22, "sine", 0.016, 0, 0, musicBus);
+    tone(494, 0.18, "triangle", 0.012, 0, 0.28, musicBus);
+    tone(330, 0.2, "sine", 0.012, 0, 0.56, musicBus);
+    noise(0.08, 0.012, 0.9, 180);
+    return;
+  }
+  if (track === 3) {
+    tone(73, 0.42, "sawtooth", 0.014, 0, 0, musicBus);
+    tone(98, 0.38, "square", 0.01, 0, 0.46, musicBus);
+    tone(65, 0.5, "triangle", 0.016, 0, 0.92, musicBus);
+    return;
+  }
+  if (track === 4) {
+    tone(196, 1.6, "sine", 0.014, 0, 0, musicBus);
+    tone(233, 1.4, "triangle", 0.01, 0, 0.2, musicBus);
+    tone(147, 1.8, "sine", 0.012, 0, 0.4, musicBus);
+    tone(880, 0.04, "square", 0.006, 0, 2.1, musicBus);
+    return;
+  }
+  tone(110, 0.16, "sawtooth", 0.016, 40, 0, musicBus);
+  tone(165, 0.16, "sawtooth", 0.014, 40, 0.18, musicBus);
+  tone(220, 0.16, "sawtooth", 0.012, 40, 0.36, musicBus);
+  tone(55, 1.8, "sine", 0.02, 0, 0.1, musicBus);
+  if (scoreEra === "ufo1947") tone(640, 0.7, "sine", 0.01, 180, 0.8, musicBus);
+}
+
 export function startAmbient() {
   if (muted || ambientOn) return;
   try {
@@ -243,9 +306,9 @@ export function startAmbient() {
     ambientOn = true;
     const tick = () => {
       if (!ambientOn || muted) return;
-      padChord(AMBIENT_CHORDS[ambientStep % AMBIENT_CHORDS.length], 5.4);
+      playScoreTick(activeTrack());
       ambientStep += 1;
-      ambientTimer = window.setTimeout(tick, 4800);
+      ambientTimer = window.setTimeout(tick, 4200);
     };
     tick();
   } catch { ambientOn = false; }

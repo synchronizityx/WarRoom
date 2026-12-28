@@ -36,6 +36,7 @@ export function plantGrudge(state: MatchState, bullyId: PowerId, victim: Nation,
   if (!weaker(bully, victim)) return;
   mark(victim, TAG);
   mark(victim, "COMPROMISED");
+  victim.resentment = clamp((victim.resentment || 0) + 18);
   victim.lean[bullyId] = clamp((victim.lean[bullyId] || 40) - 6);
   bump(victim, "unrest", 4);
   const already = state.delayed.some((d) => d.eventId === `grudge:${victim.id}:${bullyId}`);

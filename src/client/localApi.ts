@@ -11,6 +11,7 @@ import {
   submitOrders,
   tradeMarket,
 } from "../engine/resolve.ts";
+import { lockDuel } from "../engine/policyDuel.ts";
 import type { Difficulty, EraId, MatchState, Mode, Order, PowerId } from "../engine/types.ts";
 import { submitWildcardVote } from "../engine/wildcards.ts";
 
@@ -160,6 +161,19 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
     if (!seat) fail("Bad token", 401);
     const result = resolveDossier(room.state, seat, String(body.cardId || ""), String(body.choiceId || ""));
     if (!result.ok) fail(result.error || "Dossier failed");
+    save();
+    const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+    return viewOf(room, you);
+  }
+
+  const duel = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/duel$/i);
+  if (duel && method === "POST") {
+    const room = rooms.get(duel[1].toUpperCase());
+    if (!room) fail("Room not found", 404);
+    const seat = seatFrom(room, token);
+    if (!seat) fail("Bad token", 401);
+    const result = lockDuel(room.state, seat, String(body.move || ""));
+    if (!result.ok) fail(result.error || "Duel failed");
     save();
     const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
     return viewOf(room, you);

@@ -234,7 +234,8 @@ export function publicDossiers(state: MatchState, you?: PowerId) {
       choices: card!.choices.map((c) => ({ ...c })),
       resolved: board.resolved.includes(card!.id),
     }));
-  return { unlocked, locked: Math.max(0, DOSSIERS.length - unlocked.length) };
+  const resolved = board.resolved.length;
+  return { unlocked, locked: Math.max(0, DOSSIERS.length - board.unlocked.length - resolved) };
 }
 
 function normalizeChoice(choiceId: string) {
@@ -352,6 +353,7 @@ export function applyDossierChoice(state: MatchState, power: PowerId, cardId: st
   if (!state.dossierBoard!.resolved.includes(cardId)) state.dossierBoard!.resolved.push(cardId);
   state.dossierBoard!.unlocked = state.dossierBoard!.unlocked.filter((id) => id !== cardId);
   state.lastDossierDelta = deltas;
+  state.lastDossierActor = power;
 }
 
 export function resolveDossier(state: MatchState, playerId: string, cardId: string, choiceId: string): { ok: boolean; error?: string } {

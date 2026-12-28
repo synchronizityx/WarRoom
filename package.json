@@ -9,6 +9,7 @@
     "build:offline": "vite build --mode offline",
     "pack:offline": "node scripts/pack-offline.mjs",
     "start": "tsx src/server/index.ts",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "map": "node scripts/build-map.mjs"

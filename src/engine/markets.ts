@@ -151,25 +151,29 @@ export function tickMarkets(state: MatchState) {
 export function applyMarketOrder(state: MatchState, power: PowerId, order: { type: string; choiceId?: string; target?: string }) {
   stampMarkets(state);
   const self = state.nations[power];
-  if (!self) return { ok: false as const, bust: false };
+  if (!self) return { ok: false as const, bust: false, error: "Unknown desk." };
   if (order.type === "arb") {
     const [kind, good] = String(order.choiceId || "").split(":") as [string, CommodityId];
     const spec = COMMODITIES.find((c) => c.id === good);
-    if (!spec) return { ok: false as const, bust: false };
+    if (!spec) return { ok: false as const, bust: false, error: "Unknown lot." };
     const price = state.market!.prices[good];
     const held = state.market!.held[power] || emptyHeld();
     if (kind === "buy") {
       const cost = buyCost(price);
-      if (self.gold < cost) return { ok: false as const, bust: false };
+      if (self.gold < cost) return { ok: false as const, bust: false, error: "Not enough gold for that lot." };
       bump(self, "gold", -cost);
       held[good] = (held[good] || 0) + 1;
       bump(self, spec.field, spec.field === "gold" ? 2 : 4);
     } else if (kind === "sell") {
-      if ((held[good] || 0) < 1 && (self[spec.field] as number) < 8) return { ok: false as const, bust: false };
+      if ((held[good] || 0) < 1) return { ok: false as const, bust: false, error: `You hold no lots of ${spec.label} to sell.` };
       held[good] = Math.max(0, (held[good] || 0) - 1);
       bump(self, spec.field, spec.field === "gold" ? -1 : -3);
       bump(self, "gold", sellGain(price));
     } else if (kind === "shadow") {
+      const used = state.market!.shadowUsed?.[power];
+      const count = used && used.turn === state.turn ? used.count : 0;
+      if (count >= 2) return { ok: false as const, bust: false, error: "Shadow routes are tapped out this turn." };
+      state.market!.shadowUsed = { ...(state.market!.shadowUsed || {}), [power]: { turn: state.turn, count: count + 1 } };
       const bust = nextRng(state) < SHADOW_BUST_CHANCE;
       if (bust) {
         bump(self, "legitimacy", -6);
@@ -200,14 +204,14 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
         deltas: [],
       });
     } else {
-      return { ok: false as const, bust: false };
+      return { ok: false as const, bust: false, error: "The desk refused that lot." };
     }
     state.market!.held[power] = held;
     return { ok: true as const, bust: false };
   }
   if (order.type === "counter") {
     const counter = COUNTERS.find((c) => c.id === order.choiceId);
-    if (!counter) return { ok: false as const, bust: false };
+    if (!counter) return { ok: false as const, bust: false, error: "Unknown counter." };
     const targetId = (order.target || power) as NationId;
     const bag = state.market!.infection[targetId] || {};
     bag[counter.hits] = Math.max(0, (bag[counter.hits] || 0) - 1);
@@ -228,7 +232,7 @@ export function applyMarketOrder(state: MatchState, power: PowerId, order: { typ
     });
     return { ok: true as const, bust: false };
   }
-  return { ok: false as const, bust: false };
+  return { ok: false as const, bust: false, error: "The desk refused that lot." };
 }
 
 export function tradeMarket(state: MatchState, playerId: string, choiceId: string): { ok: boolean; error?: string; bust?: boolean } {
@@ -236,7 +240,7 @@ export function tradeMarket(state: MatchState, playerId: string, choiceId: strin
   const seat = state.players.find((p) => p.id === playerId);
   if (!seat) return { ok: false, error: "Unknown player" };
   const result = applyMarketOrder(state, seat.power, { type: "arb", choiceId });
-  if (!result.ok) return { ok: false, error: "The desk refused that lot." };
+  if (!result.ok) return { ok: false, error: result.error || "The desk refused that lot." };
   return { ok: true, bust: result.bust };
 }
 

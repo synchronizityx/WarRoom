@@ -165,20 +165,18 @@ export function committedCount(pool: number, commit: CommitSize): number {
 }
 
 export function fogCount(value: number, intel: number): number {
-  if (intel >= 70) return Math.round(value);
-  const band = intel >= 45 ? 8 : 16;
+  const band = intel >= 70 ? 4 : intel >= 45 ? 8 : 16;
   return Math.max(0, Math.round(value / band) * band);
 }
 
 export function fogRange(value: number, intel: number): string {
-  if (intel >= 70) return String(Math.round(value));
   const mid = fogCount(value, intel);
-  const band = intel >= 45 ? 8 : 16;
+  const band = intel >= 70 ? 4 : intel >= 45 ? 8 : 16;
   return `${Math.max(0, mid - band)}-${mid + band}`;
 }
 
 export function fogNationUnits(n: Nation, intel: number, own: boolean): Nation {
-  if (own || intel >= 70) return n;
+  if (own) return n;
   return {
     ...n,
     troops: fogCount(n.troops || 0, intel),
@@ -187,6 +185,10 @@ export function fogNationUnits(n: Nation, intel: number, own: boolean): Nation {
     air: fogCount(n.air || 0, intel),
     drones: fogCount(n.drones || 0, intel),
     missiles: fogCount(n.missiles || 0, intel),
+    reserves: fogCount(n.reserves || 0, intel),
+    gold: fogCount(n.gold || 0, intel),
+    hidden: [],
+    buildQueue: [],
     intelFog: true,
   } as Nation;
 }
@@ -200,7 +202,7 @@ export function chipsFor(n: Nation, era: EraId | string | undefined, opts?: { in
     const snap = n.unitSnap?.[field];
     const delta = own && snap != null ? Math.round(raw - snap) : undefined;
     const queued = own ? queuedDelta(n, field) : 0;
-    const display = own || intel >= 70 ? String(Math.round(raw)) : fogRange(raw, intel);
+    const display = own ? String(Math.round(raw)) : fogRange(raw, intel);
     return { field, key: field, label: unitLabel(era, field), value: raw, display, delta, queued };
   });
 }

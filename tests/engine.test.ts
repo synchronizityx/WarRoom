@@ -82,7 +82,7 @@ describe("WarRoom engine", () => {
   });
 
   it("loads 20 campaigns and applies a preset", () => {
-    expect(CAMPAIGNS).toHaveLength(20);
+    expect(CAMPAIGNS).toHaveLength(29);
     const s = createMatch({
       mode: "campaign",
       campaignId: "dollar-trap",
@@ -334,6 +334,9 @@ describe("WarRoom engine", () => {
     s.nations.prc.legitimacy = 26;
     const beforeTrailer = s.nations.irl.lean.prc || 40;
     const beforeLeader = s.nations.irl.lean.usa || 40;
+    expect(submitOrders(s, "p1", [{ type: "invest", target: "usa" }]).ok).toBe(true);
+    expect(s.nations.irl.lean.prc).toBe(beforeTrailer);
+    s.crisis = null;
     expect(submitOrders(s, "p1", [{ type: "invest", target: "usa" }]).ok).toBe(true);
     expect(s.nations.irl.lean.prc).toBeGreaterThan(beforeTrailer);
     expect(s.nations.irl.lean.usa).toBeLessThan(beforeLeader);

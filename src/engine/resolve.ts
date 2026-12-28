@@ -34,6 +34,12 @@ import { applyRegimeOrder, GOV_TYPES, stampGovernments, tickRegime } from "./gov
 import { applyMarketOrder, publicMarket, stampMarkets, tickMarkets, tradeMarket } from "./markets.ts";
 import { forceWildcard, maybeTimeoutWildcard, spawnWildcardAfterTurn, tickWildcard, wildcardWaiting } from "./wildcards.ts";
 import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
+import { mapPackField, packEffectsFor, tickerLine } from "./content/packLoader.ts";
+import { applyHarvestChoice, harvestCrisis, harvestEnding, stampHarvest } from "./southernHarvest.ts";
+import { tradeCampaignCrisis, tradeTicker } from "./longNegotiation.ts";
+import { ambientIncident } from "./antarctic.ts";
+import { dmHeadline } from "./dmArchitect.ts";
+import { maybeOpenDuel, publicDuel } from "./policyDuel.ts";
 import { buildHeadlines } from "./headlines.ts";
 import type {
   BattleReport,
@@ -65,7 +71,7 @@ export function createMatch(opts: {
   seed?: number;
   govSwitch?: boolean;
 }): MatchState {
-  const era = eraPack(opts.era || (opts.campaignId ? "modern" : "modern"));
+  const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
   const playerPower = boardPreview[opts.playerPower] ? opts.playerPower : era.defaultPlayer;
   let opponentPower = opts.opponentPower;
@@ -139,6 +145,9 @@ export function createMatch(opts: {
     usWildcardFired: 0,
     lastUsWildcardTurn: -99,
     dossierBoard: { unlocked: [], resolved: [] },
+    schema: MATCH_SCHEMA,
+    heatHighTurns: 0,
+    leadTurns: 0,
   };
   applyEraOpening(state, era);
   stampMarkets(state);
@@ -147,7 +156,17 @@ export function createMatch(opts: {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
   }
-  state.crisis = cloneCrisis(pickCrisis(state));
+  const openingCrisis = cloneCrisis(pickCrisis(state));
+  state.crisis = state.turn <= 1 ? null : openingCrisis;
+  if (opts.campaignId === "southern-harvest") {
+    state.maxTurns = 18;
+    stampHarvest(state);
+    state.crisis = harvestCrisis(1);
+  }
+  if (opts.campaignId?.startsWith("CA-TRADE-")) {
+    state.maxTurns = 18;
+    state.crisis = tradeCampaignCrisis(opts.campaignId, 1);
+  }
   emit(state, {
     kind: "open",
     title: "Match Open",
@@ -557,6 +576,112 @@ function applyUsPolicy(state: MatchState, power: PowerId, cardId: string, choice
   });
 }
 
+function applyLegacyCrisis(state: MatchState, power: PowerId, cardId: string, choiceId: string, cause: string) {
+  const self = state.nations[power];
+  if (!self) return;
+  const bumpSelf = (field: keyof Nation, d: number, title: string) => applyDelta(state, self, field, d, cause, title, choiceId);
+  if (cardId === "refinery") {
+    if (choiceId === "bid") { bumpSelf("treasury", -6, "REFINERY BID"); bumpSelf("industry", 5, "FEEDSTOCK LANDS"); bumpSelf("trade", -2, "PRICE OF ACCESS"); }
+    if (choiceId === "sub") { bumpSelf("treasury", -4, "SUBSTITUTE LINE"); bumpSelf("industry", 2, "SLOWER YIELD"); bumpSelf("importDep", -3, "LESS IMPORTED FEED"); }
+    if (choiceId === "share") { bumpSelf("trade", 4, "SHARED CRATE"); bumpSelf("legitimacy", 2, "ACCESS DEAL"); bumpSelf("sovereignty", -2, "SHARED LEVER"); }
+  }
+  if (cardId === "bond") {
+    if (choiceId === "cut") { bumpSelf("debt", -5, "SPENDING RESTRAINT"); bumpSelf("unrest", 3, "CUTS BITE"); bumpSelf("treasury", 2, "CASH KEPT"); }
+    if (choiceId === "invest") { bumpSelf("treasury", -5, "CREDIBLE SPEND"); bumpSelf("currency", 3, "DESKS NOTICE"); bumpSelf("industry", 2, "SIGNAL PROJECT"); }
+    if (choiceId === "liquid") { bumpSelf("currency", 4, "LIQUIDITY PATCH"); bumpSelf("debt", 4, "NEW PAPER"); bumpSelf("legitimacy", -2, "CONFIDENCE WOBBLE"); }
+  }
+  if (cardId === "port") {
+    if (choiceId === "talk") { bumpSelf("legitimacy", 3, "DOCK TALKS"); bumpSelf("trade", 2, "CRANES MOVE"); bumpSelf("treasury", -2, "WAGE BILL"); }
+    if (choiceId === "reroute") { bumpSelf("trade", -3, "LONGER LANES"); bumpSelf("treasury", -3, "FREIGHT BILL"); }
+    if (choiceId === "upgrade") { bumpSelf("treasury", -6, "PORT WORKS"); bumpSelf("trade", 4, "THROUGHPUT"); bumpSelf("industry", 2, "YARD JOBS"); }
+  }
+  if (cardId === "coalition") {
+    if (choiceId === "back") { bumpSelf("cohesion", 4, "BACKED DEAL"); bumpSelf("trade", 2, "ALLIED LANES"); }
+    if (choiceId === "neutral") { bumpSelf("sovereignty", 3, "STAYED OUT"); bumpSelf("legitimacy", -1, "QUIET SEAT"); }
+    if (choiceId === "narrow") { bumpSelf("sovereignty", 2, "NARROW TREATY"); bumpSelf("trade", -2, "LESS AMBITION"); }
+  }
+  if (cardId === "chips") {
+    if (choiceId === "alloc") { bumpSelf("chips", 5, "ALLOCATED WAFERS"); bumpSelf("industry", 2, "PICKED WINNERS"); bumpSelf("legitimacy", -2, "LOSING FIRMS"); }
+    if (choiceId === "sub") { bumpSelf("treasury", -5, "SUBSTITUTE FABS"); bumpSelf("compute", 3, "HOME TOOLS"); }
+    if (choiceId === "share") { bumpSelf("chips", 2, "SHARED LOT"); bumpSelf("trade", 3, "STRANGE PEACE"); state.tension = clamp(state.tension - 4); }
+  }
+  if (cardId === "summit") {
+    if (choiceId === "mediate") { bumpSelf("legitimacy", 4, "HELD THE COATS"); state.tension = clamp(state.tension - 6); }
+    if (choiceId === "stall") { bumpSelf("intel", 3, "KEPT OPTIONS"); bumpSelf("trade", 1, "WAITED"); }
+    if (choiceId === "arm") { bumpSelf("gold", 6, "SOLD BOTH SIDES"); bumpSelf("legitimacy", -4, "UGLY PROFIT"); state.tension = clamp(state.tension + 5); }
+  }
+  if (cardId === "currency") {
+    if (choiceId === "rates") { bumpSelf("currency", 5, "RATES DEFEND"); bumpSelf("industry", -2, "CREDIT TIGHTENS"); }
+    if (choiceId === "trade") { bumpSelf("trade", 4, "PARTNER DEALS"); bumpSelf("currency", 2, "INFLOWS"); }
+    if (choiceId === "retaliate") { bumpSelf("sovereignty", 3, "HIT BACK"); state.hostility = clamp(state.hostility + 6); }
+  }
+  if (cardId === "winter") {
+    if (choiceId === "export") { bumpSelf("treasury", 5, "FUEL SALES"); bumpSelf("energy", -4, "HOME COLD"); bumpSelf("unrest", 3, "DOMESTIC ANGER"); }
+    if (choiceId === "save") { bumpSelf("energy", 5, "RESERVES HOME"); bumpSelf("trade", -2, "EXPORTS WAIT"); }
+    if (choiceId === "eff") { bumpSelf("treasury", -4, "EFFICIENCY DRIVE"); bumpSelf("energy", 3, "WASTE CUT"); }
+  }
+  if (cardId === "loophole") {
+    if (choiceId === "renego") { bumpSelf("trade", 2, "CLAUSE REOPENED"); bumpSelf("intel", 2, "LAWYERS WORK"); }
+    if (choiceId === "comply") { bumpSelf("legitimacy", 3, "PACT HELD"); bumpSelf("compute", -2, "TOOLS WAIT"); }
+    if (choiceId === "suspend") { bumpSelf("sovereignty", 4, "PACT SUSPENDED"); bumpSelf("trade", -3, "PARTNERS COOL"); }
+  }
+  if (cardId === "factory") {
+    if (choiceId === "rescue") { bumpSelf("treasury", -6, "FACTORY RESCUE"); bumpSelf("industry", 5, "LINE OPENS"); }
+    if (choiceId === "restruct") { bumpSelf("industry", 2, "PARTIAL WIN"); bumpSelf("legitimacy", -1, "HALF A RIBBON"); }
+    if (choiceId === "cancel") { bumpSelf("legitimacy", -4, "CEREMONY CANCELLED"); bumpSelf("treasury", 2, "CASH KEPT"); }
+  }
+  if (cardId === "border") {
+    if (choiceId === "reinforce") { bumpSelf("readiness", 4, "POST REINFORCED"); state.tension = clamp(state.tension + 5); }
+    if (choiceId === "observe") { bumpSelf("intel", 3, "OBSERVERS IN"); state.tension = clamp(state.tension - 3); }
+    if (choiceId === "hotline") { bumpSelf("legitimacy", 2, "HOTLINE OPEN"); state.tension = clamp(state.tension - 4); }
+  }
+  if (cardId === "breakthrough") {
+    if (choiceId === "fund") { bumpSelf("treasury", -5, "LAB FUNDED"); bumpSelf("compute", 5, "BREAKTHROUGH PATH"); }
+    if (choiceId === "steal") { bumpSelf("intel", 3, "RACED IT"); bumpSelf("compute", 3, "FAST COPY"); bumpSelf("legitimacy", -3, "PARTNER DISTRUST"); }
+    if (choiceId === "share") { bumpSelf("legitimacy", 4, "PATENT SHARED"); bumpSelf("trade", 2, "SOFT POWER"); }
+  }
+  if (cardId === "taiwan-strait") {
+    if (choiceId === "escort") { bumpSelf("navy", -3, "ESCORTS OUT"); bumpSelf("trade", 3, "LANE HOLDS"); state.tension = clamp(state.tension + 5); }
+    if (choiceId === "talk") { bumpSelf("legitimacy", 3, "PAUSE PRESSED"); bumpSelf("intel", 2, "HOTLINE USED"); state.tension = clamp(state.tension - 3); }
+    if (choiceId === "reroute") { bumpSelf("trade", -3, "LONGER WATER"); bumpSelf("treasury", -3, "DELAY BILL"); bumpSelf("chips", -2, "FAB LAG"); }
+  }
+  if (cardId === "black-sea-grain") {
+    if (choiceId === "reopen") { bumpSelf("navy", -2, "CORRIDOR ESCORT"); bumpSelf("food", 4, "CARGO MOVES"); state.tension = clamp(state.tension + 4); }
+    if (choiceId === "buy") { bumpSelf("treasury", -5, "REPLACEMENT CARGO"); bumpSelf("food", 3, "SHELVES STEADY"); }
+    if (choiceId === "leverage") { bumpSelf("food", -3, "SHORTAGE HELD"); bumpSelf("sovereignty", 3, "PRESSURE KEPT"); bumpSelf("legitimacy", -3, "HUNGER HEADLINE"); }
+  }
+  if (cardId === "arctic-cable") {
+    if (choiceId === "repair") { bumpSelf("navy", -2, "REPAIR GUARD"); bumpSelf("compute", 3, "LINE RESTORED"); bumpSelf("intel", 2, "FEEDS BACK"); }
+    if (choiceId === "blame") { bumpSelf("intel", 2, "PUBLIC CASE"); bumpSelf("legitimacy", -2, "THIN PROOF"); state.tension = clamp(state.tension + 6); }
+    if (choiceId === "quiet") { bumpSelf("compute", 1, "SLOW PATCH"); bumpSelf("intel", 1, "QUIET WORK"); bumpSelf("trade", -1, "BANK LAG"); }
+  }
+  if (cardId === "gulf-tanker") {
+    if (choiceId === "escort") { bumpSelf("navy", -3, "STRAIT ESCORTS"); bumpSelf("oil", 3, "SAILINGS RESUME"); state.tension = clamp(state.tension + 4); }
+    if (choiceId === "swap") { bumpSelf("treasury", -3, "FACE PAID"); bumpSelf("oil", 2, "CARGO RELEASED"); bumpSelf("legitimacy", 2, "QUIET DEAL"); }
+    if (choiceId === "answer") { bumpSelf("oil", -2, "LANE MEANER"); bumpSelf("sovereignty", 3, "TIT FOR TAT"); state.hostility = clamp(state.hostility + 6); }
+  }
+  if (cardId === "korea-alert") {
+    if (choiceId === "reinforce") { bumpSelf("readiness", 4, "LINE REINFORCED"); bumpSelf("army", 2, "POSTURE UP"); state.tension = clamp(state.tension + 4); }
+    if (choiceId === "hotline") { bumpSelf("legitimacy", 2, "HOTLINE OPEN"); bumpSelf("intel", 2, "HOUR COOLED"); state.tension = clamp(state.tension - 4); }
+    if (choiceId === "match") { bumpSelf("readiness", 3, "POSTURE MATCHED"); state.tension = clamp(state.tension + 6); bumpSelf("unrest", 2, "ACCIDENT RISK"); }
+  }
+  if (cardId === "nato-consult") {
+    if (choiceId === "lead") { bumpSelf("cohesion", 4, "JOINT LINE LED"); bumpSelf("legitimacy", 2, "PODIUM TAKEN"); state.tension = clamp(state.tension + 2); }
+    if (choiceId === "facts") { bumpSelf("intel", 3, "FACTS FIRST"); bumpSelf("cohesion", -2, "PARTNERS WAIT"); }
+    if (choiceId === "dry") { bumpSelf("sovereignty", 3, "POWDER KEPT"); bumpSelf("cohesion", -3, "TRUST SLIPS"); }
+  }
+  if (cardId === "sahel-base") {
+    if (choiceId === "leave") { bumpSelf("legitimacy", 4, "LEFT CLEAN"); bumpSelf("air", -3, "RUNWAY LOST"); bumpSelf("intel", -2, "WATCH THINNED"); }
+    if (choiceId === "lease") { bumpSelf("treasury", -4, "LEASE PAID"); bumpSelf("air", 1, "THIN FOOTPRINT"); bumpSelf("intel", 1, "FIELD KEPT"); }
+    if (choiceId === "stay") { bumpSelf("air", 2, "RUNWAY HELD"); bumpSelf("legitimacy", -4, "EVICTION DARED"); bumpSelf("unrest", 2, "STREET HEAT"); }
+  }
+  if (cardId === "tool-embargo") {
+    if (choiceId === "comply") { bumpSelf("chips", -3, "LAG ABSORBED"); bumpSelf("cohesion", 3, "ALLIANCE DISCIPLINE"); bumpSelf("industry", -2, "FAB WAIT"); }
+    if (choiceId === "narrow") { bumpSelf("chips", 1, "NARROW LICENSE"); bumpSelf("techDep", 2, "LOOPHOLE RISK"); bumpSelf("trade", 1, "SOME TOOLS MOVE"); }
+    if (choiceId === "race") { bumpSelf("treasury", -6, "SUBSTITUTE RACE"); bumpSelf("compute", 3, "HOME TOOLS"); bumpSelf("chips", -1, "YIELD LATER"); }
+  }
+}
+
 function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choiceId: string, cause: string) {
   const self = state.nations[power];
   const choice = card.choices.find((c) => c.id === choiceId) || card.choices[0];
@@ -586,6 +711,39 @@ function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choice
     });
     return;
   }
+  if (card.id.startsWith("harvest-")) {
+    applyHarvestChoice(state, choiceId);
+    return;
+  }
+  if (card.id.startsWith("ambient-")) {
+    if (choiceId !== "waveoff") {
+      applyDelta(state, self, "intel", 1, cause, card.title, choice.label);
+    }
+    state.ambientIncident = null;
+    return;
+  }
+  const packFx = packEffectsFor(choiceId, card);
+  if (packFx) {
+    for (const [key, value] of Object.entries(packFx)) {
+      if (key === "heat") {
+        state.heat = clamp((state.heat ?? 18) + value);
+        continue;
+      }
+      const field = mapPackField(key) as keyof Nation;
+      if (typeof self[field] === "number") applyDelta(state, self, field, value, cause, card.title, choice.outcome || choice.label);
+    }
+    emit(state, {
+      kind: "choice",
+      title: card.title,
+      body: choice.outcome || `${self.short} chose: ${choice.label}`,
+      nationIds: [power],
+      causes: cause ? [cause] : [],
+      factors: [factor(choice.hint, 0, "direct")],
+      visibility: "public",
+      deltas: [],
+    });
+    return;
+  }
   const good = choiceId === card.choices[0].id;
   const mid = choiceId === card.choices[1]?.id;
   if (good) {
@@ -602,6 +760,7 @@ function applyChoice(state: MatchState, power: PowerId, card: CrisisCard, choice
     if (choiceId === "rates" || choiceId === "hike") applyDelta(state, self, "currency", 5, cause, "Rates answer the spiral", choice.hint);
     if (choiceId === "retaliate" || choiceId === "blame") state.hostility = clamp(state.hostility + 8);
   }
+  applyLegacyCrisis(state, power, card.id, choiceId, cause);
   applyEraChoice(state, power, card.id, choiceId, cause);
   applyScenarioChoice(state, power, card.id, choiceId, cause);
   applyOpenWorldChoice(state, power, card.id, choiceId);
@@ -1192,7 +1351,13 @@ export function resolveTurn(state: MatchState) {
     applyDelta(state, n, field, delta, "", `${n.short} ${label} ARRIVE`, "The yard delivers what last turn paid for.");
   });
   const cause = state.log[state.log.length - 1]?.id || "";
-  const seats = state.players.map((p) => ({ power: p.power, orders: [...(state.pending[p.id] || [])] }));
+  const seats = state.players.map((p) => ({
+    power: p.power,
+    orders: [...(state.pending[p.id] || [])].map((o) => ({
+      ...o,
+      label: o.label || (o.type === "choice" && state.crisis ? state.crisis.choices.find((c) => c.id === o.choiceId)?.label : undefined) || o.type.toUpperCase(),
+    })),
+  }));
   state.lastOrders = seats;
   for (const p of state.players) {
     const orders = state.pending[p.id] || [];
@@ -1225,6 +1390,28 @@ export function resolveTurn(state: MatchState) {
   const actor = state.players[0].power;
   state.crisis = cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state));
   state.turn += 1;
+  if (state.campaignId === "southern-harvest") {
+    if (state.turn === 7 && (state.harvest?.infrastructure || 0) >= 48) {
+      state.harvest!.exports = Math.max(0, Math.min(100, state.harvest!.exports + 3));
+      state.harvest!.treasury = Math.max(0, Math.min(100, state.harvest!.treasury + 2));
+    }
+    state.crisis = state.turn <= 18 ? harvestCrisis(state.turn) : null;
+    const tick = harvestCrisis(Math.min(18, state.turn))?.body;
+    if (tick) state.headlines = [tick, ...state.headlines].slice(0, 3);
+    if (state.turn > 18) {
+      const ending = harvestEnding(state);
+      state.winner = { power: state.players[0].power, kind: "harvest", text: ending };
+    }
+  }
+  if (state.campaignId?.startsWith("CA-TRADE-")) {
+    state.crisis = state.turn <= 18 ? tradeCampaignCrisis(state.campaignId, state.turn) : null;
+    const tick = tradeTicker(state.campaignId, state.turn);
+    if (tick) state.headlines = [tick, ...state.headlines].slice(0, 3);
+  }
+  maybeOpenDuel(state);
+  state.ambientIncident = ambientIncident(state.turn, state.seed);
+  const directed = dmHeadline(state.dmMode, state.turn);
+  if (directed) state.headlines = [directed, ...state.headlines].slice(0, 3);
   maybeTimeoutWildcard(state);
   spawnWildcardAfterTurn(state);
   state.pending = { p1: null, p2: null };
@@ -1237,6 +1424,7 @@ export function resolveTurn(state: MatchState) {
 }
 
 export function publicView(state: MatchState, code: string, you?: PowerId, extra?: { rivalJoined?: boolean }): PublicMatch {
+  migrateMatch(state);
   const waitingOn = state.players.filter((p) => !state.submitted[p.id]).map((p) => p.power);
   return {
     id: state.id,
@@ -1254,12 +1442,13 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     powerChoices: eraPack(state.era).powers.map((p) => ({ id: p.id, name: p.name })),
     nations: Object.values(state.nations).map((n) => {
       const intel = you ? state.nations[you]?.intel || 0 : 0;
-      const copy = { ...n, hidden: intel >= 75 ? n.hidden : [], buildQueue: n.id === you ? [...(n.buildQueue || [])] : [] };
-      return fogNationUnits(copy, intel, !you || n.id === you);
+      const own = !!you && n.id === you;
+      const copy = { ...n, hidden: own && intel >= 75 ? n.hidden : [], buildQueue: own ? [...(n.buildQueue || [])] : [] };
+      return fogNationUnits(copy, intel, own);
     }),
     headlines: state.headlines,
     bulletin: state.bulletin,
-    crisis: state.crisis,
+    crisis: state.crisis ? { ...state.crisis, choices: state.crisis.choices.map((c) => ({ id: c.id, label: c.label, hint: c.hint })) } : null,
     battle: state.battle,
     winner: state.winner,
     phase: state.phase,
@@ -1280,24 +1469,51 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     wildcard: state.wildcard ? { id: state.wildcard.id, title: state.wildcard.title, body: state.wildcard.body } : null,
     myWildcardVote: you ? state.wildcardVotes?.[state.players.find((p) => p.power === you)?.id || ""] || null : null,
     wildcardWaiting: wildcardWaiting(state, you ? state.players.find((p) => p.power === you)?.id : undefined),
-    lastWildcardReveal: state.lastWildcardReveal,
+    lastWildcardReveal: you ? state.lastWildcardReveal : undefined,
     dossiers: publicDossiers(state, you),
-    lastDossierDelta: state.lastDossierDelta,
-    market: publicMarket(state, you),
+    lastDossierDelta: you && state.lastDossierActor === you ? state.lastDossierDelta : undefined,
+    market: you ? publicMarket(state, you) : null,
     govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
     resentment: resentmentLine(state, you),
-    chatter: chatterLine({ tension: state.tension, mood: worldMood(state.heat ?? 18, state.shark), turn: state.turn, shark: !!state.shark }),
+    chatter: tickerLine(state, state.tickerChannel || "mixed") || chatterLine({ tension: state.tension, mood: worldMood(state.heat ?? 18, state.shark), turn: state.turn, shark: !!state.shark }),
     tracks: you && state.nations[you]
       ? victoryTracks(state.nations[you], state.nations[state.players.find((p) => p.power !== you)?.power || ""] || null, state.tension)
       : undefined,
+    harvest: state.harvest,
+    policyDuel: publicDuel(state, you),
+    ambientIncident: you ? state.ambientIncident : null,
+    dmMode: state.dmMode,
   };
 }
 
 function resentmentLine(state: MatchState, you?: PowerId) {
   if (!you) return null;
-  const hit = state.delayed.find((d) => d.eventId.startsWith(`grudge:${you}:`) || (d.apply === "grudge" && d.nationId === you));
+  const hit = state.delayed.find((d) => {
+    if (d.apply !== "grudge" && !d.eventId.startsWith("grudge:")) return false;
+    const parts = d.eventId.split(":");
+    return parts[0] === "grudge" && parts[2] === you;
+  });
   if (!hit) return null;
-  return "A nation is smiling in public. A delayed file is already open on you.";
+  const victim = state.nations[hit.nationId];
+  const heat = Math.max(0, Math.min(100, Math.round(victim?.resentment || 0)));
+  const band = heat >= 67 ? "boiling" : heat >= 34 ? "hardening" : "simmering";
+  return `A delayed file is already open. ${victim?.short || "A capital"} is ${band} after your pressure.`;
+}
+
+export const MATCH_SCHEMA = 2;
+
+export function migrateMatch(state: MatchState): MatchState {
+  if (!state) return state;
+  stampGovernments(state.nations, state.era);
+  for (const n of Object.values(state.nations || {})) {
+    if (n.resentment == null || !Number.isFinite(n.resentment)) n.resentment = 0;
+    n.resentment = Math.max(0, Math.min(100, n.resentment));
+  }
+  if (state.heatHighTurns == null) state.heatHighTurns = 0;
+  if (state.leadTurns == null) state.leadTurns = 0;
+  if (state.packSeen == null) state.packSeen = [];
+  state.schema = MATCH_SCHEMA;
+  return state;
 }
 
 export function forceCard(state: MatchState, id: string): boolean {

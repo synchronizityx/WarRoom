@@ -1,0 +1,54 @@
+import type { ContentPack, PackEvent, TickerBlurb } from "../types.ts";
+import externalPack01 from "./externalPack01.json";
+import externalPack02 from "./externalPack02.json";
+import coldWarPack03 from "./coldWarPack03.json";
+import externalPack04 from "./externalPack04.json";
+import externalPack05 from "./externalPack05.json";
+import externalPack06 from "./externalPack06.json";
+import externalPack07 from "./externalPack07.json";
+import externalPack08 from "./externalPack08.json";
+import externalPack09 from "./externalPack09.json";
+import externalPack10 from "./externalPack10.json";
+import wildlifePack11 from "./wildlifePack11.json";
+import normalPack12 from "./normalPack12.json";
+import pipelinePack13 from "./pipelinePack13.json";
+import strongCanadaPack14 from "./strongCanadaPack14.json";
+import comebackPack15Cards from "./comebackPack15Cards.json";
+import southernHarvestCard from "./southernHarvestCard.json";
+import tickerBlurbs from "./tickerBlurbs.json";
+
+function asPack(id: string, events: PackEvent[], eras: string[] = ["modern", "openworld"]): ContentPack {
+  return { id, version: 1, eras, events };
+}
+
+const canada = strongCanadaPack14 as { scenarios: PackEvent[]; newsBlurbs: TickerBlurb[]; fictionalNewsNotice?: string };
+
+export const PACKS: readonly ContentPack[] = [
+  asPack("externalPack01", externalPack01 as PackEvent[]),
+  asPack("externalPack02", externalPack02 as PackEvent[]),
+  asPack("coldWarPack03", coldWarPack03 as PackEvent[], ["coldwar", "modern", "openworld"]),
+  asPack("externalPack04", externalPack04 as PackEvent[]),
+  asPack("externalPack05", externalPack05 as PackEvent[]),
+  asPack("externalPack06", externalPack06 as PackEvent[]),
+  asPack("externalPack07", externalPack07 as PackEvent[]),
+  asPack("externalPack08", externalPack08 as PackEvent[]),
+  asPack("externalPack09", externalPack09 as PackEvent[]),
+  asPack("externalPack10", externalPack10 as PackEvent[]),
+  asPack("wildlifePack11", wildlifePack11 as PackEvent[]),
+  asPack("normalPack12", normalPack12 as PackEvent[]),
+  asPack("pipelinePack13", pipelinePack13 as PackEvent[]),
+  asPack("strongCanadaPack14", canada.scenarios, ["modern", "openworld", "ww2", "revwar", "coldwar"]),
+  asPack("comebackPack15", comebackPack15Cards as PackEvent[], ["openworld"]),
+  asPack("southernHarvestCard", southernHarvestCard as PackEvent[], ["openworld"]),
+];
+
+export const TICKER_BLURBS: readonly TickerBlurb[] = [
+  ...(tickerBlurbs as TickerBlurb[]),
+  ...(canada.newsBlurbs || []).map((row) => ({
+    ...row,
+    fictional: true,
+    text: `${(row as { headline?: string }).headline || row.text || ""} ${(row as { blurb?: string }).blurb || ""}`.trim(),
+  })),
+];
+
+export const FICTIONAL_NEWS_NOTICE = canada.fictionalNewsNotice || "IN-GAME NEWS";

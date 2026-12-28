@@ -72,7 +72,7 @@ export function chooseAiOrders(state: MatchState, me: PowerId, difficulty: Diffi
       difficulty === "high"
         ? state.crisis.choices[0]
         : state.crisis.choices[Math.floor(nextRng(state) * state.crisis.choices.length)];
-    return [{ type: "choice", cardId: state.crisis.id, choiceId: pick.id }];
+    return [{ type: "choice", cardId: state.crisis.id, choiceId: pick.id, label: pick.label }];
   }
   const ranked = candidates
     .map((o) => ({ o, s: score(state, me, o, difficulty) }))
