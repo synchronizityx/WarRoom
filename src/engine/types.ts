@@ -294,7 +294,7 @@ export interface MatchState {
     wildcardTwinTurn?: number;
     wildcardDone?: boolean;
     termShown?: number;
-    thumbs?: { pair: string; twinId: string; dueTurn: number }[];
+    thumbs?: { pair: string; twinId: string; dueTurn: number; openedTurn?: number }[];
     thumbsClosed?: string[];
   };
   harvest?: {

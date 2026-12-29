@@ -325,7 +325,7 @@ export function pickCrisis(state: MatchState, shownTurn = state.turn, skipHeld =
     if (held) return cloneCrisis(held);
   }
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
-    const packed = pickPackCrisis(state);
+    const packed = pickPackCrisis(state, shownTurn);
     if (packed && nextRng(state) < 0.45) {
       const event = allPackEvents().find((row) => row.id === packed.id);
       if (event) noteThumbPick(state, event, shownTurn);
@@ -336,7 +336,7 @@ export function pickCrisis(state: MatchState, shownTurn = state.turn, skipHeld =
     const pool = fit.length ? fit : deck;
     if (pool.length) return cloneCrisis(pool[Math.floor(nextRng(state) * pool.length)]);
   }
-  const packed = pickPackCrisis(state);
+  const packed = pickPackCrisis(state, shownTurn);
   if (packed && nextRng(state) < 0.62) {
     const event = allPackEvents().find((row) => row.id === packed.id);
     if (event) noteThumbPick(state, event, shownTurn);

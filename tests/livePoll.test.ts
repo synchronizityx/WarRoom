@@ -90,4 +90,32 @@ describe("Cloudflare idle polling", () => {
     vi.advanceTimersByTime(LIVE_FALLBACK_MS);
     expect(state.refreshes).toBeGreaterThan(before);
   });
+
+  it("keeps idleStopped true when onIdle pauses transport without calling stop", () => {
+    vi.useFakeTimers();
+    let transportOpen = true;
+    const { state, poller } = host({
+      onIdle: () => {
+        state.idle += 1;
+        transportOpen = false;
+      },
+    });
+    poller.start();
+    vi.advanceTimersByTime(LIVE_IDLE_MS);
+    expect(state.idle).toBe(1);
+    expect(transportOpen).toBe(false);
+    expect(poller.idleStopped()).toBe(true);
+    expect(poller.polling()).toBe(false);
+    const before = state.refreshes;
+    vi.advanceTimersByTime(LIVE_FALLBACK_MS * 3);
+    expect(state.refreshes).toBe(before);
+    expect(poller.noteActivity()).toBe(true);
+    expect(poller.idleStopped()).toBe(false);
+    transportOpen = true;
+    vi.advanceTimersByTime(LIVE_FALLBACK_MS);
+    expect(state.refreshes).toBeGreaterThan(before);
+    poller.stop();
+    expect(poller.idleStopped()).toBe(false);
+    expect(poller.noteActivity()).toBe(false);
+  });
 });

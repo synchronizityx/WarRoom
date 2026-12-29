@@ -74,7 +74,7 @@ export interface Patch4BState {
   wildcardTwinTurn?: number;
   wildcardDone?: boolean;
   termShown?: number;
-  thumbs?: { pair: string; twinId: string; dueTurn: number }[];
+  thumbs?: { pair: string; twinId: string; dueTurn: number; openedTurn?: number }[];
   thumbsClosed?: string[];
 }
 
@@ -155,9 +155,11 @@ export function noteThumbPick(state: MatchState, pick: PackEvent, shownTurn: num
   held.thumbsClosed = held.thumbsClosed || [];
   if (held.thumbsClosed.includes(pair.tag)) return;
   const twinId = pick.id === pair.up ? pair.down : pair.up;
-  const gap = nextRng(state) < 0.5 ? 2 : 3;
+  let gap = nextRng(state) < 0.5 ? 2 : 3;
+  if (shownTurn + gap > state.maxTurns) gap = 2;
+  const dueTurn = Math.min(state.maxTurns, shownTurn + gap);
   held.thumbs = held.thumbs || [];
-  held.thumbs.push({ pair: pair.tag, twinId, dueTurn: shownTurn + gap });
+  held.thumbs.push({ pair: pair.tag, twinId, dueTurn, openedTurn: shownTurn });
   held.thumbsClosed.push(pair.tag);
   markSeen(state, [pair.up, pair.down]);
 }
@@ -353,18 +355,33 @@ export function crisisForSeat(state: MatchState, you?: PowerId): CrisisCard | nu
   return state.crisis;
 }
 
+function thumbDeadline(row: { openedTurn?: number; dueTurn: number }) {
+  return (row.openedTurn || row.dueTurn) + 3;
+}
+
 function delayDueThumbs(state: MatchState, shownTurn: number) {
   if (state.era !== "openworld") return;
   const held = bag(state);
   for (const row of held.thumbs || []) {
-    if (row.dueTurn <= shownTurn) row.dueTurn = shownTurn + 1;
+    if (row.dueTurn <= shownTurn) {
+      const next = Math.min(state.maxTurns, shownTurn + 1, thumbDeadline(row));
+      row.dueTurn = next;
+    }
   }
   held.thumbs = (held.thumbs || []).filter((row) => row.dueTurn <= state.maxTurns);
+}
+
+function dueThumbAtDeadline(state: MatchState, shownTurn: number) {
+  return (bag(state).thumbs || []).some((row) => row.dueTurn <= shownTurn && shownTurn >= thumbDeadline(row));
 }
 
 export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard | null {
   if (shownTurn < 2 || shownTurn > state.maxTurns) return null;
   if (scriptedCrisisCampaign(state.campaignId)) return null;
+  if (dueThumbAtDeadline(state, shownTurn) || (shownTurn >= state.maxTurns && (bag(state).thumbs || []).some((row) => row.dueTurn <= shownTurn))) {
+    const deadlineTwin = maybeThumbTwin(state, shownTurn);
+    if (deadlineTwin) return deadlineTwin;
+  }
   const running = chainCard(state, shownTurn);
   if (running) {
     delayDueThumbs(state, shownTurn);
@@ -380,6 +397,8 @@ export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard
     delayDueThumbs(state, shownTurn);
     return missiles;
   }
+  const twin = maybeThumbTwin(state, shownTurn);
+  if (twin) return twin;
   const mirror = maybeMirror(state, shownTurn);
   if (mirror) {
     delayDueThumbs(state, shownTurn);
@@ -395,9 +414,6 @@ export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard
     delayDueThumbs(state, shownTurn);
     return terms;
   }
-  const twin = maybeThumbTwin(state, shownTurn);
-  if (twin) return twin;
-  delayDueThumbs(state, shownTurn);
   return null;
 }
 

@@ -83,7 +83,7 @@ const livePoller = createLivePoller({
   eventSourceOpen: () => !!es && es.readyState === EventSource.OPEN,
   setTimeout: (fn, ms) => window.setTimeout(fn, ms),
   clearTimeout: (id) => window.clearTimeout(id),
-  onIdle: () => stopLive(),
+  onIdle: () => pauseLiveForIdle(),
 });
 let stationPop: { title: string; body: string; request: string; close: string } | null = null;
 let nukePrompt: { target: string; label: string } | null = null;
@@ -3342,8 +3342,7 @@ function startLive() {
   connect();
   livePoller.start();
 }
-function stopLive() {
-  livePoller.stop();
+function closeLiveTransport() {
   if (liveRetryTimer) window.clearTimeout(liveRetryTimer);
   liveRetryTimer = null;
   es?.close();
@@ -3353,6 +3352,13 @@ function stopLive() {
     liveSock = null;
     try { sock.close(); } catch { /* already closed */ }
   }
+}
+function pauseLiveForIdle() {
+  closeLiveTransport();
+}
+function stopLive() {
+  livePoller.stop();
+  closeLiveTransport();
 }
 
 function placeCursor() {

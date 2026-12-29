@@ -5,11 +5,18 @@ export { TICKER_BLURBS, PACKS };
 import { pickEvent, type Card } from "./pickEvent.ts";
 import type { PackEvent } from "./types.ts";
 import { nationAliasTags } from "./nationAliases.ts";
-import { cardReachable } from "../matchLength.ts";
+import { cardReachable, scaledMinTurn } from "../matchLength.ts";
 import { MUST_REMAIN_MODERN_ANCHORS, matchOnMuzeTrack, muzeTrackEvents } from "../muzeTrack.ts";
 
 function isTermLimitsCard(event: { tags?: string[] }) {
   return (event.tags || []).some((tag) => String(tag).toLowerCase() === "term_limits");
+}
+
+const THUMB_IDS = new Set(Array.from({ length: 26 }, (_, i) => `EXT_${841 + i}`));
+
+export function isOpposingThumbsCard(event: { id?: string; tags?: string[] }) {
+  if (event.id && THUMB_IDS.has(event.id)) return true;
+  return (event.tags || []).some((tag) => String(tag).toLowerCase().startsWith("pair_"));
 }
 
 const HELD_4B = /^(chain_cuba|chain_missiles|mirror_[a-e]|side_one|side_two|wildcard)$/;
@@ -135,6 +142,7 @@ export function toPackCrisis(event: PackEvent): CrisisCard {
 }
 
 export function eraFits(event: PackEvent, era: string) {
+  if (isOpposingThumbsCard(event) && era !== "openworld") return false;
   const tag = normalizeEraTag(event.era);
   const tags = (event.tags || []).map((t) => normalizeEraTag(t.replace(/^mode:/, "")));
   if (era === "ww2") return tag === "ww2" || tags.includes("ww2");
@@ -154,7 +162,7 @@ function eraDeck(era: string) {
   const cached = ERA_DECKS.get(era);
   if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),
@@ -186,20 +194,40 @@ function drawFrom(state: MatchState, deck: Array<PackEvent & Card>, seen: Set<st
   );
 }
 
-function reachableDeck(state: MatchState, deck: Array<PackEvent & Card>) {
-  return deck.filter((event) => cardReachable(event.minTurn, state.maxTurns));
+function scaledDeck(state: MatchState, deck: Array<PackEvent & Card>) {
+  if (state.era !== "revwar") return deck;
+  return deck.map((event) => ({
+    ...event,
+    minTurn: scaledMinTurn(event.minTurn || 1, state.maxTurns, 12),
+  }));
 }
 
-export function pickPackCrisis(state: MatchState): CrisisCard | null {
+function reachableDeck(state: MatchState, deck: Array<PackEvent & Card>, shownTurn = state.turn) {
+  const scaled = scaledDeck(state, deck);
+  return scaled.filter((event) => {
+    if (!cardReachable(event.minTurn, state.maxTurns)) return false;
+    if (state.era === "openworld" && isOpposingThumbsCard(event) && !(state.packSeen || []).includes(event.id) && shownTurn + 2 > state.maxTurns) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export function reachablePackEvents(state: MatchState, shownTurn = state.turn) {
+  return reachableDeck(state, eraDeck(state.era), shownTurn);
+}
+
+export function pickPackCrisis(state: MatchState, shownTurn = state.turn): CrisisCard | null {
   if (state.turn < 2) return null;
   const seen = new Set(state.packSeen || []);
-  const standard = reachableDeck(state, eraDeck(state.era));
+  const standard = reachableDeck(state, eraDeck(state.era), shownTurn);
   let pick: (PackEvent & Card) | undefined;
   if (matchOnMuzeTrack(state)) {
-    const muze = reachableDeck(state, asDeck(muzeTrackEvents()));
+    const muze = reachableDeck(state, asDeck(muzeTrackEvents()), shownTurn);
     const anchors = reachableDeck(
       state,
       asDeck(allPackEvents().filter((event) => (MUST_REMAIN_MODERN_ANCHORS as readonly string[]).includes(event.id))),
+      shownTurn,
     );
     const wantMuze = nextRng(state) < 0.7;
     const first = wantMuze ? muze : anchors;

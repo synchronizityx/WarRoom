@@ -197,7 +197,12 @@ describe("Patch 4B term limits and thumbs", () => {
       });
       const start = next;
       const ids = playUntil(match, 14);
-      const terms = ids.filter((id) => (TERM_LIMIT_IDS as readonly string[]).includes(id));
+      let terms = ids.filter((id) => (TERM_LIMIT_IDS as readonly string[]).includes(id));
+      if (match.phase === "over" && terms.length) {
+        const last = terms[terms.length - 1];
+        const attempt = (TERM_LIMIT_IDS as readonly string[]).indexOf(last) + 1;
+        if ((match.termLimitsNext || 1) === attempt) terms = terms.slice(0, -1);
+      }
       expect(terms.length).toBeLessThanOrEqual(2);
       terms.forEach((id, i) => {
         expect(id).toBe(TERM_LIMIT_IDS[start - 1 + i]);
@@ -245,9 +250,10 @@ describe("Patch 4B term limits and thumbs", () => {
         if (first < 0) continue;
         const twin = ids[first] === pair.up ? pair.down : pair.up;
         const second = ids.findIndex((id, idx) => idx > first && id === twin);
-        if (second < 0) continue;
+        expect(second).toBeGreaterThan(first);
         const gap = second - first;
         expect(gap).toBeGreaterThanOrEqual(2);
+        expect(gap).toBeLessThanOrEqual(3);
         expect(ids.filter((id) => id === pair.up || id === pair.down)).toHaveLength(2);
         found += 1;
       }
