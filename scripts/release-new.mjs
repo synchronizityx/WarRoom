@@ -8,13 +8,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const repo = "synchronizityx/WarRoom-new";
 
+function bin(command) {
+  if (process.platform !== "win32") return command;
+  if (command === "npm" || command === "npx") return `${command}.cmd`;
+  return command;
+}
+
 function run(command, args, opts = {}) {
-  const result = spawnSync(command, args, {
+  const result = spawnSync(bin(command), args, {
     cwd: opts.cwd || root,
     env: { ...process.env, ...(opts.env || {}) },
     stdio: opts.stdio || "inherit",
     encoding: "utf8",
-    shell: process.platform === "win32",
+    shell: false,
   });
   if (result.status !== 0) {
     throw new Error(`${command} ${args.join(" ")} failed`);
@@ -26,7 +32,7 @@ function git(args, cwd) {
   return run("git", args, { cwd });
 }
 
-const sha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+const sha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8", shell: false }).stdout.trim();
 if (!sha) throw new Error("Could not read HEAD.");
 const short = sha.slice(0, 7);
 
@@ -52,7 +58,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), "warroom-new-"));
 const cloned = spawnSync("git", ["clone", "--depth", "1", "--branch", "gh-pages", `https://github.com/${repo}.git`, work], {
   cwd: root,
   encoding: "utf8",
-  shell: process.platform === "win32",
+  shell: false,
 });
 if (cloned.status !== 0) {
   fs.rmSync(work, { recursive: true, force: true });
@@ -70,7 +76,7 @@ fs.cpSync(dist, work, { recursive: true });
 fs.writeFileSync(path.join(work, ".nojekyll"), "");
 
 git(["add", "-A"], work);
-const status = spawnSync("git", ["status", "--porcelain"], { cwd: work, encoding: "utf8" }).stdout.trim();
+const status = spawnSync("git", ["status", "--porcelain"], { cwd: work, encoding: "utf8", shell: false }).stdout.trim();
 if (!status) {
   console.log(`WarRoom-new already matches ${short}`);
   process.exit(0);
