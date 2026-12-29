@@ -8,20 +8,24 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const repo = "synchronizityx/WarRoom-new";
 
-function bin(command) {
-  if (process.platform !== "win32") return command;
-  if (command === "npm" || command === "npx") return `${command}.cmd`;
-  return command;
+function quoteWin(arg) {
+  if (!/[\s"]/u.test(arg)) return arg;
+  return `"${arg.replace(/"/g, '\\"')}"`;
 }
 
 function run(command, args, opts = {}) {
-  const result = spawnSync(bin(command), args, {
-    cwd: opts.cwd || root,
-    env: { ...process.env, ...(opts.env || {}) },
-    stdio: opts.stdio || "inherit",
-    encoding: "utf8",
-    shell: false,
-  });
+  const winCmd = process.platform === "win32" && (command === "npm" || command === "npx");
+  const result = spawnSync(
+    winCmd ? process.env.ComSpec || "cmd.exe" : command,
+    winCmd ? ["/d", "/s", "/c", [command, ...args.map(quoteWin)].join(" ")] : args,
+    {
+      cwd: opts.cwd || root,
+      env: { ...process.env, ...(opts.env || {}) },
+      stdio: opts.stdio || "inherit",
+      encoding: "utf8",
+      shell: false,
+    },
+  );
   if (result.status !== 0) {
     throw new Error(`${command} ${args.join(" ")} failed`);
   }
