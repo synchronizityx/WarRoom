@@ -5,6 +5,8 @@ import { contagionBannerMarkup } from "./contagionBanner.ts";
 import { pictoSvg, pictoWord, selfBadge, targetBadge } from "./pictos.ts";
 import { LAND, MAP_H, MAP_W } from "./land.ts";
 import { titleGlobeSvg } from "./globe.ts";
+import { crisisIsMapLetter, revwarMapSvg } from "./revwarMap.ts";
+import { revwarMapStage } from "../engine/matchLength.ts";
 import { ISO_CATALOG } from "../engine/isoCatalog.ts";
 import { MODERN_PLAYABLE } from "../engine/roster.ts";
 import { battleKindFor, clashBoostFromTaps, forecastBattle, isBattleOrder } from "../engine/wars.ts";
@@ -626,8 +628,53 @@ function stageOf(nation: any) {
   return STAGES[4];
 }
 
+function periodMeter(label: string) {
+  if ((match?.era || draft.era) !== "revwar") return label;
+  const key = label.toLowerCase();
+  const map: Record<string, string> = {
+    budget: "COIN",
+    treasury: "COIN",
+    legitimacy: "STANDING",
+    diplomacy: "EMBASSY",
+    diplomatic: "EMBASSY",
+    cohesion: "UNITY",
+    intel: "WHISPERS",
+    military: "ARMS",
+    heat: "UNREST",
+  };
+  return map[key] || label;
+}
+function periodHint(hint: string) {
+  if ((match?.era || draft.era) !== "revwar") return hint;
+  return hint
+    .replace(/\bbudget\b/gi, "coin")
+    .replace(/\btreasury\b/gi, "coin")
+    .replace(/\blegitimacy\b/gi, "standing")
+    .replace(/\bdiplomacy\b/gi, "embassy")
+    .replace(/\bcohesion\b/gi, "unity")
+    .replace(/\bintel\b/gi, "whispers")
+    .replace(/\bmilitary\b/gi, "arms")
+    .replace(/\bheat\b/gi, "unrest");
+}
+let lastRevwarStage = 0;
+function revwarBoardHtml() {
+  const stage = revwarMapStage(match?.turn || 1, match?.maxTurns || 10);
+  const unroll = lastRevwarStage > 0 && stage > lastRevwarStage;
+  lastRevwarStage = stage;
+  return revwarMapSvg({
+    stage,
+    letter: crisisIsMapLetter(match?.crisis),
+    unroll,
+  });
+}
+function mapBoardHtml(era: string, meId: string) {
+  if (era === "revwar") return revwarBoardHtml();
+  const land = landMarkup(era, meId);
+  const pins = countryPins(era);
+  return `<div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${antarcticMarks()}${pins}</svg><button type="button" class="world-reset" id="worldReset">WORLD</button>`;
+}
 function leverPills(hint: string) {
-  const bits = hint.split(/[.;]/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  const bits = periodHint(hint).split(/[.;]/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
   return bits.map((bit) => {
     const down = /drop|drain|risk|cost|leave|hit|collapse|weak|thin|scream|casualty|debt|trust|morale|starve|slow/i.test(bit) && !/^\+/.test(bit);
     const up = /^\+|boost|restore|hold|gain|fill|surge|flip|win/i.test(bit);
@@ -984,9 +1031,9 @@ function victoryHtml() {
   const rival = rivalNation();
   const tracks = match.tracks || victoryTracks(me, rival, match.tension || 0);
   return `<div class="victory vtracks" id="victoryTracks">
-    ${barRow("MILITARY", tracks.military, "red")}
+    ${barRow(periodMeter("MILITARY"), tracks.military, "red")}
     ${barRow("ECONOMIC", tracks.economic, "green")}
-    ${barRow("DIPLOMATIC", tracks.diplomatic, "gold")}
+    ${barRow(periodMeter("DIPLOMATIC"), tracks.diplomatic, "gold")}
     ${barRow("COLLAPSE", tracks.collapse, "red")}
   </div>`;
 }
@@ -1875,7 +1922,7 @@ function phoneDockHtml(locked: boolean) {
     <div class="dock-tabs">
       <button type="button" data-dock="actions" class="${dockTab === "actions" ? "active" : ""}">ACTIONS</button>
       <button type="button" data-dock="market" class="${dockTab === "market" ? "active" : ""}">MARKET</button>
-      <button type="button" data-dock="intel" class="${dockTab === "intel" || needsCrisis() ? "active" : ""}">INTEL</button>
+      <button type="button" data-dock="intel" class="${dockTab === "intel" || needsCrisis() ? "active" : ""}">${periodMeter("INTEL")}</button>
       ${match?.winner ? "" : `<button type="button" class="pass-turn" id="dockPass" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
     </div>
     <div class="dock-drawer">${drawer}</div>
@@ -1925,8 +1972,6 @@ function gameScreen() {
   const rival = rivalNation();
   const focus = match.nations.find((n: any) => n.id === pickedCountry) || me;
   const era = match.era || "modern";
-  const land = landMarkup(era, me.id);
-  const pins = countryPins(era);
   const stage = stageOf(focus);
   const crisisKey = match.crisis ? `${match.turn}:${match.crisis.id}` : "";
   crisisFlip = crisisKey && crisisKey !== crisisFlipKey ? "flipin" : "";
@@ -1991,14 +2036,14 @@ function gameScreen() {
     ${allyPromptHtml()}
     ${nukePromptHtml()}
     ${stationModalHtml()}
-    <div class="map-wrap" id="mapBox"><div class="radar" aria-hidden="true"></div><svg class="map" viewBox="${mapViewBox()}"><rect width="${MAP_W}" height="${MAP_H}" fill="#083454"></rect>${mapGrid()}${land}${antarcticMarks()}${pins}</svg><button type="button" class="world-reset" id="worldReset">WORLD</button>${spectateBannerHtml()}</div>
+    <div class="map-wrap" id="mapBox">${mapBoardHtml(era, me.id)}${spectateBannerHtml()}</div>
     ${phoneDockHtml(locked)}
     <div class="deck">
     ${resentmentHtml()}
     ${govHtml()}
     <div class="desk-tabs">
       <button type="button" data-desk="market" class="${deskTab === "market" ? "active" : ""}">MARKET</button>
-      <button type="button" data-desk="intel" class="${deskTab === "intel" ? "active" : ""}">INTEL</button>
+      <button type="button" data-desk="intel" class="${deskTab === "intel" ? "active" : ""}">${periodMeter("INTEL")}</button>
     </div>
     ${deskTab === "market" ? marketHtml() : ""}
     ${deskTab === "intel" ? intelHtml() : ""}
@@ -2009,9 +2054,9 @@ function gameScreen() {
       <p class="stage" style="color:${stage.color}">${stage.label}</p>
       <p class="icons">${conditionIcons(focus)}</p>
       <p class="muted">${armyLabel(focus)} active · ${relation}</p>
-      ${barRow("LEGITIMACY", focus.legitimacy ?? 50, "gold")}
+      ${barRow(periodMeter("LEGITIMACY"), focus.legitimacy ?? 50, "gold")}
       ${barRow("INDUSTRY", focus.industry ?? 50, "green")}
-      ${barRow("TREASURY", focus.treasury ?? 50, "gold")}
+      ${barRow(periodMeter("TREASURY"), focus.treasury ?? 50, "gold")}
       <p class="muted">${focus.hidden?.length ? "Hidden: " + focus.hidden.join(", ") : "No hidden condition is confirmed. Audit if something feels off."}</p>
     </div>` : ""}
     ${counterHtml()}
@@ -2319,7 +2364,7 @@ function renderPad() {
   const land = landMarkup(era, youNation().id);
   const pins = countryPins(era);
   wrap.classList.toggle("dark", mapMood === "pressure");
-  wrap.innerHTML = `<svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="${mapMood === "help" ? "#0b3a5b" : "#1a0608"}"></rect>${mapGrid()}${land}${pins}</svg>`;
+  wrap.innerHTML = era === "revwar" ? revwarBoardHtml() : `<svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}"><rect width="${MAP_W}" height="${MAP_H}" fill="${mapMood === "help" ? "#0b3a5b" : "#1a0608"}"></rect>${mapGrid()}${land}${pins}</svg>`;
   const padStand = document.getElementById("padStand");
   if (padStand) padStand.innerHTML = `${standingHtml()}${focusBannerHtml()}`;
   const moves = verbMoves();

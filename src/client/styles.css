@@ -395,8 +395,18 @@ body.crisis-need .crisiscard { animation: crisisPulse 0.9s ease-in-out infinite;
 .top-actions { display: flex; gap: 8px; align-items: center; }
 body.era-ww2 { --sea: #1a2430; --gold: #d4b06a; --bg: #0a0a0a; --ink: #f2f2f2; --panel: #161616; }
 body.era-ww2 .map-wrap, body.era-ww2 .command { border-color: #c45a4a; }
-body.era-revwar { --sea: #1b2744; --gold: #d8c07a; --bg: #14203a; --ink: #f7f1df; }
-body.era-revwar #tv { background: #1a2238; }
+body.era-revwar { --sea: #1b2744; --gold: #d8c07a; --bg: #14203a; --ink: #f7f1df; --panel: #1a2238; --line: #c43c3c; }
+body.era-revwar #tv { background: #1a2238; font-family: Georgia, "Times New Roman", serif; }
+body.era-revwar .map-wrap { background: #e6d3a3; border-color: #c43c3c; box-shadow: inset 0 0 40px rgba(120, 72, 24, .28), 0 0 18px rgba(216, 192, 122, .28); }
+body.era-revwar .revwar-map { width: 100%; height: 100%; display: block; background: #e6d3a3; }
+body.era-revwar .revwar-map.unroll { animation: parchmentUnroll .9s ease; }
+body.era-revwar .crisiscard, body.era-revwar .card { background: #f3e6c0; color: #2b1c10; border-color: #7a1f1f; }
+body.era-revwar .crisiscard .muted, body.era-revwar .card .muted { color: #5c4630; }
+body.era-revwar .radar { display: none; }
+@keyframes parchmentUnroll {
+  from { clip-path: inset(0 42% 0 0); filter: brightness(1.08); }
+  to { clip-path: inset(0 0 0 0); filter: none; }
+}
 body.era-modern { --bg: #07111c; --panel: #102033; --gold: #d7b15a; --line: #8aa0b8; }
 body.era-coldwar { --bg: #1a0708; --panel: #2a1012; --gold: #e23b3b; --line: #c45a4a; --sea: #2a1014; --ink: #f7e8e4; }
 body.era-coldwar .map-wrap, body.era-coldwar .command { border-color: #c41e3a; }

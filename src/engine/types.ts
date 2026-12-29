@@ -218,6 +218,7 @@ export interface CrisisCard {
   source: "crisis" | "rare" | "campaign" | "hook";
   choices: CrisisChoice[];
   badge?: string;
+  tags?: string[];
 }
 
 export interface WildcardOffer {

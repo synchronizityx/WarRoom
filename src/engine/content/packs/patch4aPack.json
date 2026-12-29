@@ -35406,7 +35406,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Alarm at Lexington",
     "brief": "Militia gather as British regulars advance toward colonial arms stores.",
@@ -35416,7 +35417,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Hold Lexington Green",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35425,7 +35426,7 @@
         "outcome": "Support for Lexington alarm grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Send out alarm riders",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35434,7 +35435,7 @@
         "outcome": "The Lexington alarm staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Hide the powder kegs",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35454,7 +35455,8 @@
       "patriots",
       "history",
       "military",
-      "exclusive_group:1776_concord"
+      "exclusive_group:1776_concord",
+      "crown"
     ],
     "title": "Stand at North Bridge",
     "brief": "Militia face regular troops at a bridge near Concord.",
@@ -35464,7 +35466,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Stand at North Bridge",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35473,7 +35475,7 @@
         "outcome": "Support for Concord North Bridge grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Scout the Concord road",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35482,7 +35484,7 @@
         "outcome": "The Concord North Bridge staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the storehouse",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35501,7 +35503,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Long Road Back",
     "brief": "Local militia press the retreating regulars along the road.",
@@ -35511,7 +35514,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Harass the retreat",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35520,7 +35523,7 @@
         "outcome": "Support for Battle Road grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Track the flankers",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35529,7 +35532,7 @@
         "outcome": "The Battle Road staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep militia supplied",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35558,7 +35561,7 @@
     ],
     "choices": [
       {
-        "label": "Fund the intelligence",
+        "label": "Back the dawn raid",
         "effects": {
           "intel": 2,
           "budget": -2,
@@ -35567,7 +35570,7 @@
         "outcome": "Support for Fort Ticonderoga capture grows; the supply ledger follows."
       },
       {
-        "label": "Protect trusted couriers",
+        "label": "Keep the boats quiet",
         "effects": {
           "cohesion": 2,
           "intel": -1,
@@ -35576,7 +35579,7 @@
         "outcome": "The Fort Ticonderoga capture staff acts; another request arrives."
       },
       {
-        "label": "Verify field reports",
+        "label": "Confirm the garrison",
         "effects": {
           "legitimacy": 2,
           "intel": -1,
@@ -35605,7 +35608,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Equip the regiments",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -35614,7 +35617,7 @@
         "outcome": "Support for Continental Army founded grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Honor town militias",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -35623,7 +35626,7 @@
         "outcome": "The Continental Army founded staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Drill one command",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -35642,7 +35645,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Hill Holds",
     "brief": "Inexperienced defenders face a powerful assault on the heights.",
@@ -35652,7 +35656,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Reinforce Breed's Hill",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35661,7 +35665,7 @@
         "outcome": "Support for Bunker Hill grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the harbor landing",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35670,7 +35674,7 @@
         "outcome": "The Bunker Hill staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Haul powder up the slope",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35689,7 +35693,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Virginia Bridge",
     "brief": "A narrow crossing becomes a test of southern resistance.",
@@ -35699,7 +35704,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Hold the causeway",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35708,7 +35713,7 @@
         "outcome": "Support for Great Bridge grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Scout the river bends",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35717,7 +35722,7 @@
         "outcome": "The Great Bridge staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Secure the southern carts",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35736,7 +35741,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Upcountry Rangers",
     "brief": "Rangers mobilize against an organized Loyalist formation.",
@@ -35746,7 +35752,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Rally the frontier",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35755,7 +35761,7 @@
         "outcome": "Support for Great Canebrake grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Track Loyalist camps",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35764,7 +35770,7 @@
         "outcome": "The Great Canebrake staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Protect backcountry wagons",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35783,7 +35789,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Bridge in Carolina",
     "brief": "North Carolina militia must hold a decisive crossing.",
@@ -35793,7 +35800,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Strip the bridge planks",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35802,7 +35809,7 @@
         "outcome": "Support for Moores Creek Bridge grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the creek fords",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35811,7 +35818,7 @@
         "outcome": "The Moores Creek Bridge staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Hold the Carolina depot",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35830,7 +35837,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "Boston Breathes Again",
     "brief": "Cannon overlooking Boston may finally break the siege.",
@@ -35840,7 +35848,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Emplace the heavy guns",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35849,7 +35857,7 @@
         "outcome": "Support for Evacuation of Boston grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the harbor fleet",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35858,7 +35866,7 @@
         "outcome": "The Evacuation of Boston staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the heights road",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35878,7 +35886,8 @@
       "patriots",
       "history",
       "military",
-      "exclusive_group:1776_sullivans_island"
+      "exclusive_group:1776_sullivans_island",
+      "crown"
     ],
     "title": "Palmetto Walls",
     "brief": "A coastal fort endures bombardment from warships.",
@@ -35888,7 +35897,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Man the palmetto wall",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -35897,7 +35906,7 @@
         "outcome": "Support for Sullivans Island grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Read the fleet signals",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -35906,7 +35915,7 @@
         "outcome": "The Sullivans Island staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep shot stacked dry",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -35935,7 +35944,7 @@
     ],
     "choices": [
       {
-        "label": "Publish the resolution",
+        "label": "Issue the declaration",
         "effects": {
           "legitimacy": 2,
           "budget": -2,
@@ -35944,7 +35953,7 @@
         "outcome": "Support for Independence resolution grows; the supply ledger follows."
       },
       {
-        "label": "Seek wider consensus",
+        "label": "Hold for full unity",
         "effects": {
           "diplomacy": 2,
           "legitimacy": -1,
@@ -35953,7 +35962,7 @@
         "outcome": "The Independence resolution staff acts; another request arrives."
       },
       {
-        "label": "Support local assemblies",
+        "label": "Brief the assemblies",
         "effects": {
           "cohesion": 2,
           "legitimacy": -1,
@@ -35983,7 +35992,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Print broadsides fast",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -35992,7 +36001,7 @@
         "outcome": "Support for Declaration adopted grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Read it in every parish",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36001,7 +36010,7 @@
         "outcome": "The Declaration adopted staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Muster under one flag",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36020,7 +36029,8 @@
       "usa",
       "patriots",
       "history",
-      "intel"
+      "intel",
+      "crown"
     ],
     "title": "Escape from Brooklyn",
     "brief": "A threatened army needs an orderly night withdrawal.",
@@ -36030,7 +36040,7 @@
     ],
     "choices": [
       {
-        "label": "Fund the intelligence",
+        "label": "Mask the campfires",
         "effects": {
           "intel": 2,
           "budget": -2,
@@ -36039,7 +36049,7 @@
         "outcome": "Support for Long Island withdrawal grows; the supply ledger follows."
       },
       {
-        "label": "Protect trusted couriers",
+        "label": "Guide the ferrymen",
         "effects": {
           "cohesion": 2,
           "intel": -1,
@@ -36048,7 +36058,7 @@
         "outcome": "The Long Island withdrawal staff acts; another request arrives."
       },
       {
-        "label": "Verify field reports",
+        "label": "Check the fog bank",
         "effects": {
           "legitimacy": 2,
           "intel": -1,
@@ -36067,7 +36077,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Heights Answer Back",
     "brief": "Discouraged soldiers need a credible stand near Harlem.",
@@ -36077,7 +36088,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Counterattack the ridge",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36086,7 +36097,7 @@
         "outcome": "Support for Harlem Heights grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Probe their picket line",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36095,7 +36106,7 @@
         "outcome": "The Harlem Heights staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Steady the baggage train",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36114,7 +36125,8 @@
       "usa",
       "patriots",
       "history",
-      "cohesion"
+      "cohesion",
+      "crown"
     ],
     "title": "The Army Survives White Plains",
     "brief": "The army must preserve its strength against a superior force.",
@@ -36124,7 +36136,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Issue winter rations",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -36133,7 +36145,7 @@
         "outcome": "Support for White Plains grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Praise the rearguard",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36142,7 +36154,7 @@
         "outcome": "The White Plains staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Tighten march order",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36172,7 +36184,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Launch the Durham boats",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36181,7 +36193,7 @@
         "outcome": "Support for Delaware crossing grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the ice floes",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36190,7 +36202,7 @@
         "outcome": "The Delaware crossing staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Shield the artillery mules",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36209,7 +36221,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Trenton Surprise",
     "brief": "An exhausted army approaches an enemy garrison at dawn.",
@@ -36219,7 +36232,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Storm the Trenton streets",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36228,7 +36241,7 @@
         "outcome": "Support for Trenton grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Check the picket posts",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36237,7 +36250,7 @@
         "outcome": "The Trenton staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Secure the river ferries",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36256,7 +36269,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Assunpink Line",
     "brief": "An enemy advance threatens the bridge and your exhausted army.",
@@ -36266,7 +36280,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Hold Assunpink bridge",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36275,7 +36289,7 @@
         "outcome": "Support for Second Trenton grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the dark flanks",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36284,7 +36298,7 @@
         "outcome": "The Second Trenton staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep the caissons moving",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36304,7 +36318,8 @@
       "patriots",
       "history",
       "military",
-      "exclusive_group:1776_princeton"
+      "exclusive_group:1776_princeton",
+      "crown"
     ],
     "title": "The Princeton Reversal",
     "brief": "A bold maneuver may rescue the winter campaign.",
@@ -36314,7 +36329,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Slip the night march",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36323,7 +36338,7 @@
         "outcome": "Support for Princeton grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Scout Princeton's roads",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36332,7 +36347,7 @@
         "outcome": "The Princeton staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Save the spare wagons",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36361,7 +36376,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Send relief supplies",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -36370,7 +36385,7 @@
         "outcome": "Support for Oriskany grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Honor the Mohawk valley",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36379,7 +36394,7 @@
         "outcome": "The Oriskany staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Restore column order",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36398,7 +36413,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Bennington Victory",
     "brief": "Militia rally to stop an enemy supply expedition.",
@@ -36408,7 +36424,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Charge the redoubt",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36417,7 +36433,7 @@
         "outcome": "Support for Bennington grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Map the foraging column",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36426,7 +36442,7 @@
         "outcome": "The Bennington staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Seize the Bennington stores",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36445,7 +36461,8 @@
       "usa",
       "patriots",
       "history",
-      "cohesion"
+      "cohesion",
+      "crown"
     ],
     "title": "The Brandywine Rearguard",
     "brief": "The army must preserve itself after an enemy flanking move.",
@@ -36455,7 +36472,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Feed the weary ranks",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -36464,7 +36481,7 @@
         "outcome": "Support for Brandywine grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Commend the creek line",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36473,7 +36490,7 @@
         "outcome": "The Brandywine staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Reform the brigades",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36492,7 +36509,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The First Saratoga Clash",
     "brief": "An advancing army meets stubborn resistance near Saratoga.",
@@ -36502,7 +36520,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Press Freeman's Farm",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36511,7 +36529,7 @@
         "outcome": "Support for Freemans Farm grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Scout the wooded ridge",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36520,7 +36538,7 @@
         "outcome": "The Freemans Farm staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the Hudson barges",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36539,7 +36557,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Germantown Gamble",
     "brief": "A surprise offensive tests the army near occupied Philadelphia.",
@@ -36549,7 +36568,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Push through the fog",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36558,7 +36577,7 @@
         "outcome": "Support for Germantown grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Track the main road",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36567,7 +36586,7 @@
         "outcome": "The Germantown staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Hold the reserve train",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36586,7 +36605,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Second Saratoga Battle",
     "brief": "Entrenched defenders face a renewed British offensive.",
@@ -36596,7 +36616,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Storm the redoubts",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36605,7 +36625,7 @@
         "outcome": "Support for Bemis Heights grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Spot the weak flank",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36614,7 +36634,7 @@
         "outcome": "The Bemis Heights staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep ammunition flowing",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36633,7 +36653,8 @@
       "usa",
       "patriots",
       "history",
-      "diplomacy"
+      "diplomacy",
+      "crown"
     ],
     "title": "The Saratoga Surrender",
     "brief": "The enemy army is surrounded and surrender negotiations begin.",
@@ -36643,7 +36664,7 @@
     ],
     "choices": [
       {
-        "label": "Secure allied support",
+        "label": "Dispatch news to Paris",
         "effects": {
           "diplomacy": 2,
           "budget": -2,
@@ -36652,7 +36673,7 @@
         "outcome": "Support for Saratoga surrender grows; the supply ledger follows."
       },
       {
-        "label": "Make public appeal",
+        "label": "Announce the terms",
         "effects": {
           "legitimacy": 2,
           "diplomacy": -1,
@@ -36661,7 +36682,7 @@
         "outcome": "The Saratoga surrender staff acts; another request arrives."
       },
       {
-        "label": "Coordinate private envoys",
+        "label": "Parley with Burgoyne",
         "effects": {
           "intel": 2,
           "diplomacy": -1,
@@ -36690,7 +36711,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Build Valley Forge huts",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -36699,7 +36720,7 @@
         "outcome": "Support for Valley Forge encampment grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Thank the steadfast",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36708,7 +36729,7 @@
         "outcome": "The Valley Forge encampment staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Drill with bayonets",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36737,7 +36758,7 @@
     ],
     "choices": [
       {
-        "label": "Secure allied support",
+        "label": "Sign the French treaty",
         "effects": {
           "diplomacy": 2,
           "budget": -2,
@@ -36746,7 +36767,7 @@
         "outcome": "Support for French alliance grows; the supply ledger follows."
       },
       {
-        "label": "Make public appeal",
+        "label": "Herald the alliance",
         "effects": {
           "legitimacy": 2,
           "diplomacy": -1,
@@ -36755,7 +36776,7 @@
         "outcome": "The French alliance staff acts; another request arrives."
       },
       {
-        "label": "Coordinate private envoys",
+        "label": "Send quiet ministers",
         "effects": {
           "intel": 2,
           "diplomacy": -1,
@@ -36775,7 +36796,8 @@
       "patriots",
       "history",
       "military",
-      "exclusive_group:1776_monmouth"
+      "exclusive_group:1776_monmouth",
+      "crown"
     ],
     "title": "The Monmouth Stand",
     "brief": "The reorganized army faces a major summer battle.",
@@ -36785,7 +36807,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Hold the Monmouth line",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36794,7 +36816,7 @@
         "outcome": "Support for Monmouth grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Scout the heat-struck foe",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36803,7 +36825,7 @@
         "outcome": "The Monmouth staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the water wagons",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36833,7 +36855,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Bring up water carts",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -36842,7 +36864,7 @@
         "outcome": "Support for Women at Monmouth grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Praise the camp aides",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36851,7 +36873,7 @@
         "outcome": "The Women at Monmouth staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Keep gun crews steady",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36880,7 +36902,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Pay the full regiment",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -36889,7 +36911,7 @@
         "outcome": "Support for Rhode Island campaign grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Recognize their stand",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -36898,7 +36920,7 @@
         "outcome": "The Rhode Island campaign staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Train unified volleys",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -36917,7 +36939,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Georgia Rally",
     "brief": "Georgia militia rally against a larger Loyalist threat.",
@@ -36927,7 +36950,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Charge Kettle Creek",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36936,7 +36959,7 @@
         "outcome": "Support for Kettle Creek grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Track Loyalist riders",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36945,7 +36968,7 @@
         "outcome": "The Kettle Creek staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Hold the Georgia packhorses",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -36964,7 +36987,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Stony Point Assault",
     "brief": "A fortified post blocks a strategic Hudson River route.",
@@ -36974,7 +36998,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Take Stony Point cold",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -36983,7 +37007,7 @@
         "outcome": "Support for Stony Point grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Map the river rocks",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -36992,7 +37016,7 @@
         "outcome": "The Stony Point staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Secure the Hudson ferry",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37011,7 +37035,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Frigate Refuses",
     "brief": "A battered ship continues a fierce naval engagement.",
@@ -37021,7 +37046,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Lash the hulls close",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37030,7 +37055,7 @@
         "outcome": "Support for Bonhomme Richard grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the consort sails",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37039,7 +37064,7 @@
         "outcome": "The Bonhomme Richard staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the powder room",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37058,7 +37083,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Springfield Defense",
     "brief": "Local defenders rally as enemy forces advance toward Springfield.",
@@ -37068,7 +37094,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Hold Springfield bridge",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37077,7 +37103,7 @@
         "outcome": "Support for Springfield grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Track the Jersey column",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37086,7 +37112,7 @@
         "outcome": "The Springfield staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Protect the Morristown road",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37115,7 +37141,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Ration the southern camp",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -37124,7 +37150,7 @@
         "outcome": "Support for Camden aftermath grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Rally local volunteers",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -37133,7 +37159,7 @@
         "outcome": "The Camden aftermath staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Rebuild brigade drill",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -37152,7 +37178,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Mountain Militia",
     "brief": "Frontier militia converge on a fortified mountain position.",
@@ -37162,7 +37189,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Climb Kings Mountain",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37171,7 +37198,7 @@
         "outcome": "Support for Kings Mountain grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Spot the ridge pickets",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37180,7 +37207,7 @@
         "outcome": "The Kings Mountain staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep horses tethered low",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37199,7 +37226,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Cowpens Triumph",
     "brief": "A southern field force faces an experienced enemy.",
@@ -37209,7 +37237,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Spring the Cowpens trap",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37218,7 +37246,7 @@
         "outcome": "Support for Cowpens grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Time the cavalry feint",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37227,7 +37255,7 @@
         "outcome": "The Cowpens staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the Broad River ford",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37246,7 +37274,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Costly Stand",
     "brief": "An outnumbered army seeks to weaken the enemy and survive.",
@@ -37256,7 +37285,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Bleed their center",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37265,7 +37294,7 @@
         "outcome": "Support for Guilford Courthouse grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Read the woods line",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37274,7 +37303,7 @@
         "outcome": "The Guilford Courthouse staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep the retreat open",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37303,7 +37332,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Reissue boots and lead",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -37312,7 +37341,7 @@
         "outcome": "Support for Hobkirks Hill grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Thank the Carolina men",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -37321,7 +37350,7 @@
         "outcome": "The Hobkirks Hill staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Tighten southern ranks",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -37340,7 +37369,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Ninety Six Siege",
     "brief": "A fortified Loyalist post resists the Patriot siege.",
@@ -37350,7 +37380,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Press the Ninety Six trench",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37359,7 +37389,7 @@
         "outcome": "Support for Ninety Six siege grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch for relief columns",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37368,7 +37398,7 @@
         "outcome": "The Ninety Six siege staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Guard the siege carts",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37387,7 +37417,8 @@
       "usa",
       "patriots",
       "history",
-      "military"
+      "military",
+      "crown"
     ],
     "title": "The Eutaw Springs Fight",
     "brief": "The southern army confronts another British position.",
@@ -37397,7 +37428,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Push through the camp",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37406,7 +37437,7 @@
         "outcome": "Support for Eutaw Springs grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the brick house",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37415,7 +37446,7 @@
         "outcome": "The Eutaw Springs staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Protect the wounded train",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37434,7 +37465,8 @@
       "usa",
       "patriots",
       "history",
-      "diplomacy"
+      "diplomacy",
+      "crown"
     ],
     "title": "The Chesapeake Seal",
     "brief": "Allied naval control could close the enemy escape route.",
@@ -37444,7 +37476,7 @@
     ],
     "choices": [
       {
-        "label": "Secure allied support",
+        "label": "Coordinate the French fleet",
         "effects": {
           "diplomacy": 2,
           "budget": -2,
@@ -37453,7 +37485,7 @@
         "outcome": "Support for French fleet at Chesapeake grows; the supply ledger follows."
       },
       {
-        "label": "Make public appeal",
+        "label": "Proclaim the blockade",
         "effects": {
           "legitimacy": 2,
           "diplomacy": -1,
@@ -37462,7 +37494,7 @@
         "outcome": "The French fleet at Chesapeake staff acts; another request arrives."
       },
       {
-        "label": "Coordinate private envoys",
+        "label": "Message the admirals",
         "effects": {
           "intel": 2,
           "diplomacy": -1,
@@ -37482,7 +37514,8 @@
       "patriots",
       "history",
       "military",
-      "exclusive_group:1776_yorktown"
+      "exclusive_group:1776_yorktown",
+      "crown"
     ],
     "title": "The Siege Tightens",
     "brief": "Allied forces close in around a fortified British army.",
@@ -37492,7 +37525,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Dig the second parallel",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37501,7 +37534,7 @@
         "outcome": "Support for Yorktown siege grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Watch the river narrows",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37510,7 +37543,7 @@
         "outcome": "The Yorktown siege staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Haul up siege mortars",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37530,7 +37563,8 @@
       "patriots",
       "history",
       "military",
-      "exclusive_group:1776_yorktown"
+      "exclusive_group:1776_yorktown",
+      "crown"
     ],
     "title": "The Redoubts Fall",
     "brief": "A fortified line blocks the final approach to Yorktown.",
@@ -37540,7 +37574,7 @@
     ],
     "choices": [
       {
-        "label": "Commit veteran reserves",
+        "label": "Storm Redoubts Nine and Ten",
         "effects": {
           "military": 2,
           "budget": -2,
@@ -37549,7 +37583,7 @@
         "outcome": "Support for Yorktown redoubts grows; the supply ledger follows."
       },
       {
-        "label": "Strengthen field intelligence",
+        "label": "Time the signal rockets",
         "effects": {
           "intel": 2,
           "military": -1,
@@ -37558,7 +37592,7 @@
         "outcome": "The Yorktown redoubts staff acts; another request arrives."
       },
       {
-        "label": "Protect the supply line",
+        "label": "Keep fascines moving",
         "effects": {
           "cohesion": 2,
           "military": -1,
@@ -37578,7 +37612,8 @@
       "patriots",
       "history",
       "diplomacy",
-      "exclusive_group:1776_yorktown"
+      "exclusive_group:1776_yorktown",
+      "crown"
     ],
     "title": "The Yorktown Triumph",
     "brief": "The besieged army agrees to surrender after a decisive campaign.",
@@ -37588,7 +37623,7 @@
     ],
     "choices": [
       {
-        "label": "Secure allied support",
+        "label": "Ratify with allies",
         "effects": {
           "diplomacy": 2,
           "budget": -2,
@@ -37597,7 +37632,7 @@
         "outcome": "Support for Yorktown surrender grows; the supply ledger follows."
       },
       {
-        "label": "Make public appeal",
+        "label": "Ring the victory bells",
         "effects": {
           "legitimacy": 2,
           "diplomacy": -1,
@@ -37606,7 +37641,7 @@
         "outcome": "The Yorktown surrender staff acts; another request arrives."
       },
       {
-        "label": "Coordinate private envoys",
+        "label": "Finalize surrender terms",
         "effects": {
           "intel": 2,
           "diplomacy": -1,
@@ -37635,7 +37670,7 @@
     ],
     "choices": [
       {
-        "label": "Supply the volunteers",
+        "label": "Backfill overdue pay",
         "effects": {
           "cohesion": 2,
           "budget": -2,
@@ -37644,7 +37679,7 @@
         "outcome": "Support for Soldiers correspondence grows; the supply ledger follows."
       },
       {
-        "label": "Honor local service",
+        "label": "Honor the common soldier",
         "effects": {
           "legitimacy": 2,
           "cohesion": -1,
@@ -37653,7 +37688,7 @@
         "outcome": "The Soldiers correspondence staff acts; another request arrives."
       },
       {
-        "label": "Rebuild army discipline",
+        "label": "Keep camp order firm",
         "effects": {
           "military": 2,
           "cohesion": -1,
@@ -37682,7 +37717,7 @@
     ],
     "choices": [
       {
-        "label": "Fund the intelligence",
+        "label": "Pay the covert ring",
         "effects": {
           "intel": 2,
           "budget": -2,
@@ -37691,7 +37726,7 @@
         "outcome": "Support for Daniel Bissell intelligence grows; the supply ledger follows."
       },
       {
-        "label": "Protect trusted couriers",
+        "label": "Shield the river couriers",
         "effects": {
           "cohesion": 2,
           "intel": -1,
@@ -37700,7 +37735,7 @@
         "outcome": "The Daniel Bissell intelligence staff acts; another request arrives."
       },
       {
-        "label": "Verify field reports",
+        "label": "Cross-check the ciphers",
         "effects": {
           "legitimacy": 2,
           "intel": -1,
@@ -37729,7 +37764,7 @@
     ],
     "choices": [
       {
-        "label": "Publish the resolution",
+        "label": "Affirm civilian rule",
         "effects": {
           "legitimacy": 2,
           "budget": -2,
@@ -37738,7 +37773,7 @@
         "outcome": "Support for Newburgh address grows; the supply ledger follows."
       },
       {
-        "label": "Seek wider consensus",
+        "label": "Hear the officers' case",
         "effects": {
           "diplomacy": 2,
           "legitimacy": -1,
@@ -37747,7 +37782,7 @@
         "outcome": "The Newburgh address staff acts; another request arrives."
       },
       {
-        "label": "Support local assemblies",
+        "label": "Back the delegates",
         "effects": {
           "cohesion": 2,
           "legitimacy": -1,
@@ -37766,7 +37801,8 @@
       "usa",
       "patriots",
       "history",
-      "diplomacy"
+      "diplomacy",
+      "crown"
     ],
     "title": "The Republic Recognized",
     "brief": "Diplomats finalize recognition after years of sacrifice.",
@@ -37776,7 +37812,7 @@
     ],
     "choices": [
       {
-        "label": "Secure allied support",
+        "label": "Seal the Paris treaty",
         "effects": {
           "diplomacy": 2,
           "budget": -2,
@@ -37785,7 +37821,7 @@
         "outcome": "Support for Treaty of Paris grows; the supply ledger follows."
       },
       {
-        "label": "Make public appeal",
+        "label": "Proclaim full peace",
         "effects": {
           "legitimacy": 2,
           "diplomacy": -1,
@@ -37794,7 +37830,7 @@
         "outcome": "The Treaty of Paris staff acts; another request arrives."
       },
       {
-        "label": "Coordinate private envoys",
+        "label": "Send final envoys",
         "effects": {
           "intel": 2,
           "diplomacy": -1,

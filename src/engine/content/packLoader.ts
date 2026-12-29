@@ -5,7 +5,7 @@ export { TICKER_BLURBS, PACKS };
 import { pickEvent, type Card } from "./pickEvent.ts";
 import type { PackEvent } from "./types.ts";
 import { nationAliasTags } from "./nationAliases.ts";
-import { cardReachable, scaledMinTurn } from "../matchLength.ts";
+import { cardReachable, revwarMapStage, scaledMinTurn } from "../matchLength.ts";
 import { MUST_REMAIN_MODERN_ANCHORS, matchOnMuzeTrack, muzeTrackEvents } from "../muzeTrack.ts";
 
 function isTermLimitsCard(event: { tags?: string[] }) {
@@ -128,6 +128,7 @@ export function toPackCrisis(event: PackEvent): CrisisCard {
     body: event.brief || event.body || "",
     source: "crisis",
     ...(badge ? { badge } : {}),
+    tags: (event.tags || []).map((tag) => String(tag).toLowerCase()),
     choices: event.choices.slice(0, 3).map((choice, i) => {
       const id = choice.id || `c${i + 1}`;
       if (choice.effects) PACK_EFFECTS.set(`${event.id}:${id}`, choice.effects);
@@ -194,6 +195,14 @@ function drawFrom(state: MatchState, deck: Array<PackEvent & Card>, seen: Set<st
   );
 }
 
+function revwarStageFits(event: { tags?: string[] }, turn: number, maxTurns: number) {
+  const tags = (event.tags || []).map((tag) => String(tag).toLowerCase());
+  const stage = revwarMapStage(turn, maxTurns);
+  if (tags.includes("map_full") && stage < 3) return false;
+  if (tags.includes("map_colonies") && stage < 2) return false;
+  return true;
+}
+
 function scaledDeck(state: MatchState, deck: Array<PackEvent & Card>) {
   if (state.era !== "revwar") return deck;
   return deck.map((event) => ({
@@ -209,6 +218,7 @@ function reachableDeck(state: MatchState, deck: Array<PackEvent & Card>, shownTu
     if (state.era === "openworld" && isOpposingThumbsCard(event) && !(state.packSeen || []).includes(event.id) && shownTurn + 2 > state.maxTurns) {
       return false;
     }
+    if (state.era === "revwar" && !revwarStageFits(event, shownTurn, state.maxTurns)) return false;
     return true;
   });
 }

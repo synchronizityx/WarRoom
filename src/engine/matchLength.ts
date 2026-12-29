@@ -8,10 +8,16 @@ export function cardReachable(minTurn: number | undefined, maxTurns: number) {
   return (minTurn || 1) <= maxTurns;
 }
 
-/** 1776 progressive map prep for a later patch. Stage 2 after 25% of T, Stage 3 after 65% of T. */
+/** 1776 progressive map. Stage 2 unlocks at ceil(0.25*T)+1; Stage 3 at ceil(0.65*T)+1. */
 export function revwarStageTurn(stage: 2 | 3, maxTurns: number) {
   const pct = stage === 2 ? 0.25 : 0.65;
-  return Math.max(1, Math.round(maxTurns * pct));
+  return Math.ceil(pct * maxTurns) + 1;
+}
+
+export function revwarMapStage(turn: number, maxTurns: number): 1 | 2 | 3 {
+  if (turn >= revwarStageTurn(3, maxTurns)) return 3;
+  if (turn >= revwarStageTurn(2, maxTurns)) return 2;
+  return 1;
 }
 
 export function scaledMinTurn(minTurn: number, maxTurns: number, baseTurns = 12) {
