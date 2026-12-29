@@ -298,6 +298,10 @@ export interface MatchState {
     thumbs?: { pair: string; twinId: string; dueTurn: number; openedTurn?: number }[];
     thumbsClosed?: string[];
   };
+  longMemory?: {
+    stories?: string[];
+    seenChapters?: string[];
+  };
   patch5?: {
     enableDonroeDoctrine?: boolean;
     enableCounterweight?: boolean;

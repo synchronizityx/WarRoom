@@ -11,6 +11,7 @@ import {
 import { scriptedCrisisCampaign } from "./muzeTrack.ts";
 import { pickPatch4DCrisis } from "./patch4d.ts";
 import { pickPatch5Crisis } from "./patch5.ts";
+import { pickLongMemoryCrisis } from "./longMemory.ts";
 
 export const CUBA_CHAIN_IDS = [
   "EXT_560", "EXT_561", "EXT_562", "EXT_563", "EXT_564", "EXT_565", "EXT_566", "EXT_567",
@@ -437,6 +438,20 @@ export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard
   if (reply) {
     delayDueThumbs(state, shownTurn);
     return reply;
+  }
+  if (bag(state).wildcardTwin && (bag(state).wildcardTwinTurn || 0) <= shownTurn) {
+    const dueTwin = maybeWildcard(state, shownTurn);
+    if (dueTwin) return dueTwin;
+  }
+  if (state.era === "openworld" && shownTurn === state.maxTurns && !bag(state).cubaNext) {
+    const finale = pickLongMemoryCrisis(state, shownTurn);
+    if (finale?.id === "CLD_LM_200") return finale;
+  }
+  const memory = pickLongMemoryCrisis(state, shownTurn);
+  if (memory) {
+    delayDueThumbs(state, shownTurn);
+    delayWildcardTwin(state, shownTurn);
+    return memory;
   }
   const wildcard = maybeWildcard(state, shownTurn);
   if (wildcard) {

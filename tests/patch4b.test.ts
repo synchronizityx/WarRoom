@@ -175,7 +175,7 @@ describe("Patch 4B mirrors and wildcards", () => {
       for (let i = 0; i < ids.length; i++) {
         if (/^NS_MIR_0[13579]$/.test(ids[i])) {
           twinSeen += 1;
-          const even = ids[i].replace(/(\d)$/, (d) => String(Number(d) + 1));
+          const even = ids[i].replace(/(\d+)$/, (d) => String(Number(d) + 1).padStart(d.length, "0"));
           if (ids.slice(i + 1).includes(even)) twinOk += 1;
         }
       }

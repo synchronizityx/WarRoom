@@ -19,6 +19,11 @@ function isPatch5RareCard(event: { tags?: string[] }) {
   });
 }
 
+function isHeldLongMemoryCard(event: { id?: string; tags?: string[] }) {
+  if (event.id === "CLD_LM_200") return true;
+  return (event.tags || []).some((tag) => /^chapter_0[1-4]$/.test(String(tag).toLowerCase()));
+}
+
 export function isSystemOnlyCard(event: { tags?: string[] }) {
   return (event.tags || []).some((tag) => String(tag).toLowerCase() === "system_only");
 }
@@ -174,7 +179,7 @@ function eraDeck(era: string) {
   const cached = ERA_DECKS.get(era);
   if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !isPatch5RareCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)) && !(era === "modern" && isMuzeTrackCard(event)))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !isPatch5RareCard(event) && !isHeldLongMemoryCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)) && !(era === "modern" && isMuzeTrackCard(event)))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),

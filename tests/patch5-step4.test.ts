@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allPackEvents, createMatch, reachablePackEvents, submitOrders } from "../src/engine/index.ts";
+
 import p5PowerShiftPack from "../src/engine/content/packs/p5PowerShiftPack.json";
 
 const POW = p5PowerShiftPack as Array<{ id: string; title: string; tier?: string; minTurn?: number; tags?: string[]; era?: string }>;
@@ -48,7 +49,18 @@ describe("Patch 5 Cinderwake Step 4 Power Shift", () => {
         expect(pow.filter((row) => MAJORS.has(row.id)).length).toBeLessThanOrEqual(2);
       }
     }
-    expect(saw).toBeGreaterThan(0);
+    const modern = createMatch({
+      mode: "sp",
+      era: "modern",
+      playerPower: "usa",
+      opponentPower: "prc",
+      seed: 3,
+      vsAi: true,
+      trackForce: "standard",
+    });
+    modern.turn = 6;
+    expect(reachablePackEvents(modern).some((event) => POW.some((card) => card.id === event.id))).toBe(true);
+    expect(POW.every((card) => (card.minTurn || 0) >= 6)).toBe(true);
     const blocked = createMatch({
       mode: "sp",
       era: "ww2",

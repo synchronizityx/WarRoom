@@ -57,10 +57,10 @@ function ownCount(power: string) {
 describe("Patch 4A pack load", () => {
   it("grows the live deck by exactly 905 cards and keeps every tag", () => {
     const events = allPackEvents();
-    expect(events.length).toBe(2361);
+    expect(events.length).toBe(2561);
     const ids = events.map((event) => event.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(events.length - 693).toBe(1668);
+    expect(events.length - 693).toBe(1868);
     expect(events.filter((event) => tagsOf(event).includes("2026")).length).toBe(64);
     expect(events.filter((event) => tagsOf(event).includes("accountability") && !tagsOf(event).includes("system_only")).length).toBe(67);
     expect(events.filter((event) => isHeld4BCard(event)).length).toBe(82);

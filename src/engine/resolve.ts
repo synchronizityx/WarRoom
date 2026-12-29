@@ -41,6 +41,7 @@ import { allPackEvents, mapPackField, packEffectsFor, tickerLine, toPackCrisis }
 import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
 import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
 import { notePatch5Choice, stampPatch5 } from "./patch5.ts";
+import { stampLongMemory } from "./longMemory.ts";
 import { captureChoiceSnapshot, publicPatch4D, recordResolvedChoice, stampPatch4D, tickPatch4DOverstay } from "./patch4d.ts";
 import {
   climateFinalePending,
@@ -222,6 +223,7 @@ export function createMatch(opts: {
     enableCounterweight: opts.enableCounterweight,
     enableOpenHand: opts.enableOpenHand,
   });
+  stampLongMemory(state);
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -1656,6 +1658,7 @@ export function migrateMatch(state: MatchState): MatchState {
   stampPatch4D(state);
   stampPatch4E(state);
   stampPatch5(state);
+  stampLongMemory(state);
   if (!state.scenarioTrack) {
     state.scenarioTrack = resolveScenarioTrack({
       seed: state.seed,
