@@ -42,6 +42,7 @@ import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
 import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
 import { notePatch5Choice, stampPatch5 } from "./patch5.ts";
 import { stampLongMemory } from "./longMemory.ts";
+import { beginSunriseTurn, noteSunriseChoice, stampSunrise, sunriseCardAllowed, takeSunriseTicker } from "./sunrise.ts";
 import { captureChoiceSnapshot, publicPatch4D, recordResolvedChoice, stampPatch4D, tickPatch4DOverstay } from "./patch4d.ts";
 import {
   climateFinalePending,
@@ -103,6 +104,7 @@ export function createMatch(opts: {
   enableDonroeDoctrine?: boolean;
   enableCounterweight?: boolean;
   enableOpenHand?: boolean;
+  enableSunrise?: boolean;
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
@@ -198,6 +200,9 @@ export function createMatch(opts: {
       enableCounterweight: opts.enableCounterweight ?? true,
       enableOpenHand: opts.enableOpenHand ?? true,
     },
+    sunrise: {
+      enableSunrise: opts.enableSunrise ?? true,
+    },
     debtEcho: null,
     govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
@@ -224,6 +229,7 @@ export function createMatch(opts: {
     enableOpenHand: opts.enableOpenHand,
   });
   stampLongMemory(state);
+  stampSunrise(state, { enableSunrise: opts.enableSunrise });
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -296,6 +302,7 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
       applyChoice(state, power, card, order.choiceId, cause);
       recordResolvedChoice(state, power, card, order.choiceId, before);
       notePatch5Choice(state, card);
+      noteSunriseChoice(state, card, order.choiceId);
       return;
     }
   }
@@ -1498,6 +1505,8 @@ export function resolveTurn(state: MatchState) {
   }
   maybeUndercurrent(state);
   maybeSpinOpenWorld(state);
+  const sunriseNotes = takeSunriseTicker(state);
+  if (sunriseNotes.length) state.headlines = [...sunriseNotes, ...state.headlines].slice(0, 3);
   state.bulletin = [
     ...state.headlines,
     (state.battle as { verdict?: string } | null)?.verdict || "No open clash this turn.",
@@ -1509,6 +1518,7 @@ export function resolveTurn(state: MatchState) {
   maybeArmClimateFinale(state);
   const actor = state.players[0].power;
   const shownTurn = state.turn + 1;
+  beginSunriseTurn(state, shownTurn);
   const finale = pickClimateFinaleCrisis(state);
   const held = finale ? null : pickHeldCrisis(state, shownTurn);
   state.crisis = finale
@@ -1516,6 +1526,9 @@ export function resolveTurn(state: MatchState) {
     : held
       ? cloneCrisis(held)
       : cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state, shownTurn, true));
+  if (state.crisis && !sunriseCardAllowed(state, state.crisis, shownTurn)) {
+    state.crisis = cloneCrisis(pickCrisis(state, shownTurn, true));
+  }
   if (!held) state.seatCrises = undefined;
   if (state.winner) state.crisis = state.patch4e?.stage === "epilogue" ? state.crisis : null;
   state.turn += 1;
@@ -1659,6 +1672,7 @@ export function migrateMatch(state: MatchState): MatchState {
   stampPatch4E(state);
   stampPatch5(state);
   stampLongMemory(state);
+  stampSunrise(state);
   if (!state.scenarioTrack) {
     state.scenarioTrack = resolveScenarioTrack({
       seed: state.seed,

@@ -24,6 +24,10 @@ function isHeldLongMemoryCard(event: { id?: string; tags?: string[] }) {
   return (event.tags || []).some((tag) => /^chapter_0[1-4]$/.test(String(tag).toLowerCase()));
 }
 
+function isSunrisePackCard(event: { id?: string; tags?: string[] }) {
+  return (event.tags || []).some((tag) => String(tag).toLowerCase() === "sunrise") || String(event.id || "").startsWith("CLD_SR_");
+}
+
 export function isSystemOnlyCard(event: { tags?: string[] }) {
   return (event.tags || []).some((tag) => String(tag).toLowerCase() === "system_only");
 }
@@ -137,7 +141,8 @@ export function packEventCount() {
 const PACK_EFFECTS = new Map<string, Record<string, number>>();
 
 export function toPackCrisis(event: PackEvent): CrisisCard {
-  const badge = (event.tags || []).some((tag) => String(tag).toLowerCase() === "2026") ? "2026" : undefined;
+  const tags = (event.tags || []).map((tag) => String(tag).toLowerCase());
+  const badge = tags.includes("sunrise") || tags.includes("what_if") ? "What if" : tags.includes("2026") ? "2026" : undefined;
   return {
     id: event.id,
     title: event.title,
@@ -179,7 +184,7 @@ function eraDeck(era: string) {
   const cached = ERA_DECKS.get(era);
   if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !isPatch5RareCard(event) && !isHeldLongMemoryCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)) && !(era === "modern" && isMuzeTrackCard(event)))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !isPatch5RareCard(event) && !isHeldLongMemoryCard(event) && !isSunrisePackCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)) && !(era === "modern" && isMuzeTrackCard(event)))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),

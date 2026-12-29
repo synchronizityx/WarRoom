@@ -3,6 +3,7 @@ import { allPackEvents, rememberPackPick, toPackCrisis } from "./content/packLoa
 import type { PackEvent } from "./content/types.ts";
 import { cardReachable } from "./matchLength.ts";
 import { matchOnMuzeTrack, scriptedCrisisCampaign } from "./muzeTrack.ts";
+import { sunriseBlocksCard } from "./sunrise.ts";
 
 export const HAVANA_STRIKE_IDS = ["GPT_DD_010", "MUZ_DD_005", "CLD_DD_006", "CPL_DD_004"] as const;
 export const LEAFLET_FLIGHT_IDS = ["GPT_DD_001", "MUZ_DD_001", "MUZ_DD_002", "CLD_DD_003", "CPL_DD_001", "CPL_DD_002"] as const;
@@ -129,7 +130,7 @@ function donroePool(state: MatchState, shownTurn: number) {
   const held = bag(state);
   const exclusive = new Set(held.exclusive || []);
   return allPackEvents().filter((event) => {
-    if (!isDonroeCard(event) || !eligibleTurn(state, event, shownTurn) || !arcReady(state, event)) return false;
+    if (!isDonroeCard(event) || !eligibleTurn(state, event, shownTurn) || !arcReady(state, event) || sunriseBlocksCard(state, event)) return false;
     const group = exclusiveGroup(event.id);
     if (group && exclusive.has(group)) return false;
     return true;
@@ -140,10 +141,10 @@ function replyPool(state: MatchState, shownTurn: number) {
   const held = bag(state);
   const out: PackEvent[] = [];
   if (counterEnabled(state) && (held.counterShown || 0) < 2) {
-    out.push(...allPackEvents().filter((event) => isCounterweightCard(event) && hasTag(event, "answers_donroe") && eligibleTurn(state, event, shownTurn)));
+    out.push(...allPackEvents().filter((event) => isCounterweightCard(event) && hasTag(event, "answers_donroe") && eligibleTurn(state, event, shownTurn) && !sunriseBlocksCard(state, event)));
   }
   if (openHandEnabled(state) && (held.openHandShown || 0) < 2) {
-    out.push(...allPackEvents().filter((event) => isOpenHandCard(event) && hasTag(event, "answers_donroe") && eligibleTurn(state, event, shownTurn)));
+    out.push(...allPackEvents().filter((event) => isOpenHandCard(event) && hasTag(event, "answers_donroe") && eligibleTurn(state, event, shownTurn) && !sunriseBlocksCard(state, event)));
   }
   return out;
 }
@@ -179,7 +180,7 @@ export function pickPatch5Crisis(state: MatchState, shownTurn: number, mode: "re
   }
 
   if (counterEnabled(state) && (held.counterShown || 0) < 2 && rareRoll(state)) {
-    const pool = allPackEvents().filter((event) => isCounterweightCard(event) && eligibleTurn(state, event, shownTurn));
+    const pool = allPackEvents().filter((event) => isCounterweightCard(event) && eligibleTurn(state, event, shownTurn) && !sunriseBlocksCard(state, event));
     const pick = pickFrom(state, pool);
     if (pick) {
       held.counterShown = (held.counterShown || 0) + 1;

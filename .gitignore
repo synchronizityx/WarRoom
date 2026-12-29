@@ -13,6 +13,7 @@ test-results/
 .dev.vars*
 *.local
 .DS_Store
+src/engine/content/packs/packed/
 WarRoom_Offline.html
 WarRoom_Offline.zip
 PLAY_WarRoom.bat

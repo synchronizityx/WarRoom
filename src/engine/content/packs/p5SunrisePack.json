@@ -1,0 +1,4691 @@
+[
+  {
+    "id": "CLD_SR_001",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "energy"
+    ],
+    "title": "The Lights Stay On",
+    "brief": "Havana has had power for eleven days in a row. People keep candles by the door anyway, and nobody has said it out loud, in case it hears.",
+    "choices": [
+      {
+        "label": "Rebuild the whole grid",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "The last blackout is on a Tuesday. It lasts for nine minutes, and four people apologise."
+      },
+      {
+        "label": "Send solar to villages",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "A clinic in the mountains keeps its vaccines cold all summer. The candles go in a drawer."
+      },
+      {
+        "label": "Sell them the power",
+        "effects": {
+          "budget": 2,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "A cable comes over from Florida. The bill arrives in dollars, and is discussed."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_002",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "prisoners"
+    ],
+    "title": "The Gate Opens Both Ways",
+    "brief": "Hundreds of political prisoners are walking out of a Cuban jail this morning. One of them has stopped to hold the gate for the guard.",
+    "choices": [
+      {
+        "label": "Fund a truth commission",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "It takes statements for two years. The guard gives his in the first week."
+      },
+      {
+        "label": "Offer a wide amnesty",
+        "effects": {
+          "heat": -2,
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Few are satisfied, and nobody is shot. The old regime had never tried that."
+      },
+      {
+        "label": "Try the worst",
+        "effects": {
+          "legitimacy": 2,
+          "heat": 1,
+          "cohesion": 1
+        },
+        "outcome": "There are nineteen trials, with real lawyers. Two of the accused are acquitted, and that is what convinces people."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_003",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "returnees"
+    ],
+    "title": "One-Way Ticket, Miami to Havana",
+    "brief": "The noon flight to Havana is full, and none of the passengers has bought a return. One has brought a door key from 1961.",
+    "choices": [
+      {
+        "label": "Offer tax-free years",
+        "effects": {
+          "budget": 1,
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Nine thousand small businesses open by Christmas. Four hundred of them are the same sandwich."
+      },
+      {
+        "label": "Fund their start-ups",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "A grandmother opens the shop that her father lost, and her first customer is the man who had been living in it."
+      },
+      {
+        "label": "Let them settle",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The key does not fit. The woman inside lets him in, and they talk until dark."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_004",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "property"
+    ],
+    "title": "Two Deeds for One House",
+    "brief": "A family in Miami owns this house, on paper from 1958. A family in Havana has lived in it for sixty years, and has just painted it.",
+    "choices": [
+      {
+        "label": "Pay the old owners",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "A bond is issued, and the paint stays. The two families spend New Year together, carefully."
+      },
+      {
+        "label": "Return the houses",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The paperwork is perfect. A street of people stands outside with their beds."
+      },
+      {
+        "label": "Leave it to courts",
+        "effects": {
+          "legitimacy": 1,
+          "heat": -1,
+          "cohesion": -1,
+          "budget": -1,
+          "diplomacy": 1
+        },
+        "outcome": "There are six thousand cases, and four judges. The judges are extremely well fed."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_005",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "press"
+    ],
+    "title": "Eleven Newspapers by Friday",
+    "brief": "For sixty years, the state controlled Cuba's legal newspapers. There are now eleven free ones, and nine of them disagree about the weather.",
+    "choices": [
+      {
+        "label": "Leave them alone",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "By spring there are six left, and they are good. One of them is very rude about you."
+      },
+      {
+        "label": "Train the reporters",
+        "effects": {
+          "cohesion": 1,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "A young woman asks a minister the same question four times. The country has never seen that before."
+      },
+      {
+        "label": "Buy the friendly ones",
+        "effects": {
+          "intel": 2,
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "Everybody knows by the weekend. The other nine agree, for once."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_006",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "farming"
+    ],
+    "title": "The Marabú Comes Down",
+    "brief": "Vast stretches of Cuba's farmland have been lost to a thorn bush called marabú. A farmer has cleared one field of it by hand, and planted beans.",
+    "choices": [
+      {
+        "label": "Send tractors",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "The noise carries for miles. People come out to look at the horizon, which is new."
+      },
+      {
+        "label": "Give out the land",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Two hundred thousand families get a title each. Many have it framed before they plough."
+      },
+      {
+        "label": "Make charcoal",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1
+        },
+        "outcome": "The bush burns beautifully. It turns out that Cuba has been growing a premium barbecue product for thirty years."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_007",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "money"
+    ],
+    "title": "A Wage You Can Count",
+    "brief": "A surgeon in Havana used to earn less than a taxi driver, and drove a taxi. The new currency has held for ninety days, and she has sold the taxi.",
+    "choices": [
+      {
+        "label": "Back the new peso",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "It holds. She buys a refrigerator, and invites people to see it."
+      },
+      {
+        "label": "Use the dollar",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2,
+          "military": 1
+        },
+        "outcome": "Prices settle at once. The new coins, with a palm tree on them, are never issued."
+      },
+      {
+        "label": "Let it float",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It floats, sinks a little and floats. The surgeon keeps one eye on the taxi."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_008",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "vote"
+    ],
+    "title": "The Second Election",
+    "brief": "Anyone can hold one free election. Cuba is about to hold its second, and the government is losing.",
+    "choices": [
+      {
+        "label": "Send observers only",
+        "effects": {
+          "legitimacy": 3,
+          "intel": -1,
+          "heat": -1
+        },
+        "outcome": "The government loses, makes a short speech and carries its own boxes out. The country goes very quiet, and then it cheers."
+      },
+      {
+        "label": "Help your favourites",
+        "effects": {
+          "intel": 1,
+          "cohesion": 1,
+          "diplomacy": -2
+        },
+        "outcome": "They win by a little. Everyone wonders if they would have won without you, and so do they."
+      },
+      {
+        "label": "Offer a delay",
+        "effects": {
+          "heat": -1,
+          "legitimacy": -2,
+          "military": 1
+        },
+        "outcome": "They thank you, and hold it on the Sunday, as planned."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_009",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "army"
+    ],
+    "title": "What to Do With the Generals",
+    "brief": "Cuba's army used to own the hotels. The hotels are being sold, and forty generals would like to know what they do now.",
+    "choices": [
+      {
+        "label": "Retire them on pensions",
+        "effects": {
+          "heat": -2,
+          "budget": -1,
+          "legitimacy": -1,
+          "military": 1
+        },
+        "outcome": "They take up dominoes. The games are long, strategic and never finished."
+      },
+      {
+        "label": "Retrain the good ones",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "A colonel who ran a hotel now runs disaster relief. The soup is hot, and arrives on time."
+      },
+      {
+        "label": "Dismiss them all",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "military": -2
+        },
+        "outcome": "One of them opens a hotel."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_010",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "tourism"
+    ],
+    "title": "The Beach Is Full",
+    "brief": "Cuba has had more visitors this spring than in the last five years together. A waiter in Varadero has learned to say \"we are out of mint\" in nine languages.",
+    "choices": [
+      {
+        "label": "Cap the hotels",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "The beach still has a beach on it. The waiting list becomes the best advertisement they have."
+      },
+      {
+        "label": "Build quickly",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -1,
+          "cohesion": -1
+        },
+        "outcome": "Forty towers go up. The old men on the sea wall move their chairs to where the sun is now."
+      },
+      {
+        "label": "Train local owners",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Every third house is a guest house. The breakfast is enormous, and is not optional."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_011",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "baseball"
+    ],
+    "title": "Home Side",
+    "brief": "Cuba's best players used to have to escape in order to play. This year they can play abroad and come home, and there is a game tonight with nobody missing.",
+    "choices": [
+      {
+        "label": "Host the series there",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": 2,
+          "budget": -1,
+          "heat": -1
+        },
+        "outcome": "The stadium holds fifty-five thousand. The players who left years ago are read out by name, and it takes a while."
+      },
+      {
+        "label": "Buy up the talent",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1
+        },
+        "outcome": "The scouts have better seats than the families."
+      },
+      {
+        "label": "Fund the small fields",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "There are two hundred new diamonds. The bases on some of them are still shoes, out of preference."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_012",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "medicine"
+    ],
+    "title": "The Vaccine From Havana",
+    "brief": "Under the old system, Cuba's scientists made vaccines with almost nothing. They now have a budget, and have asked what the second freezer is for.",
+    "choices": [
+      {
+        "label": "Fund a joint lab",
+        "effects": {
+          "intel": 3,
+          "budget": -1
+        },
+        "outcome": "A lung cancer drug gets through its trials. The team celebrates by turning on both freezers."
+      },
+      {
+        "label": "Hire them away",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Forty of them go to Boston. Six come back by winter, and it is mostly because of the winter."
+      },
+      {
+        "label": "Help them sell it",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "It costs a tenth of the usual price. Three large firms take an interest, and then take lawyers."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_013",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "ports",
+      "shipping"
+    ],
+    "title": "The Deepest Harbour in the Gulf",
+    "brief": "The port of Mariel can take the biggest ships afloat. For years it stood half empty, and there are nine waiting outside this morning.",
+    "choices": [
+      {
+        "label": "Double the docks",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -1,
+          "military": 1
+        },
+        "outcome": "Cranes go up along the shore. At night, they look like a second city."
+      },
+      {
+        "label": "Link the canal",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "intel": -1
+        },
+        "outcome": "Cargo from Asia is now sorted in Cuba. A dispatcher in Mariel knows more about Rotterdam than Rotterdam does."
+      },
+      {
+        "label": "Inspect everything",
+        "effects": {
+          "legitimacy": 2,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "Nothing gets through that should not. The queue can be seen from space."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_014",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "cars"
+    ],
+    "title": "What the Mechanics Know",
+    "brief": "Cuba's mechanics have kept 1950s cars running for sixty years, using boat engines and shampoo. A new factory has opened outside Havana, and has hired four hundred of them.",
+    "choices": [
+      {
+        "label": "Let them run it",
+        "effects": {
+          "intel": 2,
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "They find eleven faults in the design on the first morning. Three of them are fixed with shampoo."
+      },
+      {
+        "label": "Send your engineers",
+        "effects": {
+          "legitimacy": 2,
+          "budget": 1,
+          "cohesion": -1
+        },
+        "outcome": "The engineers bring manuals. By June, the manuals have notes in them."
+      },
+      {
+        "label": "Save the old cars",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "They are a national treasure now, by law. They still need to be pushed on Mondays."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_015",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "internet",
+      "youth"
+    ],
+    "title": "A Generation Logs On",
+    "brief": "Cuban teenagers taught themselves to code by passing around hard drives. They have just been given fast internet, and somebody in Santiago has built something.",
+    "choices": [
+      {
+        "label": "Invest early",
+        "effects": {
+          "budget": 2,
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "It is worth a billion dollars in three years. The founder still lives with her grandmother, who runs the meetings."
+      },
+      {
+        "label": "Fund coding schools",
+        "effects": {
+          "intel": 2,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "Every town has one. The hard drives are kept on a shelf, like medals."
+      },
+      {
+        "label": "Protect their data",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "It is the strictest privacy law in the hemisphere. They remember what it was like to be read."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_016",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "sea"
+    ],
+    "title": "Fishing Boats Coming the Wrong Way",
+    "brief": "The Coast Guard has stopped a small boat between Havana and Key West. It is heading south, and the family on it are moving home.",
+    "choices": [
+      {
+        "label": "Wave them through",
+        "effects": {
+          "cohesion": 2,
+          "heat": -1,
+          "intel": -1
+        },
+        "outcome": "The officer radios it in twice, since nobody has a form for it. He salutes."
+      },
+      {
+        "label": "Escort them in",
+        "effects": {
+          "military": 1,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "A cutter that spent twenty years turning people back shows them the channel."
+      },
+      {
+        "label": "Make a form",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "It is one page long. Under \"reason for travel\", most people write the same word."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_017",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "food"
+    ],
+    "title": "The Last Ration Book",
+    "brief": "The last ration book has been given to a museum in Havana. The school groups who come to see it ask what the little squares are for.",
+    "choices": [
+      {
+        "label": "Fund the museum",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "There is a chair next to it, for grandparents. It is usually taken."
+      },
+      {
+        "label": "Fund a food bank",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "Some people still need one, and it says so on the door without any slogan."
+      },
+      {
+        "label": "Sell copies",
+        "effects": {
+          "budget": 1,
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "They make a very popular notebook. This is argued about for a month."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_018",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "churches"
+    ],
+    "title": "Bells on a Tuesday",
+    "brief": "A village church in Cuba has its bell back, sixty years after it was melted down. The priest is not certain how one rings it.",
+    "choices": [
+      {
+        "label": "Send a bell-ringer",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "He comes from Texas. By the evening half the village has had a turn, and nobody has slept."
+      },
+      {
+        "label": "Fund the roof first",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1,
+          "cohesion": -1,
+          "diplomacy": 2
+        },
+        "outcome": "It is practical. The bell sits in the aisle, and children hit it with a spoon."
+      },
+      {
+        "label": "Leave it to them",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "They work it out. It rings at noon, and then again at noon, more or less."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_019",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "trade"
+    ],
+    "title": "Made in Cuba, Proudly Expensive",
+    "brief": "Cuban goods used to be hard to find because they were banned. They are now hard to find because they are sold out.",
+    "choices": [
+      {
+        "label": "Open the market fully",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The cigars are legal, and rather less exciting. Sales triple anyway."
+      },
+      {
+        "label": "Protect your farmers",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "diplomacy": -2
+        },
+        "outcome": "Florida's growers are relieved. Cuba's sell to Canada, and send a postcard."
+      },
+      {
+        "label": "Set joint standards",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "There is a stamp with both flags on it. It becomes the thing people look for."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_020",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "teachers"
+    ],
+    "title": "The Teachers Are Asked to Travel",
+    "brief": "Cuba's reading scheme has worked so well that eleven countries have asked for its teachers. This time, the teachers will keep their own wages.",
+    "choices": [
+      {
+        "label": "Sponsor the scheme",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "budget": -1,
+          "heat": -1
+        },
+        "outcome": "A girl in Haiti reads a bus timetable aloud to everybody at the stop. She reads it again on the way home."
+      },
+      {
+        "label": "Copy it at home",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": -1,
+          "cohesion": 2
+        },
+        "outcome": "It turns out that Ohio could use it as well."
+      },
+      {
+        "label": "Ask who's paying",
+        "effects": {
+          "intel": 1,
+          "budget": 1,
+          "diplomacy": -1
+        },
+        "outcome": "The teachers are. They show you the payslips, which are the best part."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_021",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "invasion"
+    ],
+    "title": "What It Cost",
+    "brief": "Soldiers and civilians died in the fighting that ended the old regime. A mother in Matanzas and a mother in Tennessee have written to you in the same week.",
+    "choices": [
+      {
+        "label": "Answer both by hand",
+        "effects": {
+          "legitimacy": 3,
+          "military": -1,
+          "heat": -1
+        },
+        "outcome": "It takes all evening. Later on, the two of them begin writing to each other."
+      },
+      {
+        "label": "Pay for the rebuilding",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": 2,
+          "budget": -3
+        },
+        "outcome": "Every street that was hit is rebuilt first. The names are on a wall, all of them, in one alphabet."
+      },
+      {
+        "label": "Withdraw the troops",
+        "effects": {
+          "heat": -3,
+          "diplomacy": 1,
+          "military": -2
+        },
+        "outcome": "They leave within the year, as you had promised. Nobody in Havana had quite believed that part."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_022",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "guantanamo"
+    ],
+    "title": "The Landlord Would Like a Word",
+    "brief": "Free Cuba's first foreign policy request is short. It would like to discuss the rent on Guantánamo Bay, which has not gone up since 1934.",
+    "choices": [
+      {
+        "label": "Negotiate a fair lease",
+        "effects": {
+          "diplomacy": 3,
+          "budget": -2,
+          "military": 1,
+          "heat": -1
+        },
+        "outcome": "The rent is now real money, and the lease has an end date. They cash the first cheque, which is also new."
+      },
+      {
+        "label": "Hand it back",
+        "effects": {
+          "legitimacy": 3,
+          "diplomacy": 2,
+          "military": -3,
+          "heat": -1
+        },
+        "outcome": "The flag comes down at sunset. It is the most popular thing that you do south of Florida."
+      },
+      {
+        "label": "Keep the old terms",
+        "effects": {
+          "military": 2,
+          "budget": 1,
+          "diplomacy": -3
+        },
+        "outcome": "It is entirely legal. They bring it up at every meeting, before the coffee."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_023",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "rus",
+      "prc",
+      "needs_cuba_free",
+      "phase_1",
+      "spies"
+    ],
+    "title": "Everyone Out by Thursday",
+    "brief": "Free Cuba has given Russian and Chinese intelligence until Thursday to leave their listening posts. They have asked for an extension, and been offered boxes.",
+    "choices": [
+      {
+        "label": "Search the empty rooms",
+        "effects": {
+          "intel": 3,
+          "heat": 1
+        },
+        "outcome": "They took the machines, and forgot the log book. It has been kept in very tidy handwriting."
+      },
+      {
+        "label": "Let them go quietly",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "There is a toast at the airport. Nobody inhales."
+      },
+      {
+        "label": "Make it a school",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "intel": -2
+        },
+        "outcome": "The roof has the best radio reception in the Caribbean. The children pick up baseball from everywhere."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_024",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "debt"
+    ],
+    "title": "Sixty Years of Unpaid Bills",
+    "brief": "Free Cuba has inherited the old regime's debts, to half of the world. It has written to every creditor in the same polite words: \"That was not us.\"",
+    "choices": [
+      {
+        "label": "Lead a write-off",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 1,
+          "budget": -3,
+          "heat": -1
+        },
+        "outcome": "The slate is mostly clean. One small European bank frames its share."
+      },
+      {
+        "label": "Swap debt for nature",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "The reefs are now protected by forty banks. The fish have never had such good credit."
+      },
+      {
+        "label": "Demand full payment",
+        "effects": {
+          "budget": 3,
+          "diplomacy": -1,
+          "cohesion": -2
+        },
+        "outcome": "They pay the first instalment on time. It would have been two hospitals."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_025",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "nickel",
+      "batteries"
+    ],
+    "title": "The Red Earth of Moa",
+    "brief": "The hills around Moa hold some of the world's largest nickel reserves, and many batteries use nickel. Six countries have flown in with contracts, and one with flowers.",
+    "choices": [
+      {
+        "label": "Back a national fund",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "intel": -1
+        },
+        "outcome": "Every child born this year has a share. A baby in Holguín is, technically, in mining."
+      },
+      {
+        "label": "Win the contract",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Your factories hum. The flowers belonged to somebody else."
+      },
+      {
+        "label": "Insist it's clean",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "The river runs clear for the first time in seventy years. It adds four per cent, and buyers pay it."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_026",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "bridge"
+    ],
+    "title": "The Ferry to Key West",
+    "brief": "There has not been a car ferry between Havana and Key West since 1960. The new one leaves at eight, and there is a queue of Buicks that made the crossing the other way.",
+    "choices": [
+      {
+        "label": "Run it daily",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "intel": -1
+        },
+        "outcome": "It takes five hours, and there is dancing by the second. The Buicks are given their own deck."
+      },
+      {
+        "label": "Add fast trains",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "You can go from Miami to Santiago in a day. People do it for lunch, and to say that they have."
+      },
+      {
+        "label": "Limit it to cargo",
+        "effects": {
+          "legitimacy": 1,
+          "budget": 2,
+          "cohesion": -2
+        },
+        "outcome": "It is very efficient. The Buicks wait."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_027",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "corruption"
+    ],
+    "title": "The Minister's New Boat",
+    "brief": "A minister in Cuba's young democracy has bought a very large boat, on a rather small salary. A reporter has the receipts, and she used to be banned.",
+    "choices": [
+      {
+        "label": "Back the prosecutors",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1,
+          "heat": 1
+        },
+        "outcome": "He gets six years. The boat is now a floating clinic, and has kept its name, out of spite."
+      },
+      {
+        "label": "Handle it privately",
+        "effects": {
+          "heat": -1,
+          "diplomacy": 1,
+          "legitimacy": -3
+        },
+        "outcome": "He resigns for his health. The reporter publishes the receipts, and also the diagnosis."
+      },
+      {
+        "label": "Send your auditors",
+        "effects": {
+          "legitimacy": 2,
+          "intel": 1,
+          "diplomacy": -2
+        },
+        "outcome": "They find three more boats. Havana thanks you, and asks when you'll be leaving."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_028",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "inequality"
+    ],
+    "title": "Two Havanas",
+    "brief": "From the new towers, you can see the old tenements, and the other way round. Cuba is twice as rich as it was, and a dockworker wants to know who has his half.",
+    "choices": [
+      {
+        "label": "Fund homes and buses",
+        "effects": {
+          "cohesion": 3,
+          "budget": -2
+        },
+        "outcome": "The number 27 bus now goes everywhere. The dockworker still complains, but he does it sitting down."
+      },
+      {
+        "label": "Keep growing first",
+        "effects": {
+          "budget": 3,
+          "cohesion": -2
+        },
+        "outcome": "There is a third tower. Its lift is as fast as a rumour."
+      },
+      {
+        "label": "Tax the towers",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "diplomacy": -1,
+          "cohesion": 1
+        },
+        "outcome": "Two investors leave, and are replaced in an afternoon."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_029",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "storm"
+    ],
+    "title": "The Hurricane Finds Everyone Ready",
+    "brief": "A category five storm is hours from Cuba. The island has always been good at this, and for the first time it also has concrete, helicopters and a forecast.",
+    "choices": [
+      {
+        "label": "Send ships in early",
+        "effects": {
+          "military": 1,
+          "diplomacy": 2,
+          "budget": -1,
+          "heat": -1
+        },
+        "outcome": "Nobody dies in Pinar del Río. The weathergirl gets a street."
+      },
+      {
+        "label": "Wait to be asked",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": -1,
+          "cohesion": 1
+        },
+        "outcome": "They don't ask. On the Sunday, they send forty of their own linemen to Florida."
+      },
+      {
+        "label": "Share the forecasts",
+        "effects": {
+          "intel": 2,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "One storm centre now covers both shores. It has two coffee machines, and that is a matter of principle."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_030",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "ven",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_2",
+      "oil"
+    ],
+    "title": "Paid in Full This Time",
+    "brief": "Venezuela used to send Cuba oil, and Cuba sent back doctors and bodyguards. Both countries are free now, and have asked each other for an invoice.",
+    "choices": [
+      {
+        "label": "Broker the new deal",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "intel": -1,
+          "heat": -1
+        },
+        "outcome": "Oil is swapped for medicine, at market price. It is a wonderfully boring treaty, and people weep at it."
+      },
+      {
+        "label": "Sell to both instead",
+        "effects": {
+          "budget": 3,
+          "diplomacy": -2
+        },
+        "outcome": "They buy a little from you, to be polite."
+      },
+      {
+        "label": "Guarantee the route",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "Tankers sail with their lights on. That had not been the custom."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_031",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "allies"
+    ],
+    "title": "Cuba Says No",
+    "brief": "You have asked Havana for its vote at the United Nations. The ambassador has explained that Cuba went to some trouble to be able to say no, and would like to use it.",
+    "choices": [
+      {
+        "label": "Respect the vote",
+        "effects": {
+          "legitimacy": 3,
+          "diplomacy": 1,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "It is a perfectly friendly no. Four other countries notice that nothing bad happened."
+      },
+      {
+        "label": "Offer a trade",
+        "effects": {
+          "diplomacy": 1,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "You get an abstention, and a crate of mangoes with no note."
+      },
+      {
+        "label": "Lean on them",
+        "effects": {
+          "military": 1,
+          "cohesion": 1,
+          "diplomacy": -3
+        },
+        "outcome": "You get the vote. You do not get the next nine."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_032",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "exiles",
+      "politics"
+    ],
+    "title": "The President From Hialeah",
+    "brief": "A leading candidate for Cuba's presidency was born in Florida, and has an accent on both sides of the water. Half the island calls him one of them, and half says so differently.",
+    "choices": [
+      {
+        "label": "Stay out of it",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "He loses by two points to a bus driver from Camagüey. They run the ports together."
+      },
+      {
+        "label": "Quietly back him",
+        "effects": {
+          "intel": 2,
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He wins. He spends four years proving that he doesn't take your calls."
+      },
+      {
+        "label": "Change the rules",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": -2
+        },
+        "outcome": "There is now a residency law. He moves in next door to the palace, and waits."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_033",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "space"
+    ],
+    "title": "Closer to the Equator",
+    "brief": "Rockets like to leave from the south, and Cuba is well placed. An engineer in Cienfuegos has pointed this out, with a drawing.",
+    "choices": [
+      {
+        "label": "Share the launch site",
+        "effects": {
+          "intel": 3,
+          "diplomacy": 1,
+          "budget": -2
+        },
+        "outcome": "The first one goes up at dawn. A fisherman says he has never seen anything leave Cuba and come back on schedule."
+      },
+      {
+        "label": "Keep yours in Florida",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Cuba signs with Europe instead. On clear nights, you can watch it from Miami."
+      },
+      {
+        "label": "Fund their engineers",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "There are forty, and then four hundred. The drawing is in the lobby."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_034",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "music"
+    ],
+    "title": "The Night the Music Came Home",
+    "brief": "A singer who was banned from Cuba for forty years has been asked to open the new season in Havana. She is eighty-one, and has asked if her old balcony is still there.",
+    "choices": [
+      {
+        "label": "Broadcast it live",
+        "effects": {
+          "cohesion": 3,
+          "intel": -1,
+          "budget": -1
+        },
+        "outcome": "She sings to a square with a million people in it. They know every word, which they weren't supposed to."
+      },
+      {
+        "label": "Keep it small",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": 1,
+          "intel": -1,
+          "diplomacy": 1
+        },
+        "outcome": "There are four hundred seats, and they're all for people who had hidden her records."
+      },
+      {
+        "label": "Sell the rights",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1
+        },
+        "outcome": "It pays for a conservatory. She is announced by a brand of rum."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_035",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "marshall_plan"
+    ],
+    "title": "A Plan for Ninety Miles Away",
+    "brief": "America rebuilt Europe after a war, from much further off. Your advisers have costed the same for Cuba, and the number has made one of them sit down.",
+    "choices": [
+      {
+        "label": "Pay for everything",
+        "effects": {
+          "legitimacy": 3,
+          "diplomacy": 2,
+          "budget": -3
+        },
+        "outcome": "Ports, schools and power, in five years flat. It's paid back in eleven, with interest, and a parade."
+      },
+      {
+        "label": "Let investors lead",
+        "effects": {
+          "budget": 3,
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The hotels are finished first. The schools are next, on paper."
+      },
+      {
+        "label": "Lend the money",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "They pay on the first of each month. The treasurer brings it herself, for the first year, to make the point."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_036",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "embassy"
+    ],
+    "title": "The Last American Soldier Leaves",
+    "brief": "You promised to go, and the transport is on the runway. The Cuban president has asked if she might walk the last soldier to the plane.",
+    "choices": [
+      {
+        "label": "Go, as promised",
+        "effects": {
+          "legitimacy": 3,
+          "heat": -3,
+          "military": -2
+        },
+        "outcome": "They shake hands at the steps. In Caracas, in Managua and in a good many other places, people watch that handshake twice."
+      },
+      {
+        "label": "Leave a small base",
+        "effects": {
+          "military": 3,
+          "diplomacy": -1,
+          "legitimacy": -1
+        },
+        "outcome": "It is only a small one, you say. She remembers the last one."
+      },
+      {
+        "label": "Leave trainers only",
+        "effects": {
+          "military": 1,
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "There are ninety, in borrowed offices. They're asked to every wedding."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_037",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "boom"
+    ],
+    "title": "The Fastest-Growing Country on Earth",
+    "brief": "The figures are in, and Cuba has grown by fourteen per cent. The economists have checked it three times, and one has bought a flat there.",
+    "choices": [
+      {
+        "label": "Invest long term",
+        "effects": {
+          "budget": 2,
+          "legitimacy": 2,
+          "cohesion": -1,
+          "intel": -1
+        },
+        "outcome": "You own part of a railway, and most of a good idea. It pays for thirty years."
+      },
+      {
+        "label": "Warn of a bubble",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "You are right about the hotels, and wrong about everything else. They thank you for the hotels."
+      },
+      {
+        "label": "Sign a trade pact",
+        "effects": {
+          "diplomacy": 3,
+          "budget": 1,
+          "cohesion": -2
+        },
+        "outcome": "Tariffs go to nothing. A tomato grower in Florida would like a meeting."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_038",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "power"
+    ],
+    "title": "A Navy of Its Own",
+    "brief": "Free Cuba has bought six patrol ships, with its own money. The first thing they do is catch a smuggler who had outrun you for nine years.",
+    "choices": [
+      {
+        "label": "Patrol together",
+        "effects": {
+          "military": 3,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Your captains now ask theirs for directions."
+      },
+      {
+        "label": "Let them lead",
+        "effects": {
+          "military": -1,
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "heat": -1
+        },
+        "outcome": "They run the strait, and you run the paperwork. Smuggling moves to somewhere with worse sailors."
+      },
+      {
+        "label": "Watch them closely",
+        "effects": {
+          "intel": 3,
+          "diplomacy": -2
+        },
+        "outcome": "You find nothing at all. They send you a photograph of your submarine, with a kind note."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_039",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "mediator"
+    ],
+    "title": "Havana Hosts the Talks",
+    "brief": "Two countries on the edge of war have agreed to meet, and neither will come to you. They have both said yes to Havana.",
+    "choices": [
+      {
+        "label": "Let Havana lead",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -3,
+          "intel": -1,
+          "cohesion": -1
+        },
+        "outcome": "There is a deal on the fourth night, on the sea wall. The Cubans will never say who gave way."
+      },
+      {
+        "label": "Ask for a seat",
+        "effects": {
+          "diplomacy": 1,
+          "intel": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You get one, near the back. It has an excellent view of somebody else doing your job."
+      },
+      {
+        "label": "Hold rival talks",
+        "effects": {
+          "cohesion": 2,
+          "military": 1,
+          "diplomacy": -3
+        },
+        "outcome": "Your hall is very handsome. The waiters play cards."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_040",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "endgame"
+    ],
+    "title": "Ninety Miles, Both Ways",
+    "brief": "A generation has grown up in Cuba that has never lived without a vote. One of them is asked on the news what her grandparents were so worried about.",
+    "choices": [
+      {
+        "label": "Teach the history",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "She's in the museum for four hours. She comes out, rings her grandmother and doesn't say very much."
+      },
+      {
+        "label": "Sign a lasting treaty",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "It is a page long, between equals. It took sixty-eight years, and one afternoon."
+      },
+      {
+        "label": "Celebrate with them",
+        "effects": {
+          "cohesion": 3,
+          "budget": -1
+        },
+        "outcome": "There are fireworks off both shores, and boats in the middle that can't decide which to watch."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_041",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "returnees"
+    ],
+    "title": "The Bridge Is Busy Again",
+    "brief": "Almost eight million Venezuelans left their country. This morning on the border bridge, for the first time in years, the queue is on the other side.",
+    "choices": [
+      {
+        "label": "Pay for the buses",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "A driver has done the route eleven times this week. He says that it used to be a very quiet bus."
+      },
+      {
+        "label": "Hold jobs for them",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "There's a list at the bridge: welders, nurses, teachers. A dentist says that he has been a waiter, and cries."
+      },
+      {
+        "label": "Let them choose",
+        "effects": {
+          "legitimacy": 2,
+          "budget": 1,
+          "cohesion": -1
+        },
+        "outcome": "Some go back, and some visit. A good many buy a ticket, and keep it in a drawer."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_042",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "money"
+    ],
+    "title": "Three Zeros, Then Three More",
+    "brief": "Venezuela has cut so many zeros off its money that nobody remembers the first price of bread. For six months now, the price of bread has been the same.",
+    "choices": [
+      {
+        "label": "Back the central bank",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1
+        },
+        "outcome": "A shopkeeper paints his prices on the wall, with a brush. It is an act of faith."
+      },
+      {
+        "label": "Use the dollar",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2,
+          "military": 1
+        },
+        "outcome": "It was half done already. The old notes are folded into handbags, and sold to tourists."
+      },
+      {
+        "label": "Tie it to oil",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2
+        },
+        "outcome": "It goes up. It goes up, and people start watching it very carefully."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_043",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "vote"
+    ],
+    "title": "Ink on the Little Finger",
+    "brief": "Venezuelans are voting, and this time every party has a copy of the count. An old man has shown his inky finger to everyone on the bus.",
+    "choices": [
+      {
+        "label": "Publish every tally",
+        "effects": {
+          "legitimacy": 3,
+          "intel": -1,
+          "heat": -1
+        },
+        "outcome": "Thirty thousand sheets go online by midnight. They match, all of them, and people check for the pleasure of it."
+      },
+      {
+        "label": "Send your observers",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "cohesion": -1,
+          "intel": 1
+        },
+        "outcome": "They have very little to observe. One of them learns to dance."
+      },
+      {
+        "label": "Call it early",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -2
+        },
+        "outcome": "You are right, and it's still rude."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_044",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "oil"
+    ],
+    "title": "The Rust Comes Off",
+    "brief": "The old oil terminal has been scraped down to the metal. An engineer who was sacked over a television broadcast twenty-odd years ago has been asked to turn the valve.",
+    "choices": [
+      {
+        "label": "Bring in partners",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -1,
+          "diplomacy": 1
+        },
+        "outcome": "It flows. He has been carrying the same spanner the whole time."
+      },
+      {
+        "label": "Keep it national",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "It's slower, and it's theirs. The accounts are published every Friday, like football results."
+      },
+      {
+        "label": "Fix the leaks first",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "Lake Maracaibo has fish in it that nobody can name, because nobody has seen one for so long."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_045",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "electricity"
+    ],
+    "title": "The Dam at Guri Hums",
+    "brief": "The Guri Dam can light most of Venezuela, and for years the wires could not carry it. A line crew has reached the last dark town, and the whole town is waiting under one bulb.",
+    "choices": [
+      {
+        "label": "Finish the lines",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "It comes on. Nobody says anything, and then a jukebox that had been playing in 2019 carries on from the same bar."
+      },
+      {
+        "label": "Sell power to Brazil",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Manaus is very well lit. The last town writes a letter by candle."
+      },
+      {
+        "label": "Add solar roofs",
+        "effects": {
+          "legitimacy": 1,
+          "intel": 1,
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "There are two ways of having light now, and people trust the second one."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_046",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "hospital"
+    ],
+    "title": "Children's Ward, Full Shelves",
+    "brief": "A children's hospital in Caracas has medicine on every shelf. The head nurse still counts it each night, and still takes one photograph.",
+    "choices": [
+      {
+        "label": "Fund it long term",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "After three years, she stops counting. She keeps the photographs."
+      },
+      {
+        "label": "Build a drug factory",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "intel": 1
+        },
+        "outcome": "It opens in Valencia, and has begun exporting to the countries that once sent parcels."
+      },
+      {
+        "label": "Bring back the doctors",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Four hundred come home. Chile asks if it could possibly keep some."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_047",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "beauty",
+      "industry"
+    ],
+    "title": "The Catwalk Reopens",
+    "brief": "Venezuela used to win every beauty contest on earth, and considered it an industry. The school has reopened, and there's a queue around the building in heels.",
+    "choices": [
+      {
+        "label": "Back the fashion trade",
+        "effects": {
+          "budget": 2,
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Caracas has a fashion week. The power stays on for all of it, and that gets the loudest applause."
+      },
+      {
+        "label": "Fund engineering too",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "The winner this year designs turbines. She explains one, in the final, in an evening gown."
+      },
+      {
+        "label": "Leave them to it",
+        "effects": {
+          "cohesion": 2,
+          "intel": -1
+        },
+        "outcome": "They win. They're unbearable about it until spring."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_048",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "farming"
+    ],
+    "title": "Coffee Older Than the Oil",
+    "brief": "Before the oil, Venezuela was known for coffee and cocoa. A family in the Andes has gone back to its trees, and found that most of them had waited.",
+    "choices": [
+      {
+        "label": "Buy the first harvest",
+        "effects": {
+          "diplomacy": 1,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "It tastes of oranges, says an expert. The family has never heard of the expert."
+      },
+      {
+        "label": "Build the roads",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "The beans get to the port in a day, not a fortnight. So does the doctor, coming the other way."
+      },
+      {
+        "label": "Push for bigger farms",
+        "effects": {
+          "budget": 3,
+          "cohesion": -2
+        },
+        "outcome": "There's a great deal more of it, and it tastes of coffee."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_049",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "col",
+      "needs_ven_free",
+      "phase_2",
+      "border"
+    ],
+    "title": "The Border Market",
+    "brief": "Four years ago, this crossing between Venezuela and Colombia was run by armed gangs. This morning it's run by a woman with a whistle, and there are mangoes.",
+    "choices": [
+      {
+        "label": "Open six more",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "Trade doubles by the summer. She trains the other six, and hands each of them a whistle."
+      },
+      {
+        "label": "Patrol it jointly",
+        "effects": {
+          "military": 1,
+          "heat": -1,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Two armies share a hut, a radio and a rota. The gangs find this very discouraging."
+      },
+      {
+        "label": "Track the smugglers",
+        "effects": {
+          "intel": 3,
+          "cohesion": -1
+        },
+        "outcome": "They've gone into mangoes. It's a better margin than you'd think."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_050",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "orchestra"
+    ],
+    "title": "The Orchestra in the Slums",
+    "brief": "In a hillside slum in Caracas, children are taught to play the violin before they're taught to be afraid. The state doesn't own the orchestra any more, and it's still playing.",
+    "choices": [
+      {
+        "label": "Send instruments",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "There's a cello going up the hill on a motorbike. Traffic lets it through."
+      },
+      {
+        "label": "Book them a tour",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "intel": -1
+        },
+        "outcome": "They play in Vienna, and don't bow for long enough. They have a bus to catch, and an exam."
+      },
+      {
+        "label": "Build them a hall",
+        "effects": {
+          "cohesion": 3,
+          "budget": -2
+        },
+        "outcome": "It's halfway up the hill. The rich have to climb."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_051",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "militias"
+    ],
+    "title": "The Men on the Motorbikes",
+    "brief": "Armed gangs on motorbikes used to break up Venezuela's protests. Nobody pays them now, and they're sitting outside the same café with nowhere to go.",
+    "choices": [
+      {
+        "label": "Buy the guns back",
+        "effects": {
+          "heat": -2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "There are eleven thousand rifles in a heap. An artist makes a bridge out of some of them, and it holds."
+      },
+      {
+        "label": "Hire them as couriers",
+        "effects": {
+          "budget": 1,
+          "legitimacy": -2,
+          "military": 2
+        },
+        "outcome": "They know every street. Parcels arrive at terrifying speed."
+      },
+      {
+        "label": "Arrest the leaders",
+        "effects": {
+          "legitimacy": 2,
+          "military": 1,
+          "heat": 1
+        },
+        "outcome": "There are nine trials. The rest sell their motorbikes, or learn to ride them slowly."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_052",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "debt"
+    ],
+    "title": "Who Is Owed What",
+    "brief": "Venezuela owes more than its whole economy makes in a year. The lenders have formed a queue, and the first in line has brought his own chair.",
+    "choices": [
+      {
+        "label": "Restructure it all",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "outcome": "It's a two-hundred-page haircut. The man with the chair gets forty cents on the dollar, and leaves the chair."
+      },
+      {
+        "label": "Take it in oil",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2,
+          "cohesion": -1
+        },
+        "outcome": "You are paid in full, by the barrel. People watch the tankers go, and count."
+      },
+      {
+        "label": "Freeze payments",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "diplomacy": -2
+        },
+        "outcome": "Two years of breathing room. A great many school roofs are mended."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_053",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "fund"
+    ],
+    "title": "The Norwegian Idea",
+    "brief": "Oil money ruined Venezuela once, by arriving all at once. A young minister has come back from Oslo with a plan to lock most of it in a box, and lose the key.",
+    "choices": [
+      {
+        "label": "Back the box",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "A trillion bolívars go in, and nobody can touch it. Every politician has walked past it, and looked."
+      },
+      {
+        "label": "Spend it on schools",
+        "effects": {
+          "cohesion": 3,
+          "budget": -1,
+          "intel": -1
+        },
+        "outcome": "A whole generation learns calculus. Some of them calculate how long the money will last."
+      },
+      {
+        "label": "Share it out",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Everyone gets a cheque in May. In June, everyone gets a new television."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_054",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "guyana"
+    ],
+    "title": "The Map on the Schoolroom Wall",
+    "brief": "For years, Venezuela's maps have shown two-thirds of Guyana as its own. The new government has sent a school in Caracas a replacement, and the old one has left a pale patch on the wall.",
+    "choices": [
+      {
+        "label": "Go to the court",
+        "effects": {
+          "legitimacy": 2,
+          "heat": -2,
+          "cohesion": -1
+        },
+        "outcome": "Both sides accept the ruling. It's announced in a room with nine lawyers and one relieved cartographer."
+      },
+      {
+        "label": "Share the oil field",
+        "effects": {
+          "budget": 3,
+          "diplomacy": 1,
+          "legitimacy": -2
+        },
+        "outcome": "There's one platform, with two flags and three languages. The argument now is about the canteen."
+      },
+      {
+        "label": "Stay out of it",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "They settle it over a fishing licence. Nobody can explain how, including the fishermen."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_055",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "power"
+    ],
+    "title": "The Phone Calls Go to Caracas",
+    "brief": "Energy ministers from thirty countries used to call you when prices jumped. This week, they've all been calling Caracas, and it has a new hold tune.",
+    "choices": [
+      {
+        "label": "Coordinate supply",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 2,
+          "legitimacy": -1,
+          "intel": -1
+        },
+        "outcome": "Prices settle within a week. You are thanked second, after Caracas."
+      },
+      {
+        "label": "Compete for buyers",
+        "effects": {
+          "budget": 3,
+          "diplomacy": -2
+        },
+        "outcome": "It's a fair fight. They win Spain, and you win Portugal."
+      },
+      {
+        "label": "Ask them for help",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 1,
+          "cohesion": -2,
+          "heat": -1
+        },
+        "outcome": "They send forty tankers, at cost. The note says, \"You'd do the same.\""
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_056",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "migrants"
+    ],
+    "title": "Now Hiring, Bring Boots",
+    "brief": "Venezuela is short of workers. It's advertising in Texas, and people who walked north through a jungle are reading the advert on a phone in Houston.",
+    "choices": [
+      {
+        "label": "Help them go home",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": 2,
+          "budget": -1
+        },
+        "outcome": "The flight has a queue, and a band. A man kisses the tarmac, and says that he could resurface it."
+      },
+      {
+        "label": "Let them keep both",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "They have two passports, two phones and an opinion on both countries' coffee."
+      },
+      {
+        "label": "Compete to keep them",
+        "effects": {
+          "budget": 1,
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "A builder in Houston doubles his wages. It's too late, says his foreman, packing."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_057",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_1",
+      "trial"
+    ],
+    "title": "The Verdict, in Two Languages",
+    "brief": "A New York court is about to give its verdict on the man who ruled Venezuela. In Caracas they've put up a screen, and nobody's sure if one is allowed to cheer.",
+    "choices": [
+      {
+        "label": "Broadcast every word",
+        "effects": {
+          "legitimacy": 3,
+          "heat": 1,
+          "cohesion": -1
+        },
+        "outcome": "It's read out in full, for four hours. People listen to the list of names, and take off their hats."
+      },
+      {
+        "label": "Send him home",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 1,
+          "military": -2
+        },
+        "outcome": "His own country tries him, with a public defender. She does her job properly, and later becomes a judge."
+      },
+      {
+        "label": "Trade him for calm",
+        "effects": {
+          "heat": -3,
+          "legitimacy": -3,
+          "military": 2
+        },
+        "outcome": "He goes to a quiet country, with a garden. The screen is taken down without a word."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_058",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "power"
+    ],
+    "title": "The Richest Street in South America",
+    "brief": "In the 1970s, Caracas had a supersonic flight to Paris. The boom is back, and somebody at the airport has asked how long the runway would need to be.",
+    "choices": [
+      {
+        "label": "Invest in everything",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1,
+          "legitimacy": -1,
+          "diplomacy": 1
+        },
+        "outcome": "There are cranes from the hills to the sea. There's a flight to Paris, at an ordinary speed, and it's full."
+      },
+      {
+        "label": "Invest beyond oil",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "intel": 1,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "Half of its exports are now something else. An economist brings his students to stand and look at it."
+      },
+      {
+        "label": "Sell them the planes",
+        "effects": {
+          "budget": 2,
+          "military": 1,
+          "legitimacy": -1
+        },
+        "outcome": "They pay in cash. They ask if it comes in blue, yellow and red."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_059",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "allies"
+    ],
+    "title": "Caracas Sends the Peacekeepers",
+    "brief": "A neighbour's government has collapsed, and somebody has to hold the airport. Venezuela has offered its own troops, who remember what it was like.",
+    "choices": [
+      {
+        "label": "Support them fully",
+        "effects": {
+          "diplomacy": 3,
+          "military": 1,
+          "budget": -2,
+          "heat": -1
+        },
+        "outcome": "They bring generators, baby formula and a colonel who knows how to stand in a queue. The airport is open by noon."
+      },
+      {
+        "label": "Send your own",
+        "effects": {
+          "military": 3,
+          "diplomacy": -2,
+          "cohesion": -1
+        },
+        "outcome": "You're faster. You're also you, and there's a protest by the evening."
+      },
+      {
+        "label": "Split the job",
+        "effects": {
+          "military": 1,
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "intel": -1,
+          "cohesion": -1
+        },
+        "outcome": "You do the planes, and they do the talking. It goes well enough that nobody remembers it."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_060",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "endgame"
+    ],
+    "title": "The Shop That Never Closed",
+    "brief": "All through the bad years, a shopkeeper in Caracas opened every day, with three things on the shelves. His shop is full now, and he still faces all the tins to the front.",
+    "choices": [
+      {
+        "label": "Put up a stamp",
+        "effects": {
+          "cohesion": 3,
+          "legitimacy": 1,
+          "budget": -1,
+          "intel": -1
+        },
+        "outcome": "He says that it's a poor likeness, and that he'd have kept the shop open anyway. He stocks the stamp."
+      },
+      {
+        "label": "Fund ten thousand more",
+        "effects": {
+          "legitimacy": 2,
+          "budget": 1,
+          "diplomacy": -1
+        },
+        "outcome": "There's one on every corner. He tells the new owners not to sell anything they wouldn't have queued for."
+      },
+      {
+        "label": "Ask what he learned",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "\"Count it every night,\" he says, \"and open in the morning.\""
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_061",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "cartels",
+      "extortion"
+    ],
+    "title": "The Avocado Tax",
+    "brief": "Growers in Michoacán pay a cartel for each kilo that they sell. Forty of them have stopped paying on the same morning, and have asked who is coming.",
+    "choices": [
+      {
+        "label": "Send the army",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "budget": -1,
+          "heat": 1
+        },
+        "outcome": "It stays for the whole harvest, and that's the part that is new. The price of guacamole falls slightly."
+      },
+      {
+        "label": "Certify clean fruit",
+        "effects": {
+          "budget": 1,
+          "legitimacy": 1,
+          "intel": 1,
+          "diplomacy": -1
+        },
+        "outcome": "There's a sticker, and shoppers in Ohio look for it. The cartel prints a sticker as well, and spells it wrong."
+      },
+      {
+        "label": "Follow the money",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1
+        },
+        "outcome": "The tax was paid into a shop that sells nothing but candles. There's a lot of candle money."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_062",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "cartels",
+      "homicide"
+    ],
+    "title": "Fewer Sirens in November",
+    "brief": "Mexico says its murder count is half of what it was, and a paramedic in Celaya has finished a crossword on shift. The number for missing people hasn't moved, and she knows that as well.",
+    "choices": [
+      {
+        "label": "Fund the search teams",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "The mothers who had been digging alone now have a truck, a dog and a doctor. They still bring their own shovels."
+      },
+      {
+        "label": "Praise the progress",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "It's good news, and it's half of the news."
+      },
+      {
+        "label": "Send more trainers",
+        "effects": {
+          "military": 1,
+          "legitimacy": 2,
+          "diplomacy": -1
+        },
+        "outcome": "There are nine hundred new detectives. The first case that they solve is a bicycle, and the street comes out to see."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_063",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "mex",
+      "cartels",
+      "guns",
+      "usa"
+    ],
+    "title": "The Guns Go South",
+    "brief": "Most of the cartel guns that Mexico can trace were sold in American shops. Mexico has sent back a crate of them, cleaned, with the receipts.",
+    "choices": [
+      {
+        "label": "Trace every one",
+        "effects": {
+          "intel": 3,
+          "budget": -1
+        },
+        "outcome": "Nine shops sold most of them. One of the nine is a man in a garage, and he has been expecting you."
+      },
+      {
+        "label": "Search going south",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "For the first time, there's a queue on that side. A pickup turns round, very slowly."
+      },
+      {
+        "label": "Dispute the numbers",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -2
+        },
+        "outcome": "You find an error on page six. The crate is still in the lobby."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_064",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "cartels",
+      "bank"
+    ],
+    "title": "The Bank That Asked No Questions",
+    "brief": "A cartel has been putting its cash into a small bank, in boxes made to fit the counter. A teller has kept a diary of the boxes.",
+    "choices": [
+      {
+        "label": "Freeze the accounts",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "budget": -1,
+          "heat": 1
+        },
+        "outcome": "Two billion dollars stop moving. Somewhere, a man with nine houses can't pay for lunch."
+      },
+      {
+        "label": "Fine the bank",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2
+        },
+        "outcome": "It's a large sum, and it's eleven days' profit."
+      },
+      {
+        "label": "Protect the teller",
+        "effects": {
+          "legitimacy": 2,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "She has a new name, and a view of a lake. She still counts boxes when she sees them."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_065",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "mex",
+      "youth",
+      "cartels",
+      "jobs"
+    ],
+    "title": "Better Pay Than the Cartel",
+    "brief": "In a town in Sinaloa, the cartel hires boys at fifteen, and nobody else hires at all. A parts factory has just put up a sign.",
+    "choices": [
+      {
+        "label": "Subsidise the wages",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "A hundred and forty boys start on Monday. One mother walks her son to the gate, and doesn't care who sees."
+      },
+      {
+        "label": "Guard the factory",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "The windows are shot out once. They're replaced by lunch, and the line doesn't stop."
+      },
+      {
+        "label": "Offer scholarships",
+        "effects": {
+          "intel": 2,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "Eleven go to university. The recruiter comes round that year, and there's nobody in."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_066",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "police",
+      "cartels"
+    ],
+    "title": "The Honest Police Chief, Year Two",
+    "brief": "A new police chief in a border town was expected to last for a month. It's her second year, and she varies her route to work, and also her hair.",
+    "choices": [
+      {
+        "label": "Double her budget",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1,
+          "cohesion": 2
+        },
+        "outcome": "She buys radios that work, and pays her officers on time. Bribes go up, since there are fewer people selling."
+      },
+      {
+        "label": "Move her away",
+        "effects": {
+          "cohesion": 1,
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "She refuses. She says that somewhere safe is what she is working on."
+      },
+      {
+        "label": "Copy her methods",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "It's a list of eleven things. Number one is \"Pay them\", and number two is \"Pay them on time\"."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_067",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "mex",
+      "usa",
+      "fentanyl",
+      "chemistry"
+    ],
+    "title": "A Lab With the Lights Off",
+    "brief": "Mexican marines have found a fentanyl lab the size of an aircraft hangar, and it's empty. There's a kettle that's still warm.",
+    "choices": [
+      {
+        "label": "Follow the chemicals",
+        "effects": {
+          "intel": 3,
+          "diplomacy": -1
+        },
+        "outcome": "The barrels came by sea, labelled as cleaning fluid. A port inspector on another continent is asked about them, and resigns."
+      },
+      {
+        "label": "Burn it on camera",
+        "effects": {
+          "cohesion": 2,
+          "military": 1,
+          "intel": -1
+        },
+        "outcome": "It makes a good picture. The kettle is evidence, and is also in the picture."
+      },
+      {
+        "label": "Fund rehab at home",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "There are eleven thousand new beds in America. The labs begin to have trouble with demand."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_068",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "border",
+      "trade"
+    ],
+    "title": "The Longest Quiet Weekend",
+    "brief": "Nuevo Laredo has gone from Friday to Monday without a shot fired. The local paper doesn't know what to put on the front page, and has gone with a wedding.",
+    "choices": [
+      {
+        "label": "Speed up the crossings",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "Lorries take an hour, not nine. There's a taco stand that's furious."
+      },
+      {
+        "label": "Hold the pressure on",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "There's a second weekend, and then a third. The paper hires a society reporter."
+      },
+      {
+        "label": "Say nothing yet",
+        "effects": {
+          "heat": -1,
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "You've been here before. So have they, and they left the shutters down until ten, just in case."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_069",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "cartels",
+      "joint_operation"
+    ],
+    "title": "With Permission, This Time",
+    "brief": "There's a cartel boss in a house in the Sierra Madre, and Mexico's president has said that you may help. She has a list of eleven conditions, and the eleventh is that you leave.",
+    "choices": [
+      {
+        "label": "Accept all eleven",
+        "effects": {
+          "diplomacy": 3,
+          "military": 1,
+          "intel": -1,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "Mexican marines go through the door, and yours stay on the radio. It's their arrest, and it holds up in court."
+      },
+      {
+        "label": "Go in alone",
+        "effects": {
+          "military": 3,
+          "intel": 1,
+          "diplomacy": -3
+        },
+        "outcome": "You get him. You also get an empty chair at every meeting for two years."
+      },
+      {
+        "label": "Share drones only",
+        "effects": {
+          "intel": 2,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "They watch the same picture in two capitals, and nobody breathes until the truck leaves."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_070",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "mex",
+      "cartels",
+      "split"
+    ],
+    "title": "The Family Business Has a Problem",
+    "brief": "Two halves of a cartel are at war with each other, and a third of its men have stopped turning up. One of them has rung the police to ask what the hours are like.",
+    "choices": [
+      {
+        "label": "Offer reduced terms",
+        "effects": {
+          "intel": 3,
+          "legitimacy": -2,
+          "heat": -1
+        },
+        "outcome": "Four hundred give themselves up in a month. They bring maps, and in one case, a mother."
+      },
+      {
+        "label": "Press them now",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "heat": 1
+        },
+        "outcome": "You take back eleven towns, and hold nine. A baker in one of the nine puts his tables outside."
+      },
+      {
+        "label": "Wait it out",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The winner is leaner, and has read your mail."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_071",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "mayors",
+      "election"
+    ],
+    "title": "The Candidate Without a Vest",
+    "brief": "Dozens of candidates were killed in Mexico's last elections. A schoolteacher is running for mayor of a cartel town, and has said that the vest makes her look guilty.",
+    "choices": [
+      {
+        "label": "Guard every candidate",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "All of them live, for the first time in memory. She loses by nine votes, and runs again."
+      },
+      {
+        "label": "Publish the threats",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "heat": 1,
+          "cohesion": -1
+        },
+        "outcome": "Each one's read out on the radio, with the number that it came from. The threats become rather rare."
+      },
+      {
+        "label": "Back her openly",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "diplomacy": -2
+        },
+        "outcome": "She thanks you, and asks you to stop. It isn't the endorsement she needs."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_072",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "mex",
+      "ports",
+      "cartels",
+      "customs"
+    ],
+    "title": "The Harbourmaster of Manzanillo",
+    "brief": "Many of the chemicals for the drug trade come through one port. The new harbourmaster is a retired librarian, and has started by asking for the catalogue.",
+    "choices": [
+      {
+        "label": "Fund her scanners",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "outcome": "She finds nine tons in a week, filed under \"toys\". She's extremely upset about the filing."
+      },
+      {
+        "label": "Send in the navy",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "It's quiet on the docks, and rather tense. The librarian brings them tea, and a late notice."
+      },
+      {
+        "label": "Reward the dockers",
+        "effects": {
+          "cohesion": 2,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "There's a phone number painted on every crane. It rings on the first night."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_073",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "mex",
+      "cartels",
+      "trial"
+    ],
+    "title": "Forty-One Witnesses",
+    "brief": "A cartel's whole leadership is on trial in Mexico City, in public. Forty-one people have agreed to testify, and all forty-one are still alive on the morning.",
+    "choices": [
+      {
+        "label": "Guard them for life",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "All of them speak. The youngest is nineteen, and doesn't look at the floor."
+      },
+      {
+        "label": "Extradite the leaders",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1,
+          "diplomacy": -1,
+          "military": 2
+        },
+        "outcome": "They're tried in Texas, in a language that the victims have to follow through headphones."
+      },
+      {
+        "label": "Televise the trial",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "heat": 1,
+          "intel": -1
+        },
+        "outcome": "The country stops for it. In Guerrero, somebody takes down a shrine to one of them, and uses the bricks."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_074",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "mex",
+      "cartels",
+      "progress",
+      "endgame"
+    ],
+    "title": "A Dent Is Still a Dent",
+    "brief": "The cartels aren't beaten. But a third of the towns that they ran in Mexico are run by somebody else now, and one of those has reopened its cinema.",
+    "choices": [
+      {
+        "label": "Fund another decade",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -3,
+          "cohesion": 1
+        },
+        "outcome": "It's slow, and dull, and it works a town at a time. The cinema is showing something terrible, and is full."
+      },
+      {
+        "label": "Declare victory",
+        "effects": {
+          "cohesion": 3,
+          "diplomacy": 1,
+          "legitimacy": -2
+        },
+        "outcome": "There's a banner. The two-thirds would like a word with the banner."
+      },
+      {
+        "label": "Trust the towns",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": 1,
+          "military": -2
+        },
+        "outcome": "They hold a meeting in the cinema, and elect a watch. It goes on longer than the film."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_075",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "col",
+      "coca",
+      "farmers"
+    ],
+    "title": "Cacao Pays Less, and Sleeps Better",
+    "brief": "A farmer in Putumayo has pulled up his coca, and planted cacao. It earns him half as much, and nobody with a gun comes to collect it.",
+    "choices": [
+      {
+        "label": "Pay the difference",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "Forty of his neighbours have asked for seedlings. They ask at night, at first."
+      },
+      {
+        "label": "Spray what's left",
+        "effects": {
+          "military": 2,
+          "legitimacy": -2,
+          "intel": 1
+        },
+        "outcome": "The coca dies, along with a good deal else. He has a letter to say that it was the wrong field."
+      },
+      {
+        "label": "Buy the chocolate",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It wins a prize in Paris. He's sent a photograph of people eating it slowly."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_076",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "col",
+      "rebels"
+    ],
+    "title": "The Commander Drives a Bus",
+    "brief": "A guerrilla commander in Colombia has come down from the hills after twenty-six years. He's applied for a bus licence, and has declined to list previous experience.",
+    "choices": [
+      {
+        "label": "Give him a route",
+        "effects": {
+          "heat": -2,
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "He's never late. An old woman on the front seat knows exactly who he is, and has decided to say good morning."
+      },
+      {
+        "label": "Make him testify first",
+        "effects": {
+          "legitimacy": 3,
+          "heat": 1
+        },
+        "outcome": "It takes nine days, and he names the places. They find a hundred and four people, and give them back."
+      },
+      {
+        "label": "Offer everyone terms",
+        "effects": {
+          "legitimacy": 2,
+          "heat": -1,
+          "budget": -2
+        },
+        "outcome": "Six hundred come down. There are a lot of buses."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_077",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "col",
+      "ven",
+      "needs_ven_free",
+      "jungle",
+      "gold"
+    ],
+    "title": "The River Runs a Better Colour",
+    "brief": "Illegal gold mines had turned a Colombian river orange. Two of the forty have been shut, and a boy has caught a fish that he's allowed to eat.",
+    "choices": [
+      {
+        "label": "Shut the next ten",
+        "effects": {
+          "legitimacy": 2,
+          "military": 1,
+          "budget": -1,
+          "heat": 1
+        },
+        "outcome": "The dredgers are blown up, one by one, very early in the morning. The herons come back before the officials do."
+      },
+      {
+        "label": "License the honest ones",
+        "effects": {
+          "budget": 2,
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "They use less mercury, and pay tax. It isn't clean, and it's cleaner."
+      },
+      {
+        "label": "Guard the river",
+        "effects": {
+          "legitimacy": 2,
+          "military": 1,
+          "budget": -2
+        },
+        "outcome": "An Indigenous patrol goes up it by canoe, with a satellite phone. Nobody's ever known it better, and now they're paid."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_078",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "col",
+      "peace",
+      "towns"
+    ],
+    "title": "The Town With No Curfew",
+    "brief": "A small Colombian town has lifted the curfew that armed men set nineteen years ago. It's nine at night, and nobody's quite sure how to be outside.",
+    "choices": [
+      {
+        "label": "Station troops nearby",
+        "effects": {
+          "military": 1,
+          "legitimacy": 2,
+          "budget": -1,
+          "heat": -1
+        },
+        "outcome": "They keep to the edge of the square. By ten there's an accordion, and by eleven, a complaint about the accordion."
+      },
+      {
+        "label": "Build a school there",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "There are lights on in it in the evenings. The armed men's cousins are in the second row."
+      },
+      {
+        "label": "Hold a street party",
+        "effects": {
+          "cohesion": 3,
+          "intel": -1,
+          "legitimacy": -1,
+          "heat": -1
+        },
+        "outcome": "It's a very good party. A man watches it from the hill, and goes away again."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_079",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "col",
+      "navy",
+      "submarines"
+    ],
+    "title": "A Submarine Made in a Garage",
+    "brief": "Colombia's navy has caught a homemade submarine with four tons of cocaine and three very ill men in it. It's their sixtieth this year, and they've run out of places to put them.",
+    "choices": [
+      {
+        "label": "Fund more patrols",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "budget": -2
+        },
+        "outcome": "They catch ninety. The garages start turning out rather good fishing boats."
+      },
+      {
+        "label": "Find the builders",
+        "effects": {
+          "intel": 3,
+          "cohesion": -1
+        },
+        "outcome": "He's a gifted engineer, and never finished school. The navy offers him a job, at his trial."
+      },
+      {
+        "label": "Put it on display",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": 1,
+          "military": -1
+        },
+        "outcome": "Children climb inside, and come out quickly. That's the idea."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_080",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "col",
+      "extradition",
+      "courts"
+    ],
+    "title": "The Judge Who Kept the File",
+    "brief": "A Colombian judge has kept one case open for twenty-two years, through nine threats and four offices. The suspect has just been arrested, at a dentist's.",
+    "choices": [
+      {
+        "label": "Try him in Colombia",
+        "effects": {
+          "legitimacy": 3,
+          "heat": 1
+        },
+        "outcome": "She reads the charge herself. It takes an hour, and she doesn't need the page."
+      },
+      {
+        "label": "Ask for extradition",
+        "effects": {
+          "intel": 2,
+          "legitimacy": -1,
+          "military": 1
+        },
+        "outcome": "You get him, and the file, and a note about which of the boxes to open first."
+      },
+      {
+        "label": "Fund her whole court",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "There are six new judges. Each is given a file, and told that it might take a while."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_081",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "col",
+      "mex",
+      "usa",
+      "cartels",
+      "baby_steps"
+    ],
+    "title": "One Year Without a Record",
+    "brief": "For the first time in a decade, the world's coca harvest is smaller than it was the year before. It's only four per cent, and a statistician in Vienna has got out the good biscuits.",
+    "choices": [
+      {
+        "label": "Hold the course",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2
+        },
+        "outcome": "It's six per cent the next year. She's started to look for a better brand of biscuit."
+      },
+      {
+        "label": "Cut demand at home",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "Clinics open in towns that used to have only a car park. The farmers in Putumayo notice before the economists do."
+      },
+      {
+        "label": "Take the credit",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "diplomacy": -2
+        },
+        "outcome": "There's a press conference. Bogotá watches it, and doesn't say anything, at some length."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_082",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "ven",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_3",
+      "aid"
+    ],
+    "title": "Parcels Going the Other Way",
+    "brief": "For years, Florida sent parcels to Havana and Caracas. A tornado has hit a town in Kansas, and there are two planes on the runway with foreign flags on their tails.",
+    "choices": [
+      {
+        "label": "Accept with thanks",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "There are blankets, rice, a generator and forty Venezuelan linemen. The lights are on by Sunday."
+      },
+      {
+        "label": "Send them elsewhere",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": 1,
+          "diplomacy": -2
+        },
+        "outcome": "You say that you're managing. The town would have liked to be asked."
+      },
+      {
+        "label": "Let them run it",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "A nurse from Santiago takes charge of the gym. Within the hour, everybody has a job, and soup."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_083",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "ven",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_3",
+      "bloc"
+    ],
+    "title": "The Caribbean Table",
+    "brief": "Cuba, Venezuela and nine small islands have formed a trade bloc. There's a chair for you, and it's the same size as the others.",
+    "choices": [
+      {
+        "label": "Take the chair",
+        "effects": {
+          "diplomacy": 3,
+          "budget": 1,
+          "cohesion": -2,
+          "heat": -1
+        },
+        "outcome": "You're outvoted on fish in the first hour. It's oddly restful."
+      },
+      {
+        "label": "Ask for bigger",
+        "effects": {
+          "military": 1,
+          "cohesion": 1,
+          "diplomacy": -2
+        },
+        "outcome": "They measure it for you. It's put in storage."
+      },
+      {
+        "label": "Trade from outside",
+        "effects": {
+          "budget": 2,
+          "intel": 1,
+          "diplomacy": -1
+        },
+        "outcome": "You do good business. You find out about the decisions afterwards, on the news."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_084",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "ven",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_3",
+      "influence"
+    ],
+    "title": "The Neighbours Are Asking How",
+    "brief": "Three of the last strongmen in the region have noticed that their people are watching Cuban television. It's mostly weather, traffic and complaints about the government.",
+    "choices": [
+      {
+        "label": "Boost the signal",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "heat": 2,
+          "diplomacy": -1
+        },
+        "outcome": "A man in a fourth country hears a caller insult a minister, live, and get away with it. He turns it up."
+      },
+      {
+        "label": "Offer them exile",
+        "effects": {
+          "heat": -3,
+          "diplomacy": 2,
+          "legitimacy": -2
+        },
+        "outcome": "One of them takes it. He's asked about the climate in several places."
+      },
+      {
+        "label": "Let it work",
+        "effects": {
+          "legitimacy": 2,
+          "heat": -1,
+          "intel": -1
+        },
+        "outcome": "It takes four years, and not one shot. Nobody can say exactly when it happened."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_085",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "ven",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_3",
+      "critics"
+    ],
+    "title": "The Question at the Anniversary",
+    "brief": "Cuba and Venezuela are free, rich and on their own feet. At the anniversary, a student asks you if it was right to invade, since nobody could have known it would turn out like this.",
+    "choices": [
+      {
+        "label": "Say yes, and why",
+        "effects": {
+          "cohesion": 3,
+          "military": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Half of the hall stands up. She writes it all down, and isn't one of them."
+      },
+      {
+        "label": "Say what it cost",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1,
+          "military": -1,
+          "heat": -1
+        },
+        "outcome": "You read out a number, and it isn't dollars. The room is very quiet, and she thanks you."
+      },
+      {
+        "label": "Ask the Cubans",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "An old man takes the microphone. \"Ask me when I've finished my coffee,\" he says, and he's in no hurry at all."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_086",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "ven",
+      "mex",
+      "col",
+      "usa",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_3",
+      "endgame",
+      "epilogue"
+    ],
+    "title": "What the Satellite Saw",
+    "brief": "A satellite takes the same picture of the Caribbean every night. It used to have two dark shapes in it, and an analyst has just noticed that she can't find them.",
+    "choices": [
+      {
+        "label": "Show the whole world",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": 2,
+          "intel": -1,
+          "budget": -1
+        },
+        "outcome": "It's on every front page, the old one next to the new one. In Havana, somebody finds their own street."
+      },
+      {
+        "label": "Look for others",
+        "effects": {
+          "intel": 3,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "There are some left. She marks each of them, and writes \"next\" beside it, in pencil."
+      },
+      {
+        "label": "Send both a copy",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "It hangs in two offices. Each has circled itself, and written \"sorry about the electricity bill\"."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_087",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "flags"
+    ],
+    "title": "Which Flag, Exactly",
+    "brief": "American troops in Santiago have been cheered all week, and one of them has raised his own flag over the town hall. The cheering has become more careful.",
+    "choices": [
+      {
+        "label": "Take it down yourselves",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "A sergeant folds it, and hands the pole to the mayor. The cheering goes back to normal."
+      },
+      {
+        "label": "Fly both together",
+        "effects": {
+          "cohesion": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "They're the same height, to the inch. Somebody measured."
+      },
+      {
+        "label": "Leave it for now",
+        "effects": {
+          "military": 1,
+          "cohesion": 1,
+          "diplomacy": -2
+        },
+        "outcome": "It's gone in the morning. So is the pole."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_088",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "cooking"
+    ],
+    "title": "Miami's Best Table Has Moved",
+    "brief": "The best Cuban restaurant in Miami has closed, and reopened in Havana. The owner says that the kitchen is smaller, the stove is worse and the food is better.",
+    "choices": [
+      {
+        "label": "Back family kitchens",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "intel": -1
+        },
+        "outcome": "There are nine thousand of them, in front rooms. The critics come, and are told to wash up."
+      },
+      {
+        "label": "Send ingredients",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "The onions arrive on time. She sends them back, for being American."
+      },
+      {
+        "label": "Franchise it",
+        "effects": {
+          "budget": 3,
+          "cohesion": -2
+        },
+        "outcome": "There are forty branches. None of them has her in it."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_089",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "sport"
+    ],
+    "title": "Medals Over the Sea Wall",
+    "brief": "Havana would like to host the Pan American Games. It has the athletes, the weather and about half of the roof.",
+    "choices": [
+      {
+        "label": "Help finish the roof",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "It's done with a day to spare. The boxing team wins eleven golds, and Cuba finds this about right."
+      },
+      {
+        "label": "Offer to share",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "cohesion": -1
+        },
+        "outcome": "The sailing is in Florida, and the arguing is in both."
+      },
+      {
+        "label": "Bid against them",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -2
+        },
+        "outcome": "You win the bid. The crowd supports Cuba."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_090",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "jobs"
+    ],
+    "title": "Miami Is Looking for a Plumber",
+    "brief": "So many Cubans have gone home that Miami is short of plumbers, doctors and people to argue with at dominoes. A delegation has flown to Havana to recruit.",
+    "choices": [
+      {
+        "label": "Make travel visa-free",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "legitimacy": -1,
+          "heat": -1
+        },
+        "outcome": "They commute. The nine o'clock flight is full of toolboxes, and one cake."
+      },
+      {
+        "label": "Raise Miami's wages",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Some come back. They keep the house in Havana, and mention it."
+      },
+      {
+        "label": "Train your own",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "It takes four years. The dominoes don't recover."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_091",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "wildlife",
+      "tourism"
+    ],
+    "title": "The Tallest Waterfall Has a Queue",
+    "brief": "Angel Falls drops for almost a kilometre, and for twenty years hardly anyone came to look. A guide who kept the path clear, for nobody, has forty people behind him this morning.",
+    "choices": [
+      {
+        "label": "Limit the numbers",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "There's a list, and it's two years long. He knows everybody on it by the second day."
+      },
+      {
+        "label": "Build an airstrip",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2
+        },
+        "outcome": "There's a lounge with a view of the falls. You can't hear them through the glass."
+      },
+      {
+        "label": "Train more guides",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "intel": -1
+        },
+        "outcome": "His first class is eleven teenagers. He makes them walk it in the dark."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_092",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_2",
+      "science"
+    ],
+    "title": "The Professors Unlock the Door",
+    "brief": "The physics department in Caracas has been shut for six years, with a chair against the door. Three professors have come back, and moved the chair.",
+    "choices": [
+      {
+        "label": "Fund the labs",
+        "effects": {
+          "intel": 3,
+          "budget": -1
+        },
+        "outcome": "Somebody had left an experiment running. It's worked."
+      },
+      {
+        "label": "Link them to yours",
+        "effects": {
+          "intel": 1,
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "Two time zones, one blackboard. They correct your sums, very kindly."
+      },
+      {
+        "label": "Fund schools first",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "The professors teach twelve-year-olds for a year. One of the three says it's the best thing he's done."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_093",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_1",
+      "constitution"
+    ],
+    "title": "A Constitution by Email",
+    "brief": "Cuba is writing a new constitution, and has asked the public for suggestions. Two million have come in, and the most popular is that no speech may be longer than an hour.",
+    "choices": [
+      {
+        "label": "Let the people draft",
+        "effects": {
+          "legitimacy": 3,
+          "intel": -1,
+          "cohesion": -1
+        },
+        "outcome": "It has forty-one rights in it. The speech limit is Article Two."
+      },
+      {
+        "label": "Send your best lawyers",
+        "effects": {
+          "legitimacy": 2,
+          "intel": 1,
+          "diplomacy": -1
+        },
+        "outcome": "It's extremely well drafted, and sounds familiar. They change the first three words, on principle."
+      },
+      {
+        "label": "Borrow Costa Rica's",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "It has no army in it. The generals ask if that's a misprint."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_094",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "china_tech",
+      "ports",
+      "prc"
+    ],
+    "title": "A Better Offer From Beijing",
+    "brief": "China has offered to build free Cuba's phone network, for nothing. Havana has told you about it at once, and is looking at you over its glasses.",
+    "choices": [
+      {
+        "label": "Beat the offer",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 2,
+          "budget": -3
+        },
+        "outcome": "They sign with you. They keep Beijing's letter in a drawer, for next time."
+      },
+      {
+        "label": "Tell them the risks",
+        "effects": {
+          "intel": 1,
+          "legitimacy": 1,
+          "heat": -1,
+          "cohesion": -1
+        },
+        "outcome": "They'd read the small print already. They'd been a one-party state, they say, and know a listening device when they see one."
+      },
+      {
+        "label": "Forbid it",
+        "effects": {
+          "military": 1,
+          "intel": 1,
+          "diplomacy": -3
+        },
+        "outcome": "They sign with Finland, to annoy both of you."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_095",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "defence",
+      "drones"
+    ],
+    "title": "Assembled in Maracay",
+    "brief": "Venezuela has started building its own drones, and they're good. Two of your allies have placed orders, and one of your firms has placed a complaint.",
+    "choices": [
+      {
+        "label": "Build them together",
+        "effects": {
+          "military": 3,
+          "budget": 1,
+          "diplomacy": 1,
+          "legitimacy": -1,
+          "intel": -1
+        },
+        "outcome": "They do the wings, and you do the brains. Within a year, they've improved the brains."
+      },
+      {
+        "label": "Limit the exports",
+        "effects": {
+          "legitimacy": 1,
+          "heat": -1,
+          "diplomacy": -2
+        },
+        "outcome": "They agree to a list. It has four countries on it, and they'd had the same four in mind."
+      },
+      {
+        "label": "Undercut them",
+        "effects": {
+          "budget": -2,
+          "military": 2,
+          "cohesion": 1
+        },
+        "outcome": "Yours are cheaper. Theirs come with a man who answers the phone."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_096",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "cub",
+      "ven",
+      "needs_cuba_free",
+      "needs_ven_free",
+      "phase_3",
+      "currency"
+    ],
+    "title": "A Loan From Havana",
+    "brief": "One of your own states has had a bad year, and needs to borrow. The best rate on the market is from a fund owned jointly by Cuba and Venezuela.",
+    "choices": [
+      {
+        "label": "Take the money",
+        "effects": {
+          "budget": 3,
+          "cohesion": -2
+        },
+        "outcome": "There's a new bridge in Louisiana. The plaque is very small, and in two languages."
+      },
+      {
+        "label": "Find it at home",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "It costs more, and nobody has to explain a plaque."
+      },
+      {
+        "label": "Ask them to invest",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 2,
+          "legitimacy": -1
+        },
+        "outcome": "They'd rather have a share than a debt. They turn up at the meetings, having read everything."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_097",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_3",
+      "un"
+    ],
+    "title": "A Seat Among the Fifteen",
+    "brief": "Free Cuba has been elected to the Security Council, with more votes than any country has ever had. You're sitting next to it for two years.",
+    "choices": [
+      {
+        "label": "Work as partners",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 1,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "You agree on nine things out of ten. On the tenth, it makes a speech at you, in under an hour."
+      },
+      {
+        "label": "Trade votes with it",
+        "effects": {
+          "intel": 2,
+          "budget": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It's very good at this. It'd been watching other people do it for sixty years."
+      },
+      {
+        "label": "Go around it",
+        "effects": {
+          "military": 2,
+          "cohesion": 1,
+          "diplomacy": -3
+        },
+        "outcome": "You go around it. The other fourteen were behind it."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_098",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "openworld",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "energy"
+    ],
+    "title": "The Last Barrel It Needed",
+    "brief": "Venezuela has announced that it could live without oil. It's kept the pumps running, out of courtesy, and one of them has been painted by schoolchildren.",
+    "choices": [
+      {
+        "label": "Study their method",
+        "effects": {
+          "intel": 3,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "It was the box in Oslo's plan, and the calculus. Your own delegation takes a great many notes."
+      },
+      {
+        "label": "Buy up the oil",
+        "effects": {
+          "budget": 3,
+          "diplomacy": -1,
+          "legitimacy": -1
+        },
+        "outcome": "They sell it to you at a discount. They look a bit sorry for you."
+      },
+      {
+        "label": "Go green together",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "budget": -2
+        },
+        "outcome": "There's a wire under the sea, from their dams to your cities. It hums slightly."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_099",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "ven",
+      "needs_ven_free",
+      "phase_3",
+      "election",
+      "endgame"
+    ],
+    "title": "The Old Party Wins a Seat",
+    "brief": "After years out in the cold, the party that once ruined Venezuela has won back one seat in its free parliament. Its new member is twenty-nine, and is looking for the canteen.",
+    "choices": [
+      {
+        "label": "Defend his seat",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "He makes a rude speech. It's answered, minuted and followed by lunch, and that was the whole idea."
+      },
+      {
+        "label": "Push for a ban",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -3,
+          "military": 2
+        },
+        "outcome": "They look at you for some time. They'd had a government that used to do that."
+      },
+      {
+        "label": "Say nothing at all",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "He's voted out after a term, over parking."
+      }
+    ]
+  },
+  {
+    "id": "CLD_SR_100",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "sunrise",
+      "what_if",
+      "modern",
+      "usa",
+      "cub",
+      "needs_cuba_free",
+      "phase_2",
+      "referendum",
+      "statehood"
+    ],
+    "title": "The Fifty-First Question",
+    "brief": "A senator has suggested that Cuba could become the fifty-first state. It's been put to the Cubans in a referendum, as a courtesy.",
+    "choices": [
+      {
+        "label": "Respect the answer",
+        "effects": {
+          "legitimacy": 3,
+          "diplomacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "It's ninety-one per cent against, and warmly put. Somebody has written \"but come for dinner\" on the ballot."
+      },
+      {
+        "label": "Campaign for yes",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "diplomacy": -3
+        },
+        "outcome": "You do get to eleven per cent. Most of them were joking."
+      },
+      {
+        "label": "Offer friendship instead",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "intel": -1
+        },
+        "outcome": "You withdraw it before the vote. They hold the dinner anyway."
+      }
+    ]
+  }
+]

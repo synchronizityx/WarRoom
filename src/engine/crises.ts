@@ -5,6 +5,7 @@ import { DOSSIERS } from "./dossiers.ts";
 import { OPEN_WORLD_DECK } from "./openworld.ts";
 import { allPackEvents, pickPackCrisis } from "./content/packLoader.ts";
 import { noteThumbPick, pickHeldCrisis } from "./patch4b.ts";
+import { beginSunriseTurn, pickSunriseCrisis } from "./sunrise.ts";
 
 // TODO(DELUXE-PASS-2): add the Bible's 12 multipolar global crisis cards word for word. Keep this working deck until that pass.
 
@@ -320,10 +321,13 @@ function crisisScore(state: MatchState, card: CrisisCard): number {
 }
 
 export function pickCrisis(state: MatchState, shownTurn = state.turn, skipHeld = false): CrisisCard {
+  beginSunriseTurn(state, shownTurn);
   if (!skipHeld) {
     const held = pickHeldCrisis(state, shownTurn);
     if (held) return cloneCrisis(held);
   }
+  const sunrise = pickSunriseCrisis(state, shownTurn);
+  if (sunrise) return cloneCrisis(sunrise);
   if (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947") {
     const packed = pickPackCrisis(state, shownTurn);
     if (packed && nextRng(state) < 0.45) {

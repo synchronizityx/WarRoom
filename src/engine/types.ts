@@ -302,6 +302,26 @@ export interface MatchState {
     stories?: string[];
     seenChapters?: string[];
   };
+  sunrise?: {
+    enableSunrise?: boolean;
+    cubaFree?: boolean;
+    venFree?: boolean;
+    cubaFreeTurn?: number;
+    venFreeTurn?: number;
+    cubaPending?: boolean;
+    venPending?: boolean;
+    conflict?: boolean;
+    cubaConflict?: boolean;
+    cubaPhase?: number;
+    venPhase?: number;
+    cubaPhasePending?: number;
+    venPhasePending?: number;
+    primary?: "cuba" | "venezuela";
+    shown?: number;
+    rng?: number;
+    openedTurn?: number;
+    ticker?: string[];
+  };
   patch5?: {
     enableDonroeDoctrine?: boolean;
     enableCounterweight?: boolean;
