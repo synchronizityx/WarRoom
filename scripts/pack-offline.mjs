@@ -29,6 +29,8 @@ for (const file of files) {
 }
 
 html = html.replace(/PLAY ONLINE/g, "");
+html = html.replace(/YOU'VE GOT MAIL[^<]*/g, "");
+html = html.replace(/\.mail-toast\s*\{[^}]*\}/g, "");
 html = html.replace(/<script type="module"/g, "<script");
 html = html.replace(/<link rel="stylesheet"[^>]*>/g, "");
 const scriptMatch = html.match(/<script>[\s\S]*<\/script>/);

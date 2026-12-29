@@ -27,6 +27,8 @@ import { newId } from "../shared/hash.ts";
 import { createLivePoller } from "./livePoll.ts";
 
 const OFFLINE_ONLY = import.meta.env.VITE_OFFLINE_ONLY === "1";
+const NEW_BUILD = import.meta.env.VITE_NEW_BUILD === "1";
+const BUILD_SHA = String(import.meta.env.VITE_BUILD_SHA || "").replace(/[^0-9a-f]/gi, "").slice(0, 7);
 
 type Power = { id: string; name: string; strength: string };
 
@@ -81,8 +83,8 @@ const livePoller = createLivePoller({
   hidden: () => document.hidden,
   winner: () => !!match?.winner,
   sessionLive: () => !!session && !!match,
-  socketOpen: () => liveSock?.readyState === WebSocket.OPEN,
-  eventSourceOpen: () => !!es && es.readyState === EventSource.OPEN,
+  socketOpen: () => !!liveSock && liveSock.readyState === 1,
+  eventSourceOpen: () => !!es && es.readyState === 1,
   setTimeout: (fn, ms) => window.setTimeout(fn, ms),
   clearTimeout: (id) => window.clearTimeout(id),
   onIdle: () => pauseLiveForIdle(),
@@ -1447,6 +1449,7 @@ function titleScreen() {
       <div class="title-hero">
         <div class="logo-row">${warroomEmblem()}</div>
         <p class="kicker">BRING THE FRIEND WHO DISAGREES.</p>
+        ${NEW_BUILD && BUILD_SHA ? `<p class="new-build">NEW BUILD · ${BUILD_SHA}</p>` : ""}
         ${titleMap()}
         <p class="tagline">You can be right. Or you can be first. The map does not care which.</p>
       </div>
@@ -1813,7 +1816,7 @@ async function resumeMatch() {
       titleScreen();
       return;
     }
-    flash = "Reconnecting…";
+    flash = OFFLINE_ONLY ? "That match could not be loaded." : "Reconnecting…";
     if (match) { gameScreen(); startLive(); }
     else titleScreen();
   }
@@ -1875,6 +1878,7 @@ async function sendNote() {
   } catch { /* keep drawer */ }
 }
 function maybeNotesAlert(prevVersion = 0) {
+  if (OFFLINE_ONLY) return;
   if (!match || match.mode !== "mp") return;
   try { notesSeenAt = Number(localStorage.getItem(`warroom-notes-${session?.code}`) || notesSeenAt || 0); } catch { /* ignore */ }
   const unread = unreadNotes();
@@ -2023,7 +2027,7 @@ function gameScreen() {
       </div>
       <div class="top-actions chrome-zone">
         ${pipsHtml()}
-        ${match.mode === "mp" ? `<button type="button" class="ghost notes-toggle" id="notesToggle" aria-label="Room log">NOTES${unreadNotes() ? `<i class="unread">${unreadNotes()}</i>` : ""}</button>` : ""}
+        ${!OFFLINE_ONLY && match.mode === "mp" ? `<button type="button" class="ghost notes-toggle" id="notesToggle" aria-label="Room log">NOTES${unreadNotes() ? `<i class="unread">${unreadNotes()}</i>` : ""}</button>` : ""}
         <button type="button" class="ghost" id="sfxToggle">${isMuted() ? "MUTED" : "MUTE"}</button>
         ${match.winner ? `<button class="primary" id="quickRematch">QUICK REMATCH</button>` : `<button class="ghost" id="quickRematch">QUICK REMATCH</button>`}
         <button class="ghost" id="leave" aria-label="Leave">MATCHES</button>
@@ -2086,8 +2090,8 @@ function gameScreen() {
     ${match.mode === "mp" ? `<div class="card share" style="margin:0 12px 12px"><p>Room <b>${match.code}</b></p><button class="primary" id="copy">Copy Invite Link</button><button class="ghost" id="copyTurn">Copy turn link</button></div>` : ""}
     </div>
     ${wildcardModalHtml()}
-    ${notesDrawerHtml()}
-    ${notesToast ? `<div class="mail-toast" id="mailToast">${notesToast}</div>` : ""}
+    ${OFFLINE_ONLY ? "" : notesDrawerHtml()}
+    ${!OFFLINE_ONLY && notesToast ? `<div class="mail-toast" id="mailToast">${notesToast}</div>` : ""}
     </div>`;
   document.getElementById("leave")!.onclick = () => { leaveMatch(); };
   document.getElementById("notesToggle")?.addEventListener("click", () => {
@@ -3363,7 +3367,7 @@ function liveWsUrl(code: string) {
   return `${abs.replace(/^http/, "ws")}${token}`;
 }
 function startEventSource() {
-  if (!session) return;
+  if (!session || OFFLINE_ONLY) return;
   try {
     const stream = new EventSource(roomPath(`/api/rooms/${session.code}/stream`));
     stream.onmessage = () => refresh();

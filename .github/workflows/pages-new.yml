@@ -1,0 +1,61 @@
+name: Deploy WarRoom-new Pages
+
+on:
+  push:
+    branches: [feature/v1-ashline]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-new
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx vitest run
+      - run: npm run build
+        env:
+          VITE_OFFLINE_ONLY: 1
+          VITE_NEW_BUILD: 1
+          VITE_BUILD_SHA: ${{ github.sha }}
+      - run: node scripts/check-dist-new.mjs dist
+      - name: Push dist to WarRoom-new gh-pages
+        env:
+          WARROOM_NEW_DEPLOY_TOKEN: ${{ secrets.WARROOM_NEW_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$WARROOM_NEW_DEPLOY_TOKEN" ]; then
+            echo "WARROOM_NEW_DEPLOY_TOKEN is not set"
+            exit 1
+          fi
+          rm -rf /tmp/warroom-new
+          AUTH_HEADER="AUTHORIZATION: bearer ${WARROOM_NEW_DEPLOY_TOKEN}"
+          if ! git -c "http.extraHeader=${AUTH_HEADER}" clone --depth 1 --branch gh-pages "https://github.com/synchronizityx/WarRoom-new.git" /tmp/warroom-new; then
+            mkdir -p /tmp/warroom-new
+            cd /tmp/warroom-new
+            git init
+            git checkout --orphan gh-pages
+            git remote add origin "https://github.com/synchronizityx/WarRoom-new.git"
+            cd -
+          fi
+          find /tmp/warroom-new -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R dist/. /tmp/warroom-new/
+          touch /tmp/warroom-new/.nojekyll
+          cd /tmp/warroom-new
+          git add -A
+          if git diff --cached --quiet; then
+            echo "WarRoom-new already matches this build"
+            exit 0
+          fi
+          git -c user.name="synchronizityx" -c user.email="251956132+synchronizityx@users.noreply.github.com" commit -m "Publish offline build ${GITHUB_SHA::7}"
+          git -c "http.extraHeader=${AUTH_HEADER}" push origin HEAD:gh-pages

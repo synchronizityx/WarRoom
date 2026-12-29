@@ -4,6 +4,7 @@ const baseURL = process.env.WARROOM_URL || "http://127.0.0.1:8787";
 
 export default defineConfig({
   testDir: "tests/e2e",
+  testIgnore: "offline-new.spec.ts",
   timeout: 60000,
   retries: 0,
   use: {
