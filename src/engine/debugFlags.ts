@@ -170,11 +170,11 @@ export function scaleTurnHeat(state: MatchState, before: number) {
 export function debugSummaryLine(prefs: DebugPrefs) {
   const defaults = defaultDebugPrefs();
   const bits: string[] = [];
-  if (prefs.arcs !== defaults.arcs) bits.push(`Story arcs ${prefs.arcs ? "On" : "Off"}`);
-  if (prefs.diplomacy !== defaults.diplomacy) bits.push(`AI diplomacy ${prefs.diplomacy ? "On" : "Off"}`);
-  if (prefs.events !== defaults.events) bits.push(`Event chains ${prefs.events ? "On" : "Off"}`);
-  if (prefs.bonus !== defaults.bonus) bits.push(`Bonus decks ${prefs.bonus ? "On" : "Off"}`);
-  if (prefs.ending !== defaults.ending) bits.push(`Finale event ${prefs.ending ? "On" : "Off"}`);
+  if (prefs.arcs !== defaults.arcs) bits.push(`Old Friends ${prefs.arcs ? "On" : "Off"}`);
+  if (prefs.diplomacy !== defaults.diplomacy) bits.push(`Small Talk ${prefs.diplomacy ? "On" : "Off"}`);
+  if (prefs.events !== defaults.events) bits.push(`Dominoes ${prefs.events ? "On" : "Off"}`);
+  if (prefs.bonus !== defaults.bonus) bits.push(`Second Helpings ${prefs.bonus ? "On" : "Off"}`);
+  if (prefs.ending !== defaults.ending) bits.push(`Last Call ${prefs.ending ? "On" : "Off"}`);
   const dial = (label: string, value: string, fallback: string) => {
     if (value !== fallback) bits.push(`${label} ${value.replace(/-/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase())}`);
   };
@@ -182,9 +182,9 @@ export function debugSummaryLine(prefs: DebugPrefs) {
   dial("Morning Coffee", prefs.morning_coffee, defaults.morning_coffee);
   dial("The Front Porch", prefs.front_porch, defaults.front_porch);
   dial("The Potluck", prefs.potluck, defaults.potluck);
-  dial("Story pacing", prefs.pacing, defaults.pacing);
-  dial("AI diplomacy", prefs.drift, defaults.drift);
-  dial("Game tempo", prefs.tempo, defaults.tempo);
-  dial("Seat balance", prefs.balance, defaults.balance);
+  dial("Bedtime Stories", prefs.pacing, defaults.pacing);
+  dial("Small Talk", prefs.drift, defaults.drift);
+  dial("The Kettle", prefs.tempo, defaults.tempo);
+  dial("Pecking Order", prefs.balance, defaults.balance);
   return bits.length ? `Debug: ${bits.join(" · ")}` : "";
 }

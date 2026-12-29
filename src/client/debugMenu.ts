@@ -7,11 +7,11 @@ import {
 } from "../engine/debugFlags.ts";
 
 const SWITCHES: Array<{ key: keyof DebugPrefs; label: string }> = [
-  { key: "arcs", label: "Story arcs" },
-  { key: "diplomacy", label: "AI diplomacy" },
-  { key: "events", label: "Event chains" },
-  { key: "bonus", label: "Bonus decks" },
-  { key: "ending", label: "Finale event" },
+  { key: "arcs", label: "Old Friends" },
+  { key: "diplomacy", label: "Small Talk" },
+  { key: "events", label: "Dominoes" },
+  { key: "bonus", label: "Second Helpings" },
+  { key: "ending", label: "Last Call" },
 ];
 
 const DIALS: Array<{ key: keyof DebugPrefs; label: string; choices: string[] }> = [
@@ -19,10 +19,10 @@ const DIALS: Array<{ key: keyof DebugPrefs; label: string; choices: string[] }> 
   { key: "morning_coffee", label: "Morning Coffee", choices: ["rare", "normal", "common"] },
   { key: "front_porch", label: "The Front Porch", choices: ["rare", "normal", "common"] },
   { key: "potluck", label: "The Potluck", choices: ["rare", "normal", "common"] },
-  { key: "pacing", label: "Story pacing", choices: ["off", "normal", "always-finish"] },
-  { key: "drift", label: "AI diplomacy", choices: ["off", "gentle", "normal", "fierce"] },
-  { key: "tempo", label: "Game tempo", choices: ["slow", "normal", "fast"] },
-  { key: "balance", label: "Seat balance", choices: ["off", "light-assist"] },
+  { key: "pacing", label: "Bedtime Stories", choices: ["off", "normal", "always-finish"] },
+  { key: "drift", label: "Small Talk", choices: ["off", "gentle", "normal", "fierce"] },
+  { key: "tempo", label: "The Kettle", choices: ["slow", "normal", "fast"] },
+  { key: "balance", label: "Pecking Order", choices: ["off", "light-assist"] },
 ];
 
 let memoryPrefs = defaultDebugPrefs();

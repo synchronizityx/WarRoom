@@ -71,8 +71,13 @@ describe("Cinderwake debug switches", () => {
     const html = debugMenuMarkup();
     expect(html).toContain("DEBUG MENU");
     expect(html).toContain("Version: V1-Ashline:P5B_Cinderwake");
-    expect(html).toContain("Story arcs");
-    expect(html).toContain("Bonus decks");
+    expect(html).toContain("Old Friends");
+    expect(html).toContain("Second Helpings");
+    expect(html).toContain("Bedtime Stories");
+    expect(html).toContain("The Kettle");
+    expect(html).toContain("Pecking Order");
+    expect(html).toContain("The Quiet Room");
+    expect(html).not.toMatch(/Story arcs|Bonus decks|Story pacing|Game tempo|Seat balance|Event chains|Finale event/);
     expect(html).not.toMatch(/Donroe|Counterweight|Open Hand|Sunrise|Long Memory|New Terms/i);
   });
 });
