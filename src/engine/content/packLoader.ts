@@ -222,14 +222,24 @@ function scaledDeck(state: MatchState, deck: Array<PackEvent & Card>) {
   }));
 }
 
+function isPowerShiftMajor(event: { tags?: string[]; tier?: string }) {
+  const tags = (event.tags || []).map((tag) => String(tag).toLowerCase());
+  return tags.includes("power_shift") && String(event.tier || "").toLowerCase() === "major";
+}
+
 function reachableDeck(state: MatchState, deck: Array<PackEvent & Card>, shownTurn = state.turn) {
   const scaled = scaledDeck(state, deck);
+  const majorsSeen = (state.packSeen || []).filter((id) => {
+    const event = deck.find((row) => row.id === id) || allPackEvents().find((row) => row.id === id);
+    return !!event && isPowerShiftMajor(event);
+  }).length;
   return scaled.filter((event) => {
     if (!cardReachable(event.minTurn, state.maxTurns)) return false;
     if (state.era === "openworld" && isOpposingThumbsCard(event) && !(state.packSeen || []).includes(event.id) && shownTurn + 2 > state.maxTurns) {
       return false;
     }
     if (state.era === "revwar" && !revwarStageFits(event, shownTurn, state.maxTurns)) return false;
+    if (majorsSeen >= 2 && isPowerShiftMajor(event) && !(state.packSeen || []).includes(event.id)) return false;
     return true;
   });
 }

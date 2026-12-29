@@ -1,0 +1,2169 @@
+[
+  {
+    "id": "MUZ_POW_001",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "usa",
+      "growth",
+      "military_closer"
+    ],
+    "title": "The Yards Fill Again",
+    "brief": "In a Gulf yard, a third-generation welder trains apprentices under floodlights while launch dates crowd the board. Orders outrun crews, steel, and the patience of nearby towns.",
+    "choices": [
+      {
+        "label": "Pace builds, train crews",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "heat": -1
+        },
+        "outcome": "Crews stay, welds pass inspection, and nearby towns grumble less. Hulls arrive later than the admirals wanted."
+      },
+      {
+        "label": "Fund the surge flat-out",
+        "effects": {
+          "budget": -2,
+          "heat": 1,
+          "military": 3
+        },
+        "outcome": "Keels multiply and rivals recalculate their timelines. Overtime bills and crowded anchorages strain everyone ashore."
+      },
+      {
+        "label": "Sell berths to allies",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 2,
+          "military": -1
+        },
+        "outcome": "Allied hulls fill the slips and their treasuries fill yours. Your own fleet waits its turn behind paying friends."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_002",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "usa",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "Chokepoint in a Clean Room",
+    "brief": "A chip designer watches a rival prototype boot using tools her team licensed years ago. Ministers want the tap shut; universities and firms warn the next breakthrough may happen elsewhere.",
+    "choices": [
+      {
+        "label": "Tighten licences hard",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "military": 2
+        },
+        "outcome": "Rival programmes stall hunting substitutes for your tools. Exporters lose sales and start designing around you."
+      },
+      {
+        "label": "Licence allies, charge rivals",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "Fees pour in and partners stay inside your standards. Every licensed tool teaches someone how it works."
+      },
+      {
+        "label": "Open standards, race faster",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Researchers flock to the open platform and ideas compound. Public money funds rivals' reading material too."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_003",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "power_shift",
+      "usa",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "Wells, Wires, Leverage",
+    "brief": "A dispatcher reroutes tankers as allied buyers queue for cargoes once sold to rivals. Farm towns near new terminals want the jobs, not the truck traffic and flares.",
+    "choices": [
+      {
+        "label": "Export at full tilt",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1,
+          "heat": 2
+        },
+        "outcome": "Revenue surges and rival exporters lose their best customers. Terminal towns breathe the boom and resent it."
+      },
+      {
+        "label": "Discount cargoes for allies",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "heat": -1
+        },
+        "outcome": "Allied ministers sign long contracts and tempers cool. Traders mutter about money left on the dock."
+      },
+      {
+        "label": "Cap exports, bank reserves",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Full storage steadies prices through the next shock. Buyers abroad start courting other suppliers."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_004",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "usa",
+      "decline",
+      "institutional"
+    ],
+    "title": "The Interest Bill Arrives",
+    "brief": "A retired machinist and his home-care nurse both wait on the same understaffed clinic. Interest payments now rival whole departments, and every budget line has a defender.",
+    "choices": [
+      {
+        "label": "Build and permit faster",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1,
+          "heat": 1
+        },
+        "outcome": "Homes, plants, and tax receipts rise together. Neighbours fight the cranes and the pace of change."
+      },
+      {
+        "label": "Trim promises gradually",
+        "effects": {
+          "budget": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Markets calm as the debt curve bends at last. Voters who planned around old promises feel the cut personally."
+      },
+      {
+        "label": "Borrow to modernize care",
+        "effects": {
+          "budget": -3,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Clinics hire, waiting lists shrink, and families breathe. The interest bill grows teeth for whoever governs next."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_005",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "power_shift",
+      "usa",
+      "growth",
+      "military_closer"
+    ],
+    "title": "Gravity of the Alliance",
+    "brief": "An allied mayor cuts a ribbon at a joint depot while her parliament debates who pays for guards. More flags want shelter under the umbrella; fewer want the bill or the target it paints.",
+    "choices": [
+      {
+        "label": "Host forward bases widely",
+        "effects": {
+          "diplomacy": 2,
+          "heat": 1,
+          "military": 2
+        },
+        "outcome": "Partners sleep easier and rivals probe more carefully. Every new flagpole is also a new flashpoint."
+      },
+      {
+        "label": "Charge for the umbrella",
+        "effects": {
+          "budget": 2,
+          "cohesion": 1,
+          "diplomacy": -2
+        },
+        "outcome": "Taxpayers at home applaud allies finally paying rent. Allied editors ask what the friendship is worth."
+      },
+      {
+        "label": "Pull back to core",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -2,
+          "heat": -2
+        },
+        "outcome": "Fewer tripwires mean fewer midnight crises and lower bills. Peripheral partners quietly hedge toward other patrons."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_006",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "power_shift",
+      "usa",
+      "growth",
+      "institutional"
+    ],
+    "title": "The Arrivals Hall",
+    "brief": "At a hospital induction, new nurses from three continents learn the ward while local trainees ask why their places stayed scarce. Labs, shipyards, and care homes all recruit from the same thin pool.",
+    "choices": [
+      {
+        "label": "Fast-track scarce skills",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "intel": 2
+        },
+        "outcome": "Wards and labs fill within the year. Housing queues lengthen and the politics turn sharp."
+      },
+      {
+        "label": "Train homegrown first",
+        "effects": {
+          "budget": -1,
+          "cohesion": 2,
+          "intel": -1
+        },
+        "outcome": "Local trainees see a ladder worth climbing. Employers wait years for skills rivals hire today."
+      },
+      {
+        "label": "Recruit within firm caps",
+        "effects": {
+          "budget": -1,
+          "intel": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Numbers stay predictable and services plan around them. Paperwork eats the savings everyone promised."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_007",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "usa",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "The Currency Everyone Borrows",
+    "brief": "A treasurer in a partner capital keeps reserves in your currency because everyone else does. Exporters at home curse its strength while rivals quietly test other rails.",
+    "choices": [
+      {
+        "label": "Keep markets open, deep",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 2,
+          "intel": 1
+        },
+        "outcome": "Borrowers keep choosing your markets and your rules. Factory towns watch a strong currency price them out."
+      },
+      {
+        "label": "Ration access as leverage",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "intel": 2
+        },
+        "outcome": "Cut-off rivals reveal their workarounds to your analysts. Neutrals build exits they may never close."
+      },
+      {
+        "label": "Build shared allied rails",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Partners co-own the system and defend it as theirs. Sharing the rails means sharing the tolls."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_008",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 13,
+    "tags": [
+      "power_shift",
+      "eu",
+      "growth",
+      "institutional",
+      "underdog"
+    ],
+    "title": "A Continent Rewires Itself",
+    "brief": "A grid engineer in one capital needs permits from four others to string a line everyone claims to want. Pooled money is ready; pooled authority still arrives by committee.",
+    "choices": [
+      {
+        "label": "Pool grids and procurement",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "military": 2
+        },
+        "outcome": "Joint orders cut prices and power flows across borders. National parliaments resent decisions made elsewhere."
+      },
+      {
+        "label": "Let capitals compete",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Subsidy races lure factories to whichever capital bids boldest. Neighbours stop coordinating and start poaching."
+      },
+      {
+        "label": "Seek broad consent slowly",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Voters own the reforms because nobody rushed them. Years of consultation bill the treasury anyway."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_009",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "rus",
+      "decline",
+      "underdog"
+    ],
+    "title": "Fewer Hands, Longer Evenings",
+    "brief": "A factory director coaxes overtime from a workforce older than the machines they tend. Commanders want modern units; towns want their sons home, pensions paid, and heat kept on.",
+    "choices": [
+      {
+        "label": "Automate and professionalize",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "military": 2
+        },
+        "outcome": "Smaller, sharper units do work battalions once did. Retooling eats reserves the pension fund eyed."
+      },
+      {
+        "label": "Shrink pledges to means",
+        "effects": {
+          "budget": 1,
+          "heat": -2,
+          "legitimacy": -1
+        },
+        "outcome": "Fewer commitments mean fewer crises and money saved. Old partners read retreat into every withdrawal."
+      },
+      {
+        "label": "Spend reserves, hold footprint",
+        "effects": {
+          "budget": -3,
+          "military": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Garrisons stay and the map looks unchanged this year. The reserve cushion thins to almost nothing."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_010",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "can",
+      "growth",
+      "underdog"
+    ],
+    "title": "The North Fills In",
+    "brief": "A northern town's new clinic, mine office, and housing waitlist all opened the same month. Growth brings revenue and leverage, if roads, homes, and services arrive before resentment.",
+    "choices": [
+      {
+        "label": "Sell energy, bank windfall",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1,
+          "heat": 1
+        },
+        "outcome": "Royalties fund budgets for a generation. Boomtown rents push out the people who kept the place alive."
+      },
+      {
+        "label": "House workers near jobs",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Workers settle, schools fill, and towns stop feeling temporary. Construction debt arrives before the tax base."
+      },
+      {
+        "label": "Pace growth, protect services",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Clinics and roads keep up and locals keep faith. Investors take some projects to faster jurisdictions."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_011",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "prc",
+      "growth",
+      "military_closer",
+      "economic_closer",
+      "shipbuilding"
+    ],
+    "title": "Shipyards at Full Throttle",
+    "brief": "Order books fill every dry dock, and welders work double shifts under floodlights. Rival admiralties count hulls while shipyard towns count overtime pay and tired hands.",
+    "choices": [
+      {
+        "label": "Expand the naval yards",
+        "effects": {
+          "budget": -2,
+          "heat": 1,
+          "military": 2
+        },
+        "outcome": "New keels slide into the water on schedule. Neighbors answer with orders of their own, and the canteen runs out of chairs."
+      },
+      {
+        "label": "Sell hulls abroad",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "heat": 1
+        },
+        "outcome": "Foreign crews learn the systems in your harbors and pay on time. Critics ask why the best berths serve other flags."
+      },
+      {
+        "label": "Pace the launches",
+        "effects": {
+          "budget": -1,
+          "heat": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A slower rhythm lets crews rest and tempers cool abroad. Some contracts drift to faster yards overseas."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_012",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "prc",
+      "growth",
+      "decline",
+      "economic_closer",
+      "technology"
+    ],
+    "title": "The Lithography Gap",
+    "brief": "Engineers coax older chip tools past their limits while export rules tighten around the newest machines. A fab manager keeps a notebook of workarounds her team invents each week.",
+    "choices": [
+      {
+        "label": "Fund homegrown tools",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "intel": 2
+        },
+        "outcome": "Prototype machines hum in a clean room that smells of coffee and ozone. Progress is real, and so is the bill."
+      },
+      {
+        "label": "License and localize",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "Partners keep supplying parts under careful terms. Your engineers learn the manuals deeply but design less of their own."
+      },
+      {
+        "label": "Ration the best chips",
+        "effects": {
+          "heat": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Hospitals and power grids get priority, and arguments abroad soften. Consumer startups queue behind a clerk with a stamp."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_013",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "prc",
+      "growth",
+      "economic_closer",
+      "minerals"
+    ],
+    "title": "The Rare Earth Ledger",
+    "brief": "Refineries process most of the minerals that motors and turbines need, giving trade talks a hard edge. A mining town downstream wants cleaner water as much as steadier wages.",
+    "choices": [
+      {
+        "label": "Tighten export licences",
+        "effects": {
+          "budget": 2,
+          "heat": 2,
+          "intel": 1
+        },
+        "outcome": "Prices jump and buyers reveal how dependent they are. Angry partners fund rival mines with new urgency."
+      },
+      {
+        "label": "Sign long supply deals",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "diplomacy": 1
+        },
+        "outcome": "Contracts steady factory lines on three continents. The mining town sees the trucks leave and asks what stays behind."
+      },
+      {
+        "label": "Clean up the mines",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1,
+          "heat": -1
+        },
+        "outcome": "New filters clear the river enough for children to wade again. Output dips while the works are rebuilt."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_014",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "power_shift",
+      "prc",
+      "decline",
+      "institutional",
+      "demographics"
+    ],
+    "title": "Fewer Cradles, Older Wards",
+    "brief": "Clinics fill with grandparents while maternity wards grow quiet, and young couples do the rent maths twice. A nurse knows every patient on her floor by their tea order.",
+    "choices": [
+      {
+        "label": "Raise family support",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Childcare places open near the metro and some couples stop postponing. Treasury officials wince at the recurring cost."
+      },
+      {
+        "label": "Extend working lives",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Pension sums improve as experienced hands stay on. A grandfather on the night shift wonders when rest begins."
+      },
+      {
+        "label": "Automate elder care",
+        "effects": {
+          "budget": -1,
+          "cohesion": -1,
+          "intel": 2
+        },
+        "outcome": "Lifting robots spare nurses' backs and track every dose. Some patients miss the small talk more than they expected."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_015",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "prc",
+      "decline",
+      "institutional",
+      "debt"
+    ],
+    "title": "Towers Without Buyers",
+    "brief": "Half-finished apartment towers stand over cities where families already paid deposits. Local officials, builders, and buyers each blame a different ledger.",
+    "choices": [
+      {
+        "label": "Finish the stalled homes",
+        "effects": {
+          "budget": -3,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Keys finally turn in doors that waited years. The rescue sets a precedent every struggling builder now cites."
+      },
+      {
+        "label": "Let weak builders fail",
+        "effects": {
+          "budget": 2,
+          "heat": -1,
+          "legitimacy": -2
+        },
+        "outcome": "Markets calm as losses are named plainly. Families with deposits camp outside a sales office, holding receipts."
+      },
+      {
+        "label": "Convert towers to rentals",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Young workers move into flats once priced for speculators. Original buyers ask why their savings bought less."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_016",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "power_shift",
+      "prc",
+      "growth",
+      "institutional",
+      "brain_gain"
+    ],
+    "title": "Returnees at the Lab Door",
+    "brief": "Researchers trained abroad weigh offers at home against labs where they built their careers. One keeps two SIM cards in her phone and answers both with care.",
+    "choices": [
+      {
+        "label": "Offer research freedom",
+        "effects": {
+          "budget": -1,
+          "cohesion": -1,
+          "intel": 2
+        },
+        "outcome": "Returnees publish bold work and mentor local students. Colleagues who never left ask why their ideas faced more forms."
+      },
+      {
+        "label": "Pay star salaries",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "intel": 2
+        },
+        "outcome": "Famous names arrive to cameras and new equipment. Department budgets elsewhere stretch thin by spring."
+      },
+      {
+        "label": "Build joint labs abroad",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "heat": -2
+        },
+        "outcome": "Shared benches keep talent connected across borders and suspicion low. Some discoveries now carry two flags and slower approvals."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_017",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "power_shift",
+      "prc",
+      "growth",
+      "military_closer",
+      "modernization"
+    ],
+    "title": "A Quieter, Longer Reach",
+    "brief": "New sensors, missiles, and submarines change what distant fleets must assume. A sonar operator hears the ocean differently than her instructor did.",
+    "choices": [
+      {
+        "label": "Field the new fleet",
+        "effects": {
+          "budget": -2,
+          "heat": 2,
+          "military": 3
+        },
+        "outcome": "Exercises draw a wider arc on rival charts. Maintenance crews inherit machines that demand constant, costly care."
+      },
+      {
+        "label": "Emphasize rescue fleets",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Hospital ships earn thanks in storm-hit ports. Hardliners ask whether goodwill stops a blockade."
+      },
+      {
+        "label": "Sell training packages",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "Partner officers learn your doctrine and pay for simulators. They also learn exactly where the doctrine is thin."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_018",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "tur",
+      "growth",
+      "alliance_gravity"
+    ],
+    "title": "The Broker's Strait",
+    "brief": "Ships queue for a narrow strait while rival capitals court the government that guards it. A harbor pilot boards at dawn, fluent in three languages and local currents.",
+    "choices": [
+      {
+        "label": "Mediate rival talks",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 3,
+          "heat": -1
+        },
+        "outcome": "A ceasefire draft survives its first week, and both sides credit the host. Domestic critics ask what was promised in return."
+      },
+      {
+        "label": "Charge for passage services",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Tolls and escorts fill the treasury. Shipping firms grumble and chart longer routes on their screens."
+      },
+      {
+        "label": "Build joint patrols",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "military": 2
+        },
+        "outcome": "Shared patrols calm the waterway and deepen one alliance. The other camp reads the photographs carefully."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_019",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "sau",
+      "growth",
+      "decline",
+      "economic_closer",
+      "currency"
+    ],
+    "title": "Beyond the Oil Ledger",
+    "brief": "Oil income still funds the state, but young graduates queue for jobs the old economy cannot offer. A finance official charts new industries beside a falling rig count.",
+    "choices": [
+      {
+        "label": "Fund new industries",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "intel": 2
+        },
+        "outcome": "Factories and studios hire their first cohorts of graduates. Several showcase projects burn cash before they earn any."
+      },
+      {
+        "label": "Bank the oil surplus",
+        "effects": {
+          "budget": 3,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Reserves swell and borrowing stays cheap. Young jobseekers watch cranes rise for projects that rarely hire them."
+      },
+      {
+        "label": "Open markets to partners",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 2,
+          "heat": -2
+        },
+        "outcome": "Trade deals and visitors arrive with new customs and contracts. Local merchants fear being undercut in their own souks."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_020",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "idn",
+      "growth",
+      "underdog",
+      "climate"
+    ],
+    "title": "Archipelago Ascendant",
+    "brief": "Factories look for new shores while rising seas lap at port roads across the islands. A ferry captain times crossings around tides that keep rewriting her schedule.",
+    "choices": [
+      {
+        "label": "Build flood-proof ports",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Raised quays keep cargo moving through storm season. Inland villages ask when their roads get the same care."
+      },
+      {
+        "label": "Court factory relocation",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1,
+          "heat": 1
+        },
+        "outcome": "New plants hire thousands and exports climb. Rival powers press for loyalty, and factory towns strain for housing."
+      },
+      {
+        "label": "Train maritime crews",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "military": 1
+        },
+        "outcome": "Island patrols rescue fishers and earn regional respect. The navy still shares hulls with the coast guard."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_021",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "ind",
+      "growth"
+    ],
+    "title": "A Generation Enters the Ledger",
+    "brief": "India's largest cohort of young workers is reaching hiring age while states compete for factories and service jobs. Employers praise the talent; mayors warn that housing, buses, and training lag behind.",
+    "choices": [
+      {
+        "label": "Fund skills compacts",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "State compacts tie training to real vacancies, and first paychecks quiet some anxiety. The finance ministry trims other programs to pay instructors."
+      },
+      {
+        "label": "Let wages pull workers",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Higher urban wages draw workers quickly and tax receipts climb. Crowded rentals and strained clinics turn success into argument."
+      },
+      {
+        "label": "Slow hiring, local quotas",
+        "effects": {
+          "budget": -1,
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Local hiring rules ease anger in host districts and buy services time. Investors complain rules differ by state; plans drift elsewhere."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_022",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "ind",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "Ports Learn a New Accent",
+    "brief": "New export corridors pull components, phones, and machinery through Indian ports faster than customs can follow. Unions want safer shifts, exporters want speed, and neighbours want a share.",
+    "choices": [
+      {
+        "label": "Expand export corridors",
+        "effects": {
+          "budget": 3,
+          "heat": 1,
+          "cohesion": -1
+        },
+        "outcome": "Dredged berths and faster clearances fill order books and the treasury. Land disputes remind officials every corridor crosses someone's land."
+      },
+      {
+        "label": "Bargain for technology transfer",
+        "effects": {
+          "intel": 2,
+          "diplomacy": -1,
+          "budget": -1
+        },
+        "outcome": "Market access is traded for licences and local engineering roles, deepening know-how. Partners call the terms tough, and shipments wait on lawyers."
+      },
+      {
+        "label": "Protect domestic champions",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "heat": -1
+        },
+        "outcome": "Tariff shelter gives home firms room to scale and lowers friction with foreign suppliers. Consumers pay more, and subsidies haunt budgets."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_023",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "ind",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "The Back Office Holds the Switch",
+    "brief": "Foreign banks, hospitals, and airlines route critical digital work through Indian service centres. Clients value the reliability; foreign regulators ask who sees the data, and engineers ask why contracts answer distant boards.",
+    "choices": [
+      {
+        "label": "Sell trusted digital services",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 2,
+          "heat": 1
+        },
+        "outcome": "Audited service contracts win long renewals and a reputation for steadiness. Each new client brings data-access questions diplomats must answer publicly."
+      },
+      {
+        "label": "Build sovereign data stacks",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Home-grown platforms keep sensitive records under domestic rules and train specialists. The build is slow, costly, and some clients keep old vendors."
+      },
+      {
+        "label": "Set open standards together",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -2,
+          "cohesion": -1
+        },
+        "outcome": "A shared standards pact calms foreign regulators and spreads Indian formats abroad. Smaller firms grumble compliance costs favour the giants."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_024",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "ind",
+      "decline"
+    ],
+    "title": "Monsoon Arithmetic",
+    "brief": "Erratic rains and heat waves are testing India's reservoirs, grids, and farm incomes in the same season. Irrigation officials, city utilities, and small farmers each hold a different map of where the water should go.",
+    "choices": [
+      {
+        "label": "Build storage and grids",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Reservoirs, pumps, and stronger grids carry towns through dry weeks with fewer tankers. The bill is heavy, and villages argue over priority."
+      },
+      {
+        "label": "Import through the drought",
+        "effects": {
+          "budget": 1,
+          "heat": 2,
+          "legitimacy": -1
+        },
+        "outcome": "Emergency fuel and food imports keep factories running and shelves stocked. Prices bite, opponents call it dependence, and neighbours watch uneasily."
+      },
+      {
+        "label": "Price water, shield farms",
+        "effects": {
+          "heat": -1,
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "Metered city water with protected small-farm allocations eases disputes and wins cautious trust. Utility revenues dip, and large growers lobby hard."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_025",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "power_shift",
+      "ind",
+      "growth",
+      "decline",
+      "institutional"
+    ],
+    "title": "Return Tickets",
+    "brief": "Indian researchers abroad weigh lab offers at home against settled lives overseas, while remittances keep millions afloat. Universities want talent back; families who stayed want the same doors for their graduates.",
+    "choices": [
+      {
+        "label": "Offer home research chairs",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Well-funded chairs bring senior scientists home and pull doctoral students into stronger labs. Returnee salaries sting colleagues who never left."
+      },
+      {
+        "label": "Charge remittance corridors lightly",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "diplomacy": -1
+        },
+        "outcome": "A small levy on transfers funds scholarships and clinics back home. Diaspora groups call it a tax on duty; money slips informally."
+      },
+      {
+        "label": "Sign mutual recognition pacts",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Recognised degrees and portable pensions let professionals move both ways without penalty. Domestic graduates queue longer and resent the returnee ladder."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_026",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "ind",
+      "growth",
+      "military_closer"
+    ],
+    "title": "Two Oceans, One Budget",
+    "brief": "India's navy must guard trade routes in two oceans while shipyards, air bases, and pensions compete for funds. Admirals want hulls, yard towns want work, and smaller neighbours want reassurance.",
+    "choices": [
+      {
+        "label": "Buy interoperable fleet systems",
+        "effects": {
+          "military": 3,
+          "diplomacy": 1,
+          "budget": -2
+        },
+        "outcome": "Compatible sensors and shared logistics make joint patrols far more credible. Imports crowd out maintenance; crews train on foreign manuals."
+      },
+      {
+        "label": "Build hulls slowly",
+        "effects": {
+          "military": 1,
+          "legitimacy": 2,
+          "heat": 1
+        },
+        "outcome": "Domestic shipbuilding wins public pride and keeps skills in coastal towns. Delivery slips yearly, and rivals read launches as statements of intent."
+      },
+      {
+        "label": "Patrol jointly, publish rules",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 2,
+          "military": -1
+        },
+        "outcome": "Published patrol rules and joint exercises calm smaller neighbours and cut dangerous encounters. Stretched crews and deferred refits worry commanders."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_027",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "power_shift",
+      "ind",
+      "decline",
+      "institutional"
+    ],
+    "title": "Cities Outrun Their Maps",
+    "brief": "Fast-growing Indian cities are adding residents faster than drains, buses, and land records can follow. Mayors chase investment, tenants chase affordable rooms, and every monsoon exposes which neighbourhoods were built on promises.",
+    "choices": [
+      {
+        "label": "Upgrade transit and drains",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 2
+        },
+        "outcome": "New bus lanes and cleared drains keep working districts moving through the rains. Construction debt rises, and shopkeepers endure torn-up streets."
+      },
+      {
+        "label": "Invite private townships",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2
+        },
+        "outcome": "Developer-built townships add housing and tax revenue without waiting for municipal crews. Gated services beside underserved settlements sharpen the two-cities feeling."
+      },
+      {
+        "label": "Spread jobs to towns",
+        "effects": {
+          "heat": -1,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "Incentives move back offices and workshops to smaller towns, easing pressure on metros. Revenue dips at first; executives miss supplier networks."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_028",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "bra",
+      "growth",
+      "decline",
+      "institutional"
+    ],
+    "title": "Ore, Forest, and Their Price",
+    "brief": "Brazil's mineral and farm exports are booming while forest communities and city voters argue over what the boom should cost. Governors want royalties now; processors want local industry; inspectors want rules they can actually enforce.",
+    "choices": [
+      {
+        "label": "License mines with royalties",
+        "effects": {
+          "budget": 3,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Royalty cheques fund roads and clinics in mining states. Dust, water disputes, and boomtown rents follow; foreign buyers look away."
+      },
+      {
+        "label": "Fund forest-linked industry",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Certified timber, nuts, and bio-products earn premium buyers and steadier local incomes. Certification is slow, and bulk exporters resent the paperwork."
+      },
+      {
+        "label": "Pause new concessions",
+        "effects": {
+          "heat": -2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "A pause on new concessions calms border disputes and helps inspectors. Mining towns lose jobs; the finance ministry scrambles for royalties."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_029",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "power_shift",
+      "mex",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "The Factory Next Door",
+    "brief": "Manufacturers move plants to Mexico to sit near their largest customers, and border cities hire faster than they can house people. Managers want power and security; local suppliers want contracts, not just wages.",
+    "choices": [
+      {
+        "label": "Expand border industrial parks",
+        "effects": {
+          "budget": 3,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "New parks fill with orders and export revenue climbs. Power cuts, crowded housing, and extortion stories make every expansion a security briefing."
+      },
+      {
+        "label": "Demand higher-value plants",
+        "effects": {
+          "intel": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "Incentives tied to engineering and local sourcing build skills suppliers can sell elsewhere. Anchor firms threaten pauses; trade talks turn frosty."
+      },
+      {
+        "label": "Diversify beyond one market",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "Trade missions open buyers on other continents and cut single-customer dependence. Freight costs rise; border mayors ask why money lands elsewhere."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_030",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "idn",
+      "growth",
+      "underdog",
+      "economic_closer"
+    ],
+    "title": "Nickel Is Not a Strategy",
+    "brief": "Indonesia's nickel draws battery makers from every bloc, but smelter towns breathe dust while the margins sail abroad. Ministers want processing at home; miners want buyers; islanders want clean water in writing.",
+    "choices": [
+      {
+        "label": "Require local processing",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "cohesion": 1
+        },
+        "outcome": "Smelters and refineries keep more value and jobs on the islands. Buyers protest the export limits, and furnace power strains local grids."
+      },
+      {
+        "label": "Sell raw, bank windfall",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Raw ore sales fill the treasury while prices are high. Rivals undercut each other; mining districts watch revenue leave."
+      },
+      {
+        "label": "Pool bargaining with producers",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "A producers' pact steadies prices and lowers the temperature with buyers. Volumes dip while partners test discipline, and smelter plans wait."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_031",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "jpn",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "Robots Fill the Empty Shifts",
+    "brief": "Japan's factories and care homes run short-handed, but its automation firms can sell the answer abroad. The finance ministry wants export revenue; unions want guarantees the machines lift wages, not just headcounts out.",
+    "choices": [
+      {
+        "label": "Subsidize automation exports",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "diplomacy": 1
+        },
+        "outcome": "Foreign orders refill order books and tax receipts. At home, displaced clerks ask why the state helped sell their replacements first."
+      },
+      {
+        "label": "Pair robots, wage floors",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Workers accept the new lines when pay rises with productivity. Margins thin, and smaller suppliers complain the rules favor giants."
+      },
+      {
+        "label": "License quietly, cool tensions",
+        "effects": {
+          "budget": 1,
+          "heat": -2,
+          "intel": -1
+        },
+        "outcome": "Low-profile licensing earns steady fees without a trade fight. Rivals learn the systems faster than Tokyo expected."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_032",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "jpn",
+      "decline",
+      "institutional"
+    ],
+    "title": "Fewer Cradles, Older Towns",
+    "brief": "Japan's shrinking towns keep schools open for a handful of children while pensions claim more of every budget. Mayors want consolidation money; families want a reason to stay and start over.",
+    "choices": [
+      {
+        "label": "Fund family housing locally",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Cheap homes and childcare slow the outflow in pilot towns. The treasury warns the program cannot scale to every valley."
+      },
+      {
+        "label": "Consolidate services, bank savings",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": -1
+        },
+        "outcome": "Merged clinics and schools cut costs and calm bond markets. Elders face longer trips and feel written off by the capital."
+      },
+      {
+        "label": "Welcome skilled newcomers",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "New nurses and engineers keep wards and plants running. Housing queues grow, and local councils argue over who was consulted."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_033",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "aus",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "The Ore Everyone Needs",
+    "brief": "Australia sits on minerals every battery and turbine maker wants, and buyers are bidding against each other. Mining states want royalties now; processors argue the real power is refining at home.",
+    "choices": [
+      {
+        "label": "Auction long-term supply deals",
+        "effects": {
+          "budget": 3,
+          "diplomacy": 1,
+          "heat": 1
+        },
+        "outcome": "Locked-in contracts swell revenue and give Canberra leverage in every capital. Rivals call it resource nationalism and hunt for substitutes."
+      },
+      {
+        "label": "Build domestic refining first",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 1,
+          "military": 1
+        },
+        "outcome": "Refineries turn raw leverage into industrial staying power. Construction overruns eat the windfall buyers offered today."
+      },
+      {
+        "label": "Share royalties with regions",
+        "effects": {
+          "budget": 1,
+          "cohesion": 2,
+          "diplomacy": -1
+        },
+        "outcome": "Mining towns finally see roads and hospitals from the boom. Foreign partners grumble that terms keep shifting after signatures."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_034",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "aus",
+      "decline"
+    ],
+    "title": "Fire Season, Dry Rivers",
+    "brief": "Australia's fire and flood years now arrive back to back, straining insurers, farmers, and state budgets. Adapt and the continent stays productive; rebuild in place and each summer costs more.",
+    "choices": [
+      {
+        "label": "Fund water, fire defenses",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Reservoirs, breaks, and early-warning crews blunt the worst seasons. The bill crowds out ports and hospitals for years."
+      },
+      {
+        "label": "Price risk into land",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Insurers return where building rules finally match the hazard maps. Families in devalued towns feel punished for decisions made generations ago."
+      },
+      {
+        "label": "Sell adaptation know-how",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 2,
+          "legitimacy": -1
+        },
+        "outcome": "Australian fire crews and hydrologists become sought-after partners abroad. Critics ask why expertise travels while home towns still wait."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_035",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "jpn",
+      "growth",
+      "military_closer"
+    ],
+    "title": "Yards That Build Warships Again",
+    "brief": "Japan's shipyards, long builders of merchant hulls, are courted to refit and co-build naval vessels for partners. It is industrial renewal with strategic weight, and neighbors are watching every keel.",
+    "choices": [
+      {
+        "label": "Co-build with partners",
+        "effects": {
+          "diplomacy": 2,
+          "heat": 2,
+          "military": 2
+        },
+        "outcome": "Shared hulls bind allies and revive yard towns. Regional rivals answer with their own launches and sharper rhetoric."
+      },
+      {
+        "label": "Focus on coast-guard hulls",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "military": 1
+        },
+        "outcome": "Patrol ships strengthen home waters without alarming the neighborhood. Yards say the order book is too thin to rehire at scale."
+      },
+      {
+        "label": "Sell commercial yards' revival",
+        "effects": {
+          "budget": 2,
+          "cohesion": 1,
+          "military": -1
+        },
+        "outcome": "Green shipping orders bring apprentices back to the docks. Admirals note the naval option was traded for calmer markets."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_036",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "aus",
+      "growth",
+      "institutional"
+    ],
+    "title": "Brain Gain Down Under",
+    "brief": "Australia's universities and labs are pulling researchers who want space, funding, and a calmer politics. The gain is real, but housing and visa queues decide whether talent stays or drifts on.",
+    "choices": [
+      {
+        "label": "Fast-track research visas",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "intel": 2
+        },
+        "outcome": "Labs fill with specialists and startups follow the talent. Renters near campuses blame the influx for every lease renewal."
+      },
+      {
+        "label": "Tie visas to regions",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Smaller cities gain clinics, coders, and new taxpayers. Star researchers choose rival countries with fewer conditions."
+      },
+      {
+        "label": "Fund returnee fellowships",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Australians abroad come home to named chairs and public goodwill. Universities warn fellowships without lab budgets are ceremony."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_037",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "power_shift",
+      "jpn",
+      "aus",
+      "can",
+      "growth",
+      "military_closer"
+    ],
+    "title": "An Alliance With Its Own Gravity",
+    "brief": "Japan, Australia, and Canada now plan exercises, supply chains, and cables together often enough that others route around them. Formalize it and the bloc gains weight; keep it loose and flexibility survives.",
+    "choices": [
+      {
+        "label": "Sign a standing pact",
+        "effects": {
+          "diplomacy": 2,
+          "heat": 2,
+          "military": 2
+        },
+        "outcome": "Joint planning deters coercion and speeds crisis response. Outsiders form counter-arrangements and test the pact's edges."
+      },
+      {
+        "label": "Stay informal, meet often",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Quiet coordination lowers temperatures while habits deepen. In a fast crisis, nobody knows who calls whom first."
+      },
+      {
+        "label": "Open pact to trade",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Tariff and standards deals enrich all three economies. Security partners feel the alliance chose comfort over commitment."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_038",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "power_shift",
+      "aus",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "Energy Exports, Currency Swings",
+    "brief": "Australia's energy sales swing its currency and budget with every global price spike. A stabilization fund could smooth the ride, but voters prefer rebates when times feel flush.",
+    "choices": [
+      {
+        "label": "Bank the windfall",
+        "effects": {
+          "budget": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Reserves grow and markets stop pricing panic into the currency. Households facing bills ask why relief waits for a rainy day."
+      },
+      {
+        "label": "Rebate households now",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Cheaper bills buy genuine goodwill across suburbs and bush towns. When prices fall, the budget has no cushion left."
+      },
+      {
+        "label": "Hedge with long contracts",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Steadier prices calm planners and exporters alike. Buyers locked above market shop elsewhere next round."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_039",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "jpn",
+      "decline",
+      "institutional",
+      "underdog"
+    ],
+    "title": "Reform the Quiet Ministries",
+    "brief": "Japan's capable bureaucracy is aging into caution, and younger officials leave for startups. Reformers want faster decisions; veterans warn that institutional memory is a form of power too.",
+    "choices": [
+      {
+        "label": "Promote younger officials fast",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Decisions quicken and digital services finally improve. Skipped veterans slow-walk files they once would have carried."
+      },
+      {
+        "label": "Digitize, keep the hierarchy",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "Paperless permits save money and tempers cool. Staff feel monitored by dashboards they had no hand in designing."
+      },
+      {
+        "label": "Rotate officials to regions",
+        "effects": {
+          "budget": -1,
+          "cohesion": 2,
+          "diplomacy": -1
+        },
+        "outcome": "Capital officials learn shrinking towns firsthand and policy softens. Foreign desks lose continuity mid-negotiation."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_040",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "power_shift",
+      "aus",
+      "growth",
+      "military_closer"
+    ],
+    "title": "A Bigger Navy, A Longer Coast",
+    "brief": "Australia is modernizing submarines, patrols, and northern bases to cover a vast coastline with a modest population. The capability is credible; the crewing and maintenance bills decide if it lasts.",
+    "choices": [
+      {
+        "label": "Buy capability, crew later",
+        "effects": {
+          "budget": -2,
+          "heat": 2,
+          "military": 3
+        },
+        "outcome": "New hulls and sensors change regional calculations overnight. Empty billets and dry-dock queues become the real bottleneck."
+      },
+      {
+        "label": "Invest in crews, bases",
+        "effects": {
+          "budget": -1,
+          "military": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Northern towns gain jobs and ships actually sail on schedule. Headline capability grows slower than rivals' announcements."
+      },
+      {
+        "label": "Lease patrol capacity jointly",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Shared patrols cover more ocean for less money and less friction. Voters ask whose flag really guards the coast."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_041",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "kor",
+      "decline"
+    ],
+    "title": "Fewer Cradles, Older Streets",
+    "brief": "South Korean classrooms keep emptying while care wards fill, and mayors compete for the same shrinking pool of young workers. Ministers must choose who pays for old age before the bill chooses for them.",
+    "choices": [
+      {
+        "label": "Fund families, welcome carers",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Childcare and care-worker visas ease the squeeze in tired districts, and young couples stop postponing everything. The treasury feels it."
+      },
+      {
+        "label": "Automate care and factories",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "heat": -1
+        },
+        "outcome": "Robots lift patients and weld hulls, keeping output up with fewer hands and calmer politics. Some workers feel left behind."
+      },
+      {
+        "label": "Raise retirement, trim pensions",
+        "effects": {
+          "budget": 3,
+          "cohesion": -2,
+          "legitimacy": -1
+        },
+        "outcome": "The pension math finally bends toward solvency, buying breathing room. Older voters call it a broken promise, and vote like it."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_042",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "kor",
+      "growth",
+      "economic_closer"
+    ],
+    "title": "The Yard That Builds the Sea",
+    "brief": "Foreign buyers queue for South Korean ships, batteries, and chips, while rivals probe every supply chain for a weak link. The order books are full; so are the inboxes of nervous allies.",
+    "choices": [
+      {
+        "label": "Expand yards, guard chains",
+        "effects": {
+          "budget": 3,
+          "heat": 2,
+          "military": 1
+        },
+        "outcome": "New berths and guarded warehouses turn scarcity into leverage and hard currency. Rivals answer with inspections, delays, and pointed speeches."
+      },
+      {
+        "label": "Share tech for orders",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 2,
+          "intel": -1
+        },
+        "outcome": "Joint production locks in friendly buyers for a decade and spreads the risk. It also spreads know-how further than the engineers wanted."
+      },
+      {
+        "label": "Slow exports, feed grid",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Batteries stay home, blackouts fade, and foreign pressure cools with the rhetoric. Exporters watch rivals take the contracts they turned down."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_043",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "kor",
+      "growth"
+    ],
+    "title": "Everyone Hums the Chorus",
+    "brief": "South Korean dramas, games, and songs now set tastes on continents the foreign ministry rarely visits. Fans abroad feel close to Seoul; creators at home feel squeezed by everyone claiming the wave.",
+    "choices": [
+      {
+        "label": "Fund creators, ease visas",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "diplomacy": 2
+        },
+        "outcome": "Studios hire, tours multiply, and strangers greet your diplomats like old friends. The subsidy line grows faster than the applause."
+      },
+      {
+        "label": "Tax wave, build studios",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "A levy on the biggest earners funds soundstages and training schools. Stars grumble publicly, and rival capitals court them with lighter rules."
+      },
+      {
+        "label": "Let fans carry it",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 1,
+          "heat": -2
+        },
+        "outcome": "Hands off the culture keeps it credible abroad and cools the propaganda fight. At home, arguments over whose stories count get louder."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_044",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "power_shift",
+      "kor",
+      "growth",
+      "military_closer"
+    ],
+    "title": "Arms With a Return Address",
+    "brief": "Buyers want South Korean shells, aircraft, and air defenses delivered fast, while the alliance wants bases and certainty in return. Every sale buys influence and a share of someone else's war.",
+    "choices": [
+      {
+        "label": "Sell fast, train buyers",
+        "effects": {
+          "budget": 3,
+          "heat": 2,
+          "military": 1
+        },
+        "outcome": "Contracts flood in and your instructors shape how three armies fight. Adversaries of your customers start naming Seoul in their threats."
+      },
+      {
+        "label": "Anchor alliance, limit sales",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "military": 2
+        },
+        "outcome": "Deeper joint planning reassures allies and sharpens deterrence at home. Turned-away buyers take their money to less scrupulous sellers."
+      },
+      {
+        "label": "Build sovereign deterrent",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "military": 3
+        },
+        "outcome": "Missiles, sensors, and hardened bases make coercion look expensive, so the shouting eases. The bill crowds out schools and roads for years."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_045",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "power_shift",
+      "kor",
+      "decline",
+      "growth",
+      "institutional"
+    ],
+    "title": "Graduates at the Departure Gate",
+    "brief": "South Korean labs lose researchers to higher pay abroad, even as diaspora scientists eye a return if the rules stop wasting their time. Talent is voting with boarding passes.",
+    "choices": [
+      {
+        "label": "Fund labs, cut bureaucracy",
+        "effects": {
+          "budget": -2,
+          "intel": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Grants arrive in weeks instead of seasons, and returning researchers bring networks with them. Finance officials wince at the new payroll."
+      },
+      {
+        "label": "Recruit diaspora and newcomers",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 1,
+          "intel": 2
+        },
+        "outcome": "Fresh teams fill empty benches and open doors in foreign universities. Local graduates ask why the welcome mat faces outward."
+      },
+      {
+        "label": "Tie funding to staying",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "intel": -1
+        },
+        "outcome": "Service terms keep publicly trained specialists home and lower the poaching fight. The best candidates quietly choose freer offers elsewhere."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_046",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "power_shift",
+      "rus",
+      "decline",
+      "military_closer"
+    ],
+    "title": "Full Warehouses, Empty Towns",
+    "brief": "Russia still sells fuel and grain to willing buyers, but small towns shrink and recruiters compete with factories for the same young men. The map stays vast; the hands to hold it thin out.",
+    "choices": [
+      {
+        "label": "Spend rents on families",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Housing, clinics, and child payments slow the drift from provincial towns. Export earnings that once bought hardware now buy diapers."
+      },
+      {
+        "label": "Sell east, modernize plants",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "New pipelines and upgraded refineries keep revenue flowing despite sanctions. Dependence on a few buyers gives them quiet leverage."
+      },
+      {
+        "label": "Shrink commitments, guard core",
+        "effects": {
+          "heat": -2,
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "Pulling back from distant garrisons cools crises and lets families breathe. Commanders warn the shorter perimeter still needs defending."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_047",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "power_shift",
+      "eu",
+      "decline",
+      "growth",
+      "institutional"
+    ],
+    "title": "Twenty-Seven Keys, One Door",
+    "brief": "The European Union can fund grids and defenses no member can afford alone, yet every summit ends with vetoes and debt arguments. Renewal is available; unanimity is not.",
+    "choices": [
+      {
+        "label": "Pool debt for grids",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "diplomacy": 2
+        },
+        "outcome": "Joint borrowing builds interconnectors and munitions lines at continental scale. Frugal capitals tell voters they are paying for neighbors again."
+      },
+      {
+        "label": "Let capitals lead",
+        "effects": {
+          "diplomacy": -2,
+          "heat": -1,
+          "legitimacy": 1
+        },
+        "outcome": "National governments move at their own pace and tempers cool between summits. Rivals learn to negotiate with twenty-seven doors instead of one."
+      },
+      {
+        "label": "Reform voting, sunset rules",
+        "effects": {
+          "budget": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Faster decisions and expiring regulations make the union feel governable again. Small states fear being outvoted on things that matter most."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_048",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "power_shift",
+      "tur",
+      "growth",
+      "military_closer",
+      "underdog"
+    ],
+    "title": "Drones Over Three Seas",
+    "brief": "Turkish yards and drone workshops sell to eager buyers while inflation eats wages at home and neighbors watch every patrol. Influence is rising faster than the currency can bear.",
+    "choices": [
+      {
+        "label": "Export drones, patrol wider",
+        "effects": {
+          "budget": 2,
+          "heat": 2,
+          "military": 2
+        },
+        "outcome": "Sales and sea patrols make Ankara impossible to ignore in three regions. Each new client drags a rival's complaint behind it."
+      },
+      {
+        "label": "Broker deals, cool fronts",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Mediation over grain, prisoners, and borders earns trust money cannot buy. Hardliners call restraint a waste of hard-won leverage."
+      },
+      {
+        "label": "Fix inflation before fleets",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Tighter money and steadier prices let families plan past the month again. Defense firms and nationalist voters ask why the moment passed."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_049",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 12,
+    "tags": [
+      "power_shift",
+      "sau",
+      "growth",
+      "decline",
+      "economic_closer"
+    ],
+    "title": "Oil Money Learns New Trades",
+    "brief": "Saudi Arabia can still move oil markets with a sentence, but young citizens need jobs the wells alone cannot provide. The kingdom must convert rent into skills before rent converts it.",
+    "choices": [
+      {
+        "label": "Build ports, chips, tourism",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 2,
+          "legitimacy": 1
+        },
+        "outcome": "New industries hire graduates and foreign partners queue for a share. Megaproject bills arrive long before the visitors do."
+      },
+      {
+        "label": "Pump more, bank rents",
+        "effects": {
+          "budget": 3,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Higher output fills the sovereign fund and funds generous budgets. Climate talks turn frosty, and dependence deepens with every barrel."
+      },
+      {
+        "label": "Cut subsidies, train youth",
+        "effects": {
+          "budget": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Cheaper fuel bills for the state and real apprenticeships cool outside criticism. Households feel price rises at pump and meter."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_POW_050",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "power_shift",
+      "idn",
+      "growth",
+      "economic_closer",
+      "underdog"
+    ],
+    "title": "Nickel, Rain, and Rising Cities",
+    "brief": "Indonesia sits on minerals every battery maker wants, while floods test its coastal cities and miners test its forests. The boom can fund a broader country or just a richer enclave.",
+    "choices": [
+      {
+        "label": "Process ore at home",
+        "effects": {
+          "budget": 3,
+          "cohesion": -1,
+          "heat": 1
+        },
+        "outcome": "Smelters and battery plants capture value that used to sail away raw. Mining towns breathe the dust and ask who benefits."
+      },
+      {
+        "label": "Green rules, invite partners",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "heat": -1
+        },
+        "outcome": "Cleaner standards win premium buyers and calm climate pressure. Compliance costs slow the very projects meant to pay for them."
+      },
+      {
+        "label": "Spread growth beyond capital",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Ports, schools, and flood defenses reach outer islands that felt forgotten. Jakarta's ministries fight over a thinner slice of the budget."
+      }
+    ]
+  }
+]

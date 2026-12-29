@@ -24,6 +24,7 @@ import p5UniversalPack from "./p5UniversalPack.json";
 import p5DonroePack from "./p5DonroePack.json";
 import p5CounterweightPack from "./p5CounterweightPack.json";
 import p5OpenHandPack from "./p5OpenHandPack.json";
+import p5PowerShiftPack from "./p5PowerShiftPack.json";
 import tickerBlurbs from "./tickerBlurbs.json";
 
 function asPack(id: string, events: PackEvent[], eras: string[] = ["modern", "openworld"]): ContentPack {
@@ -58,6 +59,7 @@ export const PACKS: readonly ContentPack[] = [
   asPack("p5DonroePack", p5DonroePack as unknown as PackEvent[], ["modern", "openworld"]),
   asPack("p5CounterweightPack", p5CounterweightPack as unknown as PackEvent[], ["modern", "openworld"]),
   asPack("p5OpenHandPack", p5OpenHandPack as unknown as PackEvent[], ["modern", "openworld"]),
+  asPack("p5PowerShiftPack", p5PowerShiftPack as unknown as PackEvent[], ["modern", "openworld"]),
 ];
 
 export const TICKER_BLURBS: readonly TickerBlurb[] = [
