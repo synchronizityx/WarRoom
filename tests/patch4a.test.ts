@@ -18,7 +18,7 @@ import { assignVisitorHandle, pickSciFiHandle, SCIFI_HANDLES } from "../src/shar
 import { contagionBannerMarkup } from "../src/client/contagionBanner.ts";
 import { leaderHonorific, leaderName } from "../src/client/leaders.ts";
 
-const HELD_TAGS = /^(chain_cuba|chain_missiles|mirror_[a-e]|side_one|side_two|wildcard)$/;
+const HELD_TAGS = /^(chain_cuba|chain_missiles|mirror_[a-z]|side_one|side_two|wildcard)$/;
 const GROUPS: Record<string, number> = {
   "exclusive_group:1776_concord": 3,
   "exclusive_group:1776_delaware": 2,
@@ -57,13 +57,13 @@ function ownCount(power: string) {
 describe("Patch 4A pack load", () => {
   it("grows the live deck by exactly 905 cards and keeps every tag", () => {
     const events = allPackEvents();
-    expect(events.length).toBe(1823);
+    expect(events.length).toBe(2161);
     const ids = events.map((event) => event.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(events.length - 693).toBe(1130);
+    expect(events.length - 693).toBe(1468);
     expect(events.filter((event) => tagsOf(event).includes("2026")).length).toBe(64);
     expect(events.filter((event) => tagsOf(event).includes("accountability") && !tagsOf(event).includes("system_only")).length).toBe(67);
-    expect(events.filter((event) => isHeld4BCard(event)).length).toBe(74);
+    expect(events.filter((event) => isHeld4BCard(event)).length).toBe(82);
     expect(events.some((event) => tagsOf(event).includes("map_new_england"))).toBe(true);
     expect(events.some((event) => tagsOf(event).includes("attempt_01"))).toBe(true);
     expect(events.some((event) => tagsOf(event).some((tag) => tag.startsWith("pair_")))).toBe(true);
@@ -86,7 +86,7 @@ describe("Patch 4A pack load", () => {
 describe("Patch 4A held 4B cards", () => {
   it("loads all 74 held cards and never draws them from pickPackCrisis", { timeout: 30000 }, () => {
     const held = allPackEvents().filter((event) => isHeld4BCard(event));
-    expect(held).toHaveLength(74);
+    expect(held).toHaveLength(82);
     expect(held.every((event) => tagsOf(event).some((tag) => HELD_TAGS.test(tag)))).toBe(true);
     const heldIds = new Set(held.map((event) => event.id));
     for (const era of ["modern", "openworld", "coldwar", "ww2", "revwar"] as const) {

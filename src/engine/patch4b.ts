@@ -26,6 +26,10 @@ export const MIRROR_PAIRS = [
   { tag: "mirror_c", sideOne: "EXT_633", sideTwo: "EXT_634", minTurn: 4, peaceful: ["Tell the enemy", "Believe them"] },
   { tag: "mirror_d", sideOne: "EXT_635", sideTwo: "EXT_636", minTurn: 6, peaceful: ["Stand by it", "Meet the demand"] },
   { tag: "mirror_e", sideOne: "EXT_637", sideTwo: "EXT_638", minTurn: 8, peaceful: [] as string[] },
+  { tag: "mirror_f", sideOne: "CPL_P5_031", sideTwo: "CPL_P5_032", minTurn: 5, peaceful: [] as string[] },
+  { tag: "mirror_g", sideOne: "CPL_P5_033", sideTwo: "CPL_P5_034", minTurn: 6, peaceful: [] as string[] },
+  { tag: "mirror_h", sideOne: "CPL_P5_035", sideTwo: "CPL_P5_036", minTurn: 7, peaceful: [] as string[] },
+  { tag: "mirror_i", sideOne: "CPL_P5_037", sideTwo: "CPL_P5_038", minTurn: 8, peaceful: [] as string[] },
 ] as const;
 
 export const FORBIDDEN_MIRRORS = [
@@ -56,6 +60,10 @@ export const THUMB_PAIRS = [
   { tag: "pair_finance", up: "EXT_861", down: "EXT_862" },
   { tag: "pair_globalist", up: "EXT_863", down: "EXT_864" },
   { tag: "pair_new_order", up: "EXT_865", down: "EXT_866" },
+  { tag: "pair_cpl_drought", up: "CPL_P5_023", down: "CPL_P5_024" },
+  { tag: "pair_cpl_freeport", up: "CPL_P5_025", down: "CPL_P5_026" },
+  { tag: "pair_cpl_reservoir", up: "CPL_P5_027", down: "CPL_P5_028" },
+  { tag: "pair_cpl_visas", up: "CPL_P5_029", down: "CPL_P5_030" },
 ] as const;
 
 const MAYHEM_CHANCE = 0.04;
@@ -238,6 +246,7 @@ function maybeStartMissiles(state: MatchState, shownTurn: number): CrisisCard | 
   if (held.cubaNext || held.missileNext) return null;
   if (state.era !== "coldwar") return null;
   if (!missileChainCanStart(shownTurn, state.maxTurns)) return null;
+  if (nextRng(state) >= 0.42) return null;
   const event = eventById(MISSILE_CHAIN_IDS[0]);
   if (!reachable(event, state.maxTurns)) return null;
   held.missileNext = 2;

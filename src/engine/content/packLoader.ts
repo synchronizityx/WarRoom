@@ -6,7 +6,7 @@ import { pickEvent, type Card } from "./pickEvent.ts";
 import type { PackEvent } from "./types.ts";
 import { nationAliasTags } from "./nationAliases.ts";
 import { cardReachable, revwarMapStage, scaledMinTurn } from "../matchLength.ts";
-import { MUST_REMAIN_MODERN_ANCHORS, matchOnMuzeTrack, muzeTrackEvents } from "../muzeTrack.ts";
+import { MUST_REMAIN_MODERN_ANCHORS, isMuzeTrackCard, matchOnMuzeTrack, muzeTrackEvents } from "../muzeTrack.ts";
 
 function isTermLimitsCard(event: { tags?: string[] }) {
   return (event.tags || []).some((tag) => String(tag).toLowerCase() === "term_limits");
@@ -23,7 +23,7 @@ export function isOpposingThumbsCard(event: { id?: string; tags?: string[] }) {
   return (event.tags || []).some((tag) => String(tag).toLowerCase().startsWith("pair_"));
 }
 
-const HELD_4B = /^(chain_cuba|chain_missiles|mirror_[a-e]|side_one|side_two|wildcard)$/;
+const HELD_4B = /^(chain_cuba|chain_missiles|mirror_[a-z]|side_one|side_two|wildcard)$/;
 
 export function isHeld4BCard(event: { tags?: string[] }) {
   return (event.tags || []).some((tag) => HELD_4B.test(String(tag).toLowerCase()));
@@ -167,7 +167,7 @@ function eraDeck(era: string) {
   const cached = ERA_DECKS.get(era);
   if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)) && !(era === "modern" && isMuzeTrackCard(event)))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),

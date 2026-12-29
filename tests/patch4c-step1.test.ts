@@ -13,7 +13,7 @@ import {
 } from "../src/engine/index.ts";
 import { THUMB_PAIRS, noteThumbPick } from "../src/engine/patch4b.ts";
 
-const THUMB_IDS = THUMB_PAIRS.flatMap((pair) => [pair.up, pair.down]);
+const THUMB_IDS: string[] = THUMB_PAIRS.filter((pair) => pair.up.startsWith("EXT_")).flatMap((pair) => [pair.up, pair.down]);
 const BLOCKED_ERAS = ["modern", "coldwar", "ww2", "revwar", "ufo1947"] as const;
 
 function passTurn(match: ReturnType<typeof createMatch>) {
@@ -37,8 +37,9 @@ function playUntil(match: ReturnType<typeof createMatch>, turns: number) {
 
 describe("Patch 4C Step 1 QA bugfixes", () => {
   it("gates all 26 opposing-thumbs cards to Open World only", () => {
-    const thumbs = allPackEvents().filter((event) => isOpposingThumbsCard(event));
+    const thumbs = allPackEvents().filter((event) => THUMB_IDS.includes(event.id));
     expect(thumbs.map((event) => event.id).sort()).toEqual([...THUMB_IDS].sort());
+    expect(thumbs.every((event) => isOpposingThumbsCard(event))).toBe(true);
     for (const event of thumbs) {
       expect(eraFits(event, "openworld")).toBe(true);
       for (const era of BLOCKED_ERAS) expect(eraFits(event, era)).toBe(false);

@@ -1,6 +1,7 @@
 import type { EraId, MatchState, Mode } from "./types.ts";
 import type { PackEvent } from "./content/types.ts";
 import muzeTrackPack from "./content/packs/muzeTrackPack.json";
+import p5UniversalPack from "./content/packs/p5UniversalPack.json";
 
 export type ScenarioTrack = "standard" | "muze_track";
 
@@ -16,6 +17,7 @@ export const MUZE_TRACK_CONFIG: {
 
 export const MUZE_TRACK_PACKS: readonly PackEvent[][] = [
   muzeTrackPack as unknown as PackEvent[],
+  p5UniversalPack as unknown as PackEvent[],
 ];
 
 export const MUST_REMAIN_MODERN_ANCHORS = [
