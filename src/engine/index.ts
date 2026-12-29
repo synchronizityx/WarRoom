@@ -10,6 +10,7 @@ export * from "./controller.ts";
 export * from "./qa.ts";
 export { createNations } from "./nations.ts";
 export * from "./eras.ts";
+export { canonicalNationId, nationAliasTags, cardMatchesNation } from "./content/nationAliases.ts";
 export * from "./undercurrent.ts";
 export * from "./wars.ts";
 export * from "./scenarios.ts";

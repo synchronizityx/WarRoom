@@ -4,6 +4,7 @@ import { CRISIS_DECK, cloneCrisis, pickCrisis } from "./crises.ts";
 import { isUsPolicy, maybeUsPolicy } from "./usPolicy.ts";
 import { applyDossierChoice, DOSSIERS, isDossier, publicDossiers, resolveDossier, stampDossiers, unlockDossierFromCovert } from "./dossiers.ts";
 import { applyEraOpening, eraPack, oppositePower } from "./eras.ts";
+import { canonicalNationId } from "./content/nationAliases.ts";
 import { MP_HOOKS, hookToCrisis } from "./hooks.ts";
 import { delta, emit, factor, playerHistory } from "./log.ts";
 import { bump, cloneNations } from "./nations.ts";
@@ -78,7 +79,7 @@ function nid(): string {
 
 export function createMatch(opts: {
   mode: Mode;
-  era?: EraId;
+  era?: EraId | string;
   vsAi?: boolean;
   campaignId?: string;
   difficulty?: Difficulty;
@@ -86,6 +87,7 @@ export function createMatch(opts: {
   opponentPower: PowerId;
   playerName?: string;
   seed?: number;
+  maxTurns?: number;
   govSwitch?: boolean;
   scenarioTrack?: "standard" | "muze_track";
   trackForce?: string | null;
@@ -99,8 +101,9 @@ export function createMatch(opts: {
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
-  const playerPower = boardPreview[opts.playerPower] ? opts.playerPower : era.defaultPlayer;
-  let opponentPower = opts.opponentPower;
+  const requestedPlayer = canonicalNationId(opts.playerPower, boardPreview);
+  const playerPower = boardPreview[requestedPlayer] ? requestedPlayer : era.defaultPlayer;
+  let opponentPower = canonicalNationId(opts.opponentPower, boardPreview);
   if (!boardPreview[opponentPower] || opponentPower === playerPower) {
     opponentPower = oppositePower(era, playerPower);
     if (!boardPreview[opponentPower] || opponentPower === playerPower) {
@@ -151,7 +154,7 @@ export function createMatch(opts: {
     tension: 35,
     globalTrade: 60,
     hostility: 30,
-    heat: opts.era === "ww2" || opts.era === "revwar" ? 62 : 18,
+    heat: era.id === "ww2" || era.id === "revwar" ? 62 : 18,
     shark: false,
     sharkJustOn: false,
     flashpoint: false,
@@ -198,6 +201,9 @@ export function createMatch(opts: {
     leadTurns: 0,
   };
   applyEraOpening(state, era);
+  if (opts.maxTurns != null && Number.isFinite(Number(opts.maxTurns))) {
+    state.maxTurns = Math.max(6, Math.min(24, Math.round(Number(opts.maxTurns))));
+  }
   stampMarkets(state);
   stampDossiers(state);
   stampPatch4D(state);

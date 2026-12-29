@@ -497,9 +497,22 @@ function coldWarNations(): Record<string, Nation> {
   return board;
 }
 
+export function normalizeEraId(raw?: string): EraId {
+  const tag = String(raw || "").toLowerCase().replace(/_/g, "-");
+  if (tag === "wwii" || tag === "ww2") return "ww2";
+  if (tag === "wwiii" || tag === "modern") return "modern";
+  if (tag === "open" || tag === "openworld") return "openworld";
+  if (tag === "cold-war" || tag === "coldwar") return "coldwar";
+  if (tag === "1776" || tag === "revwar") return "revwar";
+  if (tag === "1947" || tag === "ufo1947") return "ufo1947";
+  if (tag === "ww2" || tag === "revwar" || tag === "openworld" || tag === "modern" || tag === "ufo1947" || tag === "coldwar") {
+    return tag;
+  }
+  return "modern";
+}
+
 export function eraPack(id?: string): EraPack {
-  if (id === "ww2" || id === "revwar" || id === "openworld" || id === "modern" || id === "ufo1947" || id === "coldwar") return ERAS[id];
-  return ERAS.modern;
+  return ERAS[normalizeEraId(id)] || ERAS.modern;
 }
 
 export function oppositePower(era: EraPack, player: string): string {

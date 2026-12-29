@@ -20,7 +20,7 @@ const KNOWN: Record<string, string[]> = {
   prc: ["prc", "china"],
   gbr: ["gbr", "uk", "britain"],
   jpn: ["jpn", "japan"],
-  deu: ["deu", "germany"],
+  deu: ["deu", "ger", "germany"],
   fra: ["fra", "france"],
   isl: ["isl", "ice", "iceland"],
   phl: ["phl", "philippines"],
@@ -39,6 +39,48 @@ const KNOWN: Record<string, string[]> = {
   patriots: ["patriots"],
   crown: ["crown"],
 };
+
+const CANONICAL_NATION_IDS: Record<string, string> = {
+  usa: "usa",
+  us: "usa",
+  prc: "prc",
+  chn: "prc",
+  china: "prc",
+  rus: "rus",
+  russia: "rus",
+  ind: "india",
+  india: "india",
+  jpn: "jpn",
+  japan: "jpn",
+  isr: "isr",
+  israel: "isr",
+  can: "can",
+  canada: "can",
+  aus: "aus",
+  australia: "aus",
+  uk: "gbr",
+  gbr: "gbr",
+  britain: "gbr",
+  ger: "deu",
+  deu: "deu",
+  germany: "deu",
+  fra: "fra",
+  france: "fra",
+  eu: "eu",
+};
+
+export function canonicalNationId(raw?: string, board?: Record<string, unknown>): string {
+  const original = String(raw || "").trim();
+  const key = original.toLowerCase();
+  if (!key) return original;
+  const mapped = CANONICAL_NATION_IDS[key] || ISO_TO_ENGINE[original.toUpperCase()] || key;
+  if (board) {
+    if (board[mapped]) return mapped;
+    if (board[key]) return key;
+    if (board[original]) return original;
+  }
+  return mapped;
+}
 
 function addNameForms(tags: Set<string>, name: string) {
   const lower = name.toLowerCase().trim();
