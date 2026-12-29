@@ -19,6 +19,7 @@ import patch4aPack from "./patch4aPack.json";
 import claudeImpeachmentPack from "./claudeImpeachmentPack.json";
 import claudeMidtermsPack from "./claudeMidtermsPack.json";
 import copilot4dPack from "./copilot4dPack.json";
+import climateFinalePack from "./climateFinalePack.json";
 import tickerBlurbs from "./tickerBlurbs.json";
 
 function asPack(id: string, events: PackEvent[], eras: string[] = ["modern", "openworld"]): ContentPack {
@@ -48,6 +49,7 @@ export const PACKS: readonly ContentPack[] = [
   asPack("claudeImpeachmentPack", claudeImpeachmentPack as unknown as PackEvent[], ["modern", "openworld"]),
   asPack("claudeMidtermsPack", claudeMidtermsPack as unknown as PackEvent[], ["modern", "openworld"]),
   asPack("copilot4dPack", copilot4dPack as unknown as PackEvent[], ["modern", "openworld"]),
+  asPack("climateFinalePack", climateFinalePack as unknown as PackEvent[], ["modern", "openworld"]),
 ];
 
 export const TICKER_BLURBS: readonly TickerBlurb[] = [

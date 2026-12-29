@@ -40,6 +40,18 @@ import { allPackEvents, mapPackField, packEffectsFor, tickerLine, toPackCrisis }
 import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
 import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
 import { captureChoiceSnapshot, publicPatch4D, recordResolvedChoice, stampPatch4D, tickPatch4DOverstay } from "./patch4d.ts";
+import {
+  climateFinalePending,
+  finishClimateFinale,
+  isClimateFinaleCard,
+  maybeArmClimateFinale,
+  noteClimateChoice,
+  noteClimateClock,
+  pickClimateFinaleCrisis,
+  publicPatch4E,
+  resolveClimateFinale,
+  stampPatch4E,
+} from "./patch4e.ts";
 import { applyHarvestChoice, harvestCrisis, harvestEnding, stampHarvest } from "./southernHarvest.ts";
 import { tradeCampaignCrisis, tradeTicker } from "./longNegotiation.ts";
 import { ambientIncident } from "./antarctic.ts";
@@ -82,6 +94,8 @@ export function createMatch(opts: {
   impeachmentCopilotEnabled?: boolean;
   impeachmentMode?: "alternate" | "claude" | "copilot" | "off";
   stormy?: boolean;
+  climateFinaleEnabled?: boolean;
+  forceClimateFinale?: boolean;
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
@@ -167,6 +181,10 @@ export function createMatch(opts: {
       impeachmentMode: opts.impeachmentMode || "alternate",
       stormy: !!opts.stormy,
     },
+    patch4e: {
+      climateFinaleEnabled: !!opts.climateFinaleEnabled,
+      forceFinale: !!opts.forceClimateFinale,
+    },
     debtEcho: null,
     govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
@@ -183,6 +201,7 @@ export function createMatch(opts: {
   stampMarkets(state);
   stampDossiers(state);
   stampPatch4D(state);
+  stampPatch4E(state);
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -247,6 +266,10 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   if (order.type === "choice" && order.choiceId) {
     const card = crisisForSeat(state, power);
     if (card) {
+      if (isClimateFinaleCard(card.id)) {
+        noteClimateChoice(state, power, card, order.choiceId);
+        return;
+      }
       const before = captureChoiceSnapshot(state, power);
       applyChoice(state, power, card, order.choiceId, cause);
       recordResolvedChoice(state, power, card, order.choiceId, before);
@@ -1323,7 +1346,11 @@ function maybeRareOrHook(state: MatchState, power: PowerId): CrisisCard | null {
 
 function checkWinner(state: MatchState) {
   tickPatch4DOverstay(state);
-  if (state.winner) return;
+  if (state.winner) {
+    state.phase = "over";
+    return;
+  }
+  if (climateFinalePending(state)) return;
   const collapse = Object.values(state.nations).some((n) => n.kind === "power" && (n.legitimacy <= 8 || n.prosperity <= 8));
   const onlineKeepsPlaying = state.mode === "mp" && !!state.patch4d?.story && state.patch4d.story.stage !== "idle" && state.patch4d.story.stage !== "resolved";
   if (state.turn < state.maxTurns && (!collapse || onlineKeepsPlaying)) {
@@ -1383,6 +1410,7 @@ export function submitOrders(state: MatchState, playerId: string, orders: Order[
   if (extras.filter((o) => o.type === "regime").length && (state.era === "ww2" || state.era === "revwar" || state.era === "ufo1947")) {
     return { ok: false, error: "Historical governments stay locked." };
   }
+  noteClimateClock(state, playerId);
   state.pending[playerId] = orders;
   state.submitted[playerId] = true;
 
@@ -1453,13 +1481,20 @@ export function resolveTurn(state: MatchState) {
     `Turn ${state.turn} closed. Tension ${Math.round(state.tension)}.`,
   ];
 
+  if (state.patch4e?.stage === "finale") resolveClimateFinale(state);
+  else if (state.patch4e?.stage === "epilogue") finishClimateFinale(state);
+  maybeArmClimateFinale(state);
   const actor = state.players[0].power;
   const shownTurn = state.turn + 1;
-  const held = pickHeldCrisis(state, shownTurn);
-  state.crisis = held
-    ? cloneCrisis(held)
-    : cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state, shownTurn, true));
+  const finale = pickClimateFinaleCrisis(state);
+  const held = finale ? null : pickHeldCrisis(state, shownTurn);
+  state.crisis = finale
+    ? cloneCrisis(finale)
+    : held
+      ? cloneCrisis(held)
+      : cloneCrisis(maybeUsPolicy(state) || maybeRareOrHook(state, actor) || pickCrisis(state, shownTurn, true));
   if (!held) state.seatCrises = undefined;
+  if (state.winner) state.crisis = state.patch4e?.stage === "epilogue" ? state.crisis : null;
   state.turn += 1;
   if (state.campaignId === "southern-harvest") {
     if (state.turn === 7 && (state.harvest?.infrastructure || 0) >= 48) {
@@ -1495,6 +1530,7 @@ export function resolveTurn(state: MatchState) {
   if (state.history.length > 48) state.history = state.history.slice(-48);
   checkWinner(state);
   if (!state.winner) state.phase = "orders";
+  if (state.patch4e) state.patch4e.turnOpenedAt = Date.now();
 }
 
 export function publicView(state: MatchState, code: string, you?: PowerId, extra?: { rivalJoined?: boolean }): PublicMatch {
@@ -1552,6 +1588,7 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     dossiers: publicDossiers(state, you),
     lastDossierDelta: you && state.lastDossierActor === you ? state.lastDossierDelta : undefined,
     patch4d: publicPatch4D(state, you),
+    patch4e: publicPatch4E(state),
     market: you ? publicMarket(state, you) : null,
     govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
     resentment: resentmentLine(state, you),
@@ -1596,6 +1633,7 @@ export function migrateMatch(state: MatchState): MatchState {
   if (state.lastAccountabilityTurn == null) state.lastAccountabilityTurn = -10;
   stampPatch4B(state);
   stampPatch4D(state);
+  stampPatch4E(state);
   if (!state.scenarioTrack) {
     state.scenarioTrack = resolveScenarioTrack({
       seed: state.seed,

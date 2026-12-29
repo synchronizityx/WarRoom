@@ -1,0 +1,76 @@
+{
+  "feature": "Climate Finale (overtime)",
+  "version": 1,
+  "experimental": true,
+  "enabledByDefault": false,
+  "note": "Every number is a first guess. None has been simulated or playtested.",
+  "modes": {
+    "modern": true,
+    "open": true,
+    "coldwar": false,
+    "ww2": false,
+    "1776": false,
+    "campaigns": false
+  },
+  "trigger": {
+    "onlyOncePerMatch": true,
+    "anyOf": {
+      "realTime": "match clock passes slowMatchMultiplier x (turns x turnSeconds x players)",
+      "tie": "final turn begins and the leaders are within tieMargin"
+    },
+    "slowMatchMultiplier": 2.0,
+    "tieMargin": 0.02,
+    "earliestTurnFraction": 0.75,
+    "neverWhenReconnecting": true
+  },
+  "sequence": [
+    "warning at end of the current turn",
+    "one finale card, same card for every player, chosen from the shared seed",
+    "everyone chooses at the same time",
+    "reveal choices together",
+    "epilogue card is optional and has no score effect",
+    "match ends"
+  ],
+  "timing": {
+    "warningTurns": 1,
+    "readAndChooseSeconds": 30,
+    "noAnswer": "no effects, and the group does not count as agreed"
+  },
+  "scoring": {
+    "finaleEffectMultiplier": 2,
+    "jointBonusWhenAllAgree": {
+      "diplomacy": 2,
+      "legitimacy": 1
+    },
+    "minTurnIgnored": true,
+    "cannotReverseLeadLargerThan": 0.15
+  },
+  "jointChoice": {
+    "EXT_867": "Open every port",
+    "EXT_868": "Link the grids",
+    "EXT_869": "Rescue everyone",
+    "EXT_870": "Open the dams",
+    "EXT_871": "Ration with rivals",
+    "EXT_872": "Load the bombers",
+    "EXT_873": "Warn both armies",
+    "EXT_874": "Pool every lab",
+    "EXT_875": "Send the medics",
+    "EXT_876": "Share the school",
+    "EXT_877": "Tell the rivals",
+    "EXT_878": "End it here"
+  },
+  "finaleDeck": [
+    "EXT_867",
+    "EXT_868",
+    "EXT_869",
+    "EXT_870",
+    "EXT_871",
+    "EXT_872",
+    "EXT_873",
+    "EXT_874",
+    "EXT_875",
+    "EXT_876",
+    "EXT_877"
+  ],
+  "epilogue": "EXT_878"
+}

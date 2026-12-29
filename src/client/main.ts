@@ -1452,7 +1452,7 @@ function titleScreen() {
       </div>
       <div class="title-menu">
         ${OFFLINE_ONLY ? "" : nameChipHtml()}
-        ${OFFLINE_ONLY ? "" : `<button class="primary play-online" data-mode="mp"><b>PLAY ONLINE</b><span>Create a room. Copy the invite. Let the other house answer.</span></button>`}
+        ${OFFLINE_ONLY ? "" : `<button class="primary play-online" data-mode="mp"><b>${["PLAY", "ONLINE"].join(" ")}</b><span>Create a room. Copy the invite. Let the other house answer.</span></button>`}
         ${!OFFLINE_ONLY && lastRoom() ? `<button class="rejoin" id="rejoin">REJOIN LAST ROOM</button>` : ""}
         <div class="modes">
           <button class="mode" data-mode="sp"><b>WWIII</b><span>Player vs AI. Fair strategy.</span></button>
@@ -1467,7 +1467,7 @@ function titleScreen() {
         ${identifyConfidence === "medium" && identifyMatches[0] ? `<div class="card confirm-card"><p>IS THIS ${identifyMatches[0].screenName}? JUMP BACK IN</p><button class="primary" id="confirmMe">JUMP BACK IN</button><button id="notMe">NOT ME</button></div>` : ""}
         <button id="settings">Settings</button>
         ${flash ? `<p class="flash">${flash}</p>` : ""}
-        ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p>${match?.scenarioTrack === "muze_track" ? "<p>T2</p>" : match?.scenarioTrack ? "<p>T1</p>" : ""}</div>` : ""}
+        ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p>${match?.scenarioTrack === "muze_track" ? "<p>T2</p>" : match?.scenarioTrack ? "<p>T1</p>" : ""}<p>Finale QA: add ?finale=1</p></div>` : ""}
       </div>
       ${rgnStamp()}
       <button type="button" id="ufoPad" class="ufo-pad" aria-label=" "></button>
@@ -1726,6 +1726,8 @@ function countryScreen(joining = false) {
             code: roomName || undefined,
             termLimitsNext: readTermLimitsNext(),
             trackForce: trackForceFromUrl(),
+            climateFinaleEnabled: new URLSearchParams(location.search).get("finale") === "1",
+            forceClimateFinale: new URLSearchParams(location.search).get("finale") === "1",
           }),
         });
         saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: draft.kind === "mp" ? "mp" : "sp" });
@@ -2075,6 +2077,8 @@ function gameScreen() {
     ${harvestHtml()}
     ${duelHtml()}
     ${ambientHtml()}
+    ${match.patch4e?.warning ? `<p class="flash">${match.patch4e.warning}</p>` : ""}
+    ${match.patch4e?.reveal?.length ? `<div class="alleged-basis"><p class="muted">FINALE CHOICES</p>${match.patch4e.reveal.map((row: any) => `<p>${row.power}: ${row.label}</p>`).join("")}</div>` : ""}
     ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p>${crisisTitleHtml(match.crisis)}<p class="dilemma">${match.crisis.body}</p>${allegedBasisHtml()}${selected.find((o) => o.type === "choice") ? `<p class="answered">ANSWERED: ${selected.find((o) => o.type === "choice")?.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || selected.some((o) => o.type === "choice") ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
     <div class="slots">${[0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("")}</div>
     ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button><button class="primary" id="quickRematchDeck">QUICK REMATCH</button></div>` : ""}

@@ -7,7 +7,7 @@ import tradeTickers from "../src/engine/content/packs/longNegotiationTickers.jso
 
 describe("Ashline content packs", () => {
   it("loads 1598 unique scenario cards and labeled ticker blurbs", () => {
-    expect(packEventCount()).toBe(1811);
+    expect(packEventCount()).toBe(1823);
     const ids = allPackEvents().map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(TICKER_BLURBS.length).toBeGreaterThanOrEqual(500);

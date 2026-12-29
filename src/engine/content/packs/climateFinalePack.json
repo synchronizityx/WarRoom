@@ -1,0 +1,515 @@
+[
+  {
+    "id": "EXT_867",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Sea Comes for the Table",
+    "brief": "The ice shelf has let go. Every harbour will flood tonight, yours and theirs. There is time for one order.",
+    "choices": [
+      {
+        "label": "Open every port",
+        "effects": {
+          "diplomacy": 3,
+          "military": -2,
+          "budget": -1
+        },
+        "outcome": "Enemy ships carry your people inland. Nobody asks whose flag is on the blanket."
+      },
+      {
+        "label": "Save our own",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -3
+        },
+        "outcome": "Your walls hold. You can see their lights from the top, and then you cannot."
+      },
+      {
+        "label": "Seize high ground",
+        "effects": {
+          "military": 3,
+          "legitimacy": -3,
+          "heat": 2
+        },
+        "outcome": "You hold every hill. They fill with families, looking at your guns."
+      }
+    ]
+  },
+  {
+    "id": "EXT_868",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Night It Did Not Cool",
+    "brief": "The heat has not broken in nine days. Both power grids are failing. Engineers can save one, or link them.",
+    "choices": [
+      {
+        "label": "Link the grids",
+        "effects": {
+          "diplomacy": 3,
+          "intel": -2,
+          "heat": -1
+        },
+        "outcome": "The lights dim everywhere, and go out nowhere. By dawn the war room is running on enemy power."
+      },
+      {
+        "label": "Power the hospitals",
+        "effects": {
+          "legitimacy": 3,
+          "military": -3
+        },
+        "outcome": "The radar goes dark. The wards do not."
+      },
+      {
+        "label": "Power the army",
+        "effects": {
+          "military": 3,
+          "legitimacy": -3
+        },
+        "outcome": "Your army is awake, alert and defending a very quiet city."
+      }
+    ]
+  },
+  {
+    "id": "EXT_869",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "Two Storms, One Eye",
+    "brief": "Two great storms are merging over the fleets. Both navies are inside. The admirals have stopped shooting, and started counting lifeboats.",
+    "choices": [
+      {
+        "label": "Rescue everyone",
+        "effects": {
+          "diplomacy": 3,
+          "military": -2
+        },
+        "outcome": "Sailors are pulled aboard by the crews they were hunting. The guns are never uncovered again."
+      },
+      {
+        "label": "Ride it out",
+        "effects": {
+          "military": 2,
+          "budget": -3
+        },
+        "outcome": "Half the fleet comes home. It is called a victory, softly."
+      },
+      {
+        "label": "Strike now",
+        "effects": {
+          "military": 3,
+          "diplomacy": -3,
+          "heat": 3
+        },
+        "outcome": "Your shells and the storm arrive together. Afterwards, nobody can say which did what."
+      }
+    ]
+  },
+  {
+    "id": "EXT_870",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The River Did Not Arrive",
+    "brief": "The great river has stopped short of the sea, and of both armies. Eighty million people are downstream. The dams are yours.",
+    "choices": [
+      {
+        "label": "Open the dams",
+        "effects": {
+          "diplomacy": 3,
+          "budget": -3,
+          "heat": -2
+        },
+        "outcome": "It takes four days to reach them. Soldiers from both sides walk beside it, all the way."
+      },
+      {
+        "label": "Share by treaty",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "budget": -2
+        },
+        "outcome": "It is signed on the dry riverbed, by people standing where the boats used to be."
+      },
+      {
+        "label": "Keep the water",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -3,
+          "heat": 2
+        },
+        "outcome": "Your reservoirs are full. It is very quiet downstream."
+      }
+    ]
+  },
+  {
+    "id": "EXT_871",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "All the Harvests at Once",
+    "brief": "Five breadbaskets have failed in one season. There is grain for everyone until spring, if nobody hoards. Somebody always hoards.",
+    "choices": [
+      {
+        "label": "Ration with rivals",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": 2,
+          "budget": -2
+        },
+        "outcome": "Two enemies share one ledger. Every child on it is still there in spring."
+      },
+      {
+        "label": "Feed our own",
+        "effects": {
+          "cohesion": 3,
+          "diplomacy": -3
+        },
+        "outcome": "Nobody here goes hungry. The border fills, and keeps filling."
+      },
+      {
+        "label": "Sell to the highest",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -3
+        },
+        "outcome": "You have never been so rich, or had so few to tell."
+      }
+    ]
+  },
+  {
+    "id": "EXT_872",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Smoke Has No Side",
+    "brief": "Fire has crossed three borders. The sky is orange over both capitals. The pilots are grounded, and the bombers can carry water.",
+    "choices": [
+      {
+        "label": "Load the bombers",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "military": -3
+        },
+        "outcome": "They fly in pairs, one yours, one theirs. The fire lies down on the ninth day."
+      },
+      {
+        "label": "Hold the firebreak",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2
+        },
+        "outcome": "The line holds, on your side of it."
+      },
+      {
+        "label": "Advance through smoke",
+        "effects": {
+          "military": 3,
+          "legitimacy": -2,
+          "heat": 2
+        },
+        "outcome": "You take the ground. It is no longer anything anyone would want."
+      }
+    ]
+  },
+  {
+    "id": "EXT_873",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Mountain Lake Lets Go",
+    "brief": "A meltwater lake hangs above the valley where both armies camp. Its ice dam is cracking. One radio reaches everyone.",
+    "choices": [
+      {
+        "label": "Warn both armies",
+        "effects": {
+          "diplomacy": 3,
+          "intel": -2
+        },
+        "outcome": "Two hundred thousand men climb the same slope. By nightfall, they are sharing socks."
+      },
+      {
+        "label": "Pull ours out",
+        "effects": {
+          "military": 2,
+          "legitimacy": -3
+        },
+        "outcome": "You get them all away. You do not mention, over dinner, what you did not say."
+      },
+      {
+        "label": "Hold the line",
+        "effects": {
+          "cohesion": 1,
+          "military": -3
+        },
+        "outcome": "They held it. There is a stone there now, with a great many names."
+      }
+    ]
+  },
+  {
+    "id": "EXT_874",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Current Slows",
+    "brief": "The ocean current that warms one continent and waters another is stalling. The scientists have stopped arguing. That is what frightened you.",
+    "choices": [
+      {
+        "label": "Pool every lab",
+        "effects": {
+          "intel": 3,
+          "diplomacy": 1,
+          "budget": -3
+        },
+        "outcome": "Forty nations open their files. There were eleven answers, each missing a page that somebody else had."
+      },
+      {
+        "label": "Prepare for cold",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Every town learns to knit, store and share. It helps that they had done it once."
+      },
+      {
+        "label": "Deny it publicly",
+        "effects": {
+          "budget": 2,
+          "intel": -3,
+          "legitimacy": -1
+        },
+        "outcome": "The markets open higher. The harbour freezes in October."
+      }
+    ]
+  },
+  {
+    "id": "EXT_875",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "A Wall of Dust",
+    "brief": "A dust storm a thousand miles wide has swallowed the front. Neither army can see. Both hear someone calling for a doctor.",
+    "choices": [
+      {
+        "label": "Send the medics",
+        "effects": {
+          "diplomacy": 3,
+          "military": -1
+        },
+        "outcome": "They go out roped together, and come back roped to theirs."
+      },
+      {
+        "label": "Dig in",
+        "effects": {
+          "military": 1,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Nobody moves for three days. When it clears, the trenches are gone, and so is the reason."
+      },
+      {
+        "label": "Fire blind",
+        "effects": {
+          "military": 2,
+          "legitimacy": -3,
+          "heat": 3
+        },
+        "outcome": "You hear nothing afterwards. You will spend years hearing it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_876",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Rain That Would Not Stop",
+    "brief": "It has rained for forty days. The bunkers are flooding, all of them, everywhere. The last dry room belongs to a school.",
+    "choices": [
+      {
+        "label": "Share the school",
+        "effects": {
+          "diplomacy": 3,
+          "intel": -2
+        },
+        "outcome": "Two war cabinets sit in very small chairs. Agreement comes quickly at that height."
+      },
+      {
+        "label": "Pump the bunker",
+        "effects": {
+          "budget": -3,
+          "military": 2
+        },
+        "outcome": "You stay at your post, to the knees, then the waist."
+      },
+      {
+        "label": "Move the capital",
+        "effects": {
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Everybody walks uphill together. Nobody is quite sure when it stopped being an evacuation."
+      }
+    ]
+  },
+  {
+    "id": "EXT_877",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer"
+    ],
+    "title": "The Birds Have Turned Back",
+    "brief": "On every continent, the birds have turned round mid-journey. The instruments agree with them. You have until morning.",
+    "choices": [
+      {
+        "label": "Tell the world",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -2
+        },
+        "outcome": "It is the first broadcast in years that both sides carry. People go outside, and look up."
+      },
+      {
+        "label": "Tell the rivals",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": -1,
+          "intel": -1
+        },
+        "outcome": "They had been about to call you."
+      },
+      {
+        "label": "Tell the generals",
+        "effects": {
+          "military": 2,
+          "legitimacy": -2,
+          "intel": 1
+        },
+        "outcome": "They make a plan. It is a very good plan, for a different problem."
+      }
+    ]
+  },
+  {
+    "id": "EXT_878",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "system_only",
+      "overtime",
+      "climate_finale",
+      "multiplayer",
+      "epilogue"
+    ],
+    "title": "And Then It Was Quiet",
+    "brief": "The worst has passed. Two leaders stand on what is left of the same shore. The war is still, technically, on.",
+    "choices": [
+      {
+        "label": "End it here",
+        "effects": {
+          "diplomacy": 3,
+          "military": -3,
+          "heat": -3
+        },
+        "outcome": "They shake hands, up to the ankles in seawater. Somebody finds a chair for each of them."
+      },
+      {
+        "label": "Claim the shore",
+        "effects": {
+          "cohesion": 1,
+          "military": 2,
+          "diplomacy": -3
+        },
+        "outcome": "You plant your flag. The tide considers it."
+      },
+      {
+        "label": "Say nothing",
+        "effects": {
+          "legitimacy": 1,
+          "intel": 1,
+          "cohesion": -2
+        },
+        "outcome": "You watch the water together for a while. It turns out to have been the treaty."
+      }
+    ]
+  }
+]

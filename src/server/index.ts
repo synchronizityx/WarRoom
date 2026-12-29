@@ -9,6 +9,7 @@ import {
   CAMPAIGNS,
   ERAS,
   createMatch,
+  setClimateReconnecting,
   eraPack,
   forceCard,
   oppositePower,
@@ -393,6 +394,8 @@ const server = http.createServer(async (req, res) => {
         playerName: sanitizeScreenName(body.name, "HOUSE 1"),
         termLimitsNext: Number(body.termLimitsNext) || 1,
         trackForce: body.trackForce || url.searchParams.get("track"),
+        climateFinaleEnabled: !!body.climateFinaleEnabled || url.searchParams.get("finale") === "1",
+        forceClimateFinale: !!body.forceClimateFinale || url.searchParams.get("finale") === "1",
       });
       const roomCode = sanitizeRoomCode(body.code || "") || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });
@@ -734,6 +737,7 @@ server.on("upgrade", (req, socket, head) => {
   if (head.length) socket.unshift(head);
   acceptWebSocket(req, socket);
   room.sockets.add(socket);
+  setClimateReconnecting(room.state, false);
   try {
     sendWsText(socket, JSON.stringify({ type: "hello", turn: room.state.turn, stateVersion: room.stateVersion || 1 }));
   } catch { /* client already gone */ }
@@ -744,7 +748,10 @@ server.on("upgrade", (req, socket, head) => {
         try { sendWsText(socket, JSON.stringify({ type: "pong", at: Date.now() })); } catch { /* closed */ }
       }
     },
-    () => { room.sockets.delete(socket); },
+    () => {
+      room.sockets.delete(socket);
+      if (room.state.mode === "mp" && room.sockets.size < 2) setClimateReconnecting(room.state, true);
+    },
   );
 });
 

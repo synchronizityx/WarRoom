@@ -298,6 +298,24 @@ export interface MatchState {
     thumbs?: { pair: string; twinId: string; dueTurn: number; openedTurn?: number }[];
     thumbsClosed?: string[];
   };
+  patch4e?: {
+    climateFinaleEnabled?: boolean;
+    forceFinale?: boolean;
+    stage?: "idle" | "warning" | "finale" | "epilogue" | "done";
+    fired?: boolean;
+    cardId?: string;
+    choices?: Record<string, string>;
+    reveal?: { power: PowerId; label: string }[];
+    matchStartedAt?: number;
+    pausedMs?: number;
+    pauseStartedAt?: number;
+    reconnecting?: boolean;
+    playerClockMs?: Record<string, number>;
+    turnOpenedAt?: number;
+    preScores?: Record<string, number>;
+    preLead?: number;
+    preLeader?: PowerId;
+  };
   patch4d?: {
     impeachmentClaudeEnabled?: boolean;
     impeachmentCopilotEnabled?: boolean;
@@ -494,6 +512,12 @@ export interface PublicMatch {
     voteTally?: { for: number; against: number; abstaining: number; threshold: number; chamber: number } | null;
     evidence?: { cardId: string; title: string; turn: number; choiceLabel: string; points: number }[];
     midtermsHeld?: boolean;
+  };
+  patch4e?: {
+    climateFinaleEnabled?: boolean;
+    stage?: "idle" | "warning" | "finale" | "epilogue" | "done";
+    warning?: string | null;
+    reveal?: { power: PowerId; label: string }[];
   };
 }
 
