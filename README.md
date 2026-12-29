@@ -1,5 +1,11 @@
 <div align="center">
 
+![WarRoom banner](assets/banner.svg)
+
+</div>
+
+<div align="center">
+
 # 🌍 WarRoom
 
 ### Pick a nation. Read the map. Issue orders. Watch the world react.
@@ -77,5 +83,14 @@ Vanilla TypeScript, HTML/CSS, and Vite. Vitest for unit tests, Playwright for en
 **Built by Synchronizityx / RGN Studioz in Calgary** 🇨🇦
 
 [🧪 mSynchronX](https://github.com/synchronizityx/mSynchronX) · [👑 mSynchronZ](https://github.com/synchronizityx/mSynchronZ) · [⛏️ Cave Master](https://github.com/synchronizityx/cave-master)
+
+</div>
+
+
+---
+
+<div align="center">
+
+**Synchronizityx** · quantum synchronicities · techno-optimism · growth mindset
 
 </div>
