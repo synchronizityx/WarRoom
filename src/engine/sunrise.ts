@@ -222,7 +222,9 @@ export function pickSunriseCrisis(state: MatchState, shownTurn: number): CrisisC
   if (!sunriseEnabled(state) || shownTurn < 5 || shownTurn > state.maxTurns) return null;
   const held = bag(state);
   if ((held.shown || 0) >= 4) return null;
-  if (nextSunriseRng(state) >= 0.3) return null;
+  const coffee = state.debugPrefs?.morning_coffee;
+  const chance = 0.3 * (coffee === "rare" ? 0.5 : coffee === "common" ? 2 : 1);
+  if (nextSunriseRng(state) >= Math.min(0.95, chance)) return null;
   const pool = sunrisePool(state, shownTurn);
   if (!pool.length) return null;
   const pick = pool[Math.floor(nextSunriseRng(state) * pool.length)];

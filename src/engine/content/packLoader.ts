@@ -250,6 +250,9 @@ function reachableDeck(state: MatchState, deck: Array<PackEvent & Card>, shownTu
     }
     if (state.era === "revwar" && !revwarStageFits(event, shownTurn, state.maxTurns)) return false;
     if (majorsSeen >= 2 && isPowerShiftMajor(event) && !(state.packSeen || []).includes(event.id)) return false;
+    const tags = (event.tags || []).map((tag) => String(tag).toLowerCase());
+    if (state.debugPrefs?.events === false && tags.includes("power_shift")) return false;
+    if (state.longMemory?.enabled === false && tags.includes("long_memory")) return false;
     return true;
   });
 }

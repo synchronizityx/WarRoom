@@ -301,7 +301,26 @@ export interface MatchState {
   longMemory?: {
     stories?: string[];
     seenChapters?: string[];
+    enabled?: boolean;
+    pacing?: "off" | "normal" | "always-finish";
   };
+  debugPrefs?: {
+    arcs: boolean;
+    diplomacy: boolean;
+    events: boolean;
+    bonus: boolean;
+    ending: boolean;
+    quiet_room: "rare" | "normal" | "common";
+    morning_coffee: "rare" | "normal" | "common";
+    front_porch: "rare" | "normal" | "common";
+    potluck: "rare" | "normal" | "common";
+    pacing: "off" | "normal" | "always-finish";
+    drift: "off" | "gentle" | "normal" | "fierce";
+    tempo: "slow" | "normal" | "fast";
+    balance: "off" | "light-assist";
+  };
+  debugSeatAssist?: boolean;
+  debugTempoCarry?: number;
   sunrise?: {
     enableSunrise?: boolean;
     cubaFree?: boolean;
@@ -555,6 +574,8 @@ export interface PublicMatch {
     warning?: string | null;
     reveal?: { power: PowerId; label: string }[];
   };
+  debugPrefs?: MatchState["debugPrefs"];
+  debugLine?: string;
 }
 
 export const POWERS: PowerId[] = ["usa", "prc", "eu", "rus"];

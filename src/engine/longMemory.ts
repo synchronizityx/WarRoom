@@ -29,6 +29,8 @@ const TURN_WORDS: Record<number, string> = {
 export interface LongMemoryState {
   stories?: string[];
   seenChapters?: string[];
+  enabled?: boolean;
+  pacing?: "off" | "normal" | "always-finish";
 }
 
 function tagsOf(event: { tags?: string[] }) {
@@ -111,8 +113,10 @@ function deal(state: MatchState, event: PackEvent): CrisisCard {
 
 export function pickLongMemoryCrisis(state: MatchState, shownTurn: number): CrisisCard | null {
   if (scriptedCrisisCampaign(state.campaignId)) return null;
+  if (state.longMemory?.enabled === false) return null;
   if (shownTurn < 2 || shownTurn > state.maxTurns) return null;
   const held = bag(state);
+  const pacing = held.pacing || "normal";
 
   if (state.era === "openworld" && shownTurn === state.maxTurns && !state.patch4b?.cubaNext) {
     const finale = allPackEvents().find((event) => event.id === "CLD_LM_200");
@@ -120,15 +124,21 @@ export function pickLongMemoryCrisis(state: MatchState, shownTurn: number): Cris
   }
 
   const active = held.stories || [];
-  for (const arc of active) {
-    const next = nextChapter(state, arc);
-    if (!next) continue;
-    if (shownTurn < minTurnOf(state, next)) continue;
-    const prev = storyCards(arc).find((event) => chapterNumber(event) === chapterNumber(next) - 1);
-    if (prev && !(state.packSeen || []).includes(prev.id)) continue;
-    return deal(state, next);
+  if (pacing !== "off") {
+    for (const arc of active) {
+      const next = nextChapter(state, arc);
+      if (!next) continue;
+      const remaining = state.maxTurns - shownTurn;
+      const left = storyCards(arc).filter((event) => !(state.packSeen || []).includes(event.id)).length;
+      const forceFinish = pacing === "always-finish" && remaining <= left;
+      if (!forceFinish && shownTurn < minTurnOf(state, next)) continue;
+      const prev = storyCards(arc).find((event) => chapterNumber(event) === chapterNumber(next) - 1);
+      if (prev && !(state.packSeen || []).includes(prev.id)) continue;
+      return deal(state, next);
+    }
   }
 
+  if (pacing === "off") return null;
   if (active.length >= storyLimit(state)) return null;
   if (state.turn < 2 || shownTurn < 4 || shownTurn > 6) return null;
   if (((state.seed + shownTurn * 13) >>> 0) % 6 !== 0) return null;

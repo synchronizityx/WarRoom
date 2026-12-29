@@ -25,6 +25,7 @@ import { beacon, readMirroredLocker, readPendingOrder, writeLocalLocker, writePe
 import { inProgressSolo, mergeLockers, slotForMode, type SaveLocker } from "../shared/saves.ts";
 import { newId } from "../shared/hash.ts";
 import { createLivePoller } from "./livePoll.ts";
+import { bootDebugPrefs, debugMatchFlags, finishedDebugLine, mountDebugChrome } from "./debugMenu.ts";
 
 const OFFLINE_ONLY = import.meta.env.VITE_OFFLINE_ONLY === "1";
 const NEW_BUILD = import.meta.env.VITE_NEW_BUILD === "1";
@@ -352,6 +353,17 @@ class ApiError extends Error {
     this.data = data;
   }
 }
+async function pushDebugSwitches(prefs: ReturnType<typeof debugMatchFlags>["debugPrefs"]) {
+  if (!session || !match) return;
+  try {
+    const data = await api(`/api/rooms/${session.code}/debug`, { method: "POST", body: JSON.stringify({ debugPrefs: prefs }) });
+    match = data.match || data;
+    if (screen === "game") gameScreen();
+  } catch {
+    /* keep the panel usable even if the live apply fails */
+  }
+}
+
 async function api(path: string, opts: RequestInit = {}) {
   if (OFFLINE_ONLY) {
     try { return await localApi(path, opts, session?.token); }
@@ -1470,7 +1482,6 @@ function titleScreen() {
         ${identifyConfidence === "medium" && identifyMatches[0] ? `<div class="card confirm-card"><p>IS THIS ${identifyMatches[0].screenName}? JUMP BACK IN</p><button class="primary" id="confirmMe">JUMP BACK IN</button><button id="notMe">NOT ME</button></div>` : ""}
         <button id="settings">Settings</button>
         ${flash ? `<p class="flash">${flash}</p>` : ""}
-        ${debug ? `<div id="debug" class="debug-panel"><p>Read-only diagnostics. No match controls.</p>${match?.scenarioTrack === "muze_track" ? "<p>T2</p>" : match?.scenarioTrack ? "<p>T1</p>" : ""}<p>Finale QA: add ?finale=1</p></div>` : ""}
       </div>
       ${rgnStamp()}
       <button type="button" id="ufoPad" class="ufo-pad" aria-label=" "></button>
@@ -1503,6 +1514,7 @@ function titleScreen() {
     titleScreen();
   });
   document.getElementById("settings")?.addEventListener("click", settingsScreen);
+  mountDebugChrome({ host: true, inMatch: false });
   app.querySelector("[data-rgn-r]")?.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1729,8 +1741,7 @@ function countryScreen(joining = false) {
             code: roomName || undefined,
             termLimitsNext: readTermLimitsNext(),
             trackForce: trackForceFromUrl(),
-            climateFinaleEnabled: new URLSearchParams(location.search).get("finale") === "1",
-            forceClimateFinale: new URLSearchParams(location.search).get("finale") === "1",
+            ...debugMatchFlags(),
           }),
         });
         saveSession({ code: data.code, token: data.token, playerId: data.playerId, mode: draft.kind === "mp" ? "mp" : "sp" });
@@ -2047,6 +2058,7 @@ function gameScreen() {
       ${match.winner ? "" : `<button type="button" class="pass-turn" id="passTurn" ${locked ? "disabled" : ""}>${locked ? "WAITING" : "PASS TURN"}</button>`}
     </div>
     ${victoryHtml()}
+    ${match.winner && (match.debugLine || finishedDebugLine(match.debugPrefs)) ? `<p class="debug-endline">${match.debugLine || finishedDebugLine(match.debugPrefs)}</p>` : ""}
     ${armyChipsHtml()}
     ${sharkBannerHtml()}
     ${contagionBannerHtml()}
@@ -2110,6 +2122,11 @@ function gameScreen() {
     gameScreen();
   });
   document.getElementById("homeLogo")?.addEventListener("click", () => { clearRoomQuery(); titleScreen(); });
+  mountDebugChrome({
+    host: !(match.mode === "mp" && session?.playerId === "p2"),
+    inMatch: true,
+    onKillSwitch: (prefs) => { void pushDebugSwitches(prefs); },
+  });
   document.getElementById("statsToggle")?.addEventListener("click", () => { showStats = !showStats; sfx("tap"); gameScreen(); });
   document.getElementById("passTurn")?.addEventListener("click", () => { void passTurn(); });
   document.getElementById("dockPass")?.addEventListener("click", () => { void passTurn(); });
@@ -3631,4 +3648,5 @@ async function boot() {
   }
   titleScreen();
 }
+bootDebugPrefs();
 boot();

@@ -117,8 +117,10 @@ function nextPatch5Rng(state: MatchState) {
   return held.rng / 4294967296;
 }
 
-function rareRoll(state: MatchState) {
-  return nextPatch5Rng(state) < 0.04;
+function rareRoll(state: MatchState, dial: "front_porch" | "quiet_room" | "potluck") {
+  const level = state.debugPrefs?.[dial];
+  const weight = level === "rare" ? 0.5 : level === "common" ? 2 : 1;
+  return nextPatch5Rng(state) < 0.04 * weight;
 }
 
 function pickFrom(state: MatchState, pool: PackEvent[]) {
@@ -168,7 +170,7 @@ export function pickPatch5Crisis(state: MatchState, shownTurn: number, mode: "re
   }
   if (mode === "reply") return null;
 
-  if (donroeEnabled(state) && (held.donroeShown || 0) < 2 && rareRoll(state)) {
+  if (donroeEnabled(state) && (held.donroeShown || 0) < 2 && rareRoll(state, "front_porch")) {
     const pick = pickFrom(state, donroePool(state, shownTurn));
     if (pick) {
       held.donroeShown = (held.donroeShown || 0) + 1;
@@ -179,7 +181,7 @@ export function pickPatch5Crisis(state: MatchState, shownTurn: number, mode: "re
     }
   }
 
-  if (counterEnabled(state) && (held.counterShown || 0) < 2 && rareRoll(state)) {
+  if (counterEnabled(state) && (held.counterShown || 0) < 2 && rareRoll(state, "quiet_room")) {
     const pool = allPackEvents().filter((event) => isCounterweightCard(event) && eligibleTurn(state, event, shownTurn) && !sunriseBlocksCard(state, event));
     const pick = pickFrom(state, pool);
     if (pick) {
@@ -188,7 +190,7 @@ export function pickPatch5Crisis(state: MatchState, shownTurn: number, mode: "re
     }
   }
 
-  if (openHandEnabled(state) && (held.openHandShown || 0) < 2 && rareRoll(state)) {
+  if (openHandEnabled(state) && (held.openHandShown || 0) < 2 && rareRoll(state, "potluck")) {
     const pool = allPackEvents().filter((event) => isOpenHandCard(event) && eligibleTurn(state, event, shownTurn));
     const pick = pickFrom(state, pool);
     if (pick) {

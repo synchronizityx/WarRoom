@@ -15,6 +15,7 @@ import {
   oppositePower,
   playAutonomousTurn,
   publicView,
+  applyDebugPrefs,
   resetMatch,
   scenarioPool,
   resolveDossier,
@@ -394,8 +395,15 @@ const server = http.createServer(async (req, res) => {
         playerName: sanitizeScreenName(body.name, "HOUSE 1"),
         termLimitsNext: Number(body.termLimitsNext) || 1,
         trackForce: body.trackForce || url.searchParams.get("track"),
-        climateFinaleEnabled: !!body.climateFinaleEnabled || url.searchParams.get("finale") === "1",
-        forceClimateFinale: !!body.forceClimateFinale || url.searchParams.get("finale") === "1",
+        climateFinaleEnabled: !!body.climateFinaleEnabled || !!body.debugPrefs?.ending || url.searchParams.get("ending") === "1",
+        forceClimateFinale: !!body.forceClimateFinale || !!body.debugPrefs?.ending || url.searchParams.get("ending") === "1",
+        enableDonroeDoctrine: body.enableDonroeDoctrine,
+        enableCounterweight: body.enableCounterweight,
+        enableOpenHand: body.enableOpenHand,
+        enableSunrise: body.enableSunrise,
+        enableLongMemory: body.enableLongMemory,
+        enablePowerShift: body.enablePowerShift,
+        debugPrefs: body.debugPrefs,
       });
       const roomCode = sanitizeRoomCode(body.code || "") || code();
       if (rooms.has(roomCode)) return json(res, 409, { error: "Room code taken" });
@@ -444,6 +452,21 @@ const server = http.createServer(async (req, res) => {
         saveRoom(room);
         broadcast(room);
       }
+      json(res, 200, viewOf(room, you));
+      return;
+    }
+    const debug = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/debug$/i);
+    if (debug && req.method === "POST") {
+      const room = rooms.get(debug[1].toUpperCase());
+      if (!room) return json(res, 404, { error: "Room not found" });
+      const body = await readBody(req);
+      const tok = (req.headers["x-warroom-token"] as string) || body.token;
+      const seat = seatFrom(room, tok);
+      if (!seat) return json(res, 401, { error: "Bad token" });
+      if (room.state.mode === "mp" && seat !== "p1") return json(res, 403, { error: "Host only" });
+      applyDebugPrefs(room.state, body.debugPrefs || body, { snapshotTuning: false });
+      saveRoom(room);
+      const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
       json(res, 200, viewOf(room, you));
       return;
     }

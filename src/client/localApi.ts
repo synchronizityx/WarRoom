@@ -11,6 +11,7 @@ import {
   submitOrders,
   tradeMarket,
 } from "../engine/resolve.ts";
+import { applyDebugPrefs } from "../engine/debugFlags.ts";
 import { lockDuel } from "../engine/policyDuel.ts";
 import type { Difficulty, EraId, MatchState, Mode, Order, PowerId } from "../engine/types.ts";
 import { submitWildcardVote } from "../engine/wildcards.ts";
@@ -106,6 +107,15 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
       playerName: body.name || "Player 1",
       termLimitsNext: Number(body.termLimitsNext) || 1,
       trackForce: body.trackForce,
+      climateFinaleEnabled: !!body.climateFinaleEnabled,
+      forceClimateFinale: !!body.forceClimateFinale,
+      enableDonroeDoctrine: body.enableDonroeDoctrine,
+      enableCounterweight: body.enableCounterweight,
+      enableOpenHand: body.enableOpenHand,
+      enableSunrise: body.enableSunrise,
+      enableLongMemory: body.enableLongMemory,
+      enablePowerShift: body.enablePowerShift,
+      debugPrefs: body.debugPrefs,
     });
     const roomCode = String(body.code || code()).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || code();
     if (rooms.has(roomCode)) fail("Room code taken", 409);
@@ -189,6 +199,18 @@ export async function localApi(path: string, opts: RequestInit = {}, token?: str
     if (!seat) fail("Bad token", 401);
     const result = submitOrders(room.state, seat, (body.orders || []) as Order[]);
     if (!result.ok) fail(result.error || "Orders failed", result.error === "Already submitted" ? 409 : 400);
+    save();
+    const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
+    return viewOf(room, you);
+  }
+
+  const debug = url.pathname.match(/^\/api\/rooms\/([A-Z0-9]+)\/debug$/i);
+  if (debug && method === "POST") {
+    const room = rooms.get(debug[1].toUpperCase());
+    if (!room) fail("Room not found", 404);
+    const seat = seatFrom(room, token);
+    if (!seat) fail("Bad token", 401);
+    applyDebugPrefs(room.state, body.debugPrefs || body, { snapshotTuning: false });
     save();
     const you = seat === "p2" ? room.state.players[1].power : room.state.players[0].power;
     return viewOf(room, you);

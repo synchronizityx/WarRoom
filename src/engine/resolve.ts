@@ -42,6 +42,7 @@ import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
 import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
 import { notePatch5Choice, stampPatch5 } from "./patch5.ts";
 import { stampLongMemory } from "./longMemory.ts";
+import { applyDebugPrefs, applySeatAssist, debugSummaryLine, defaultDebugPrefs, scaleTurnHeat } from "./debugFlags.ts";
 import { beginSunriseTurn, noteSunriseChoice, stampSunrise, sunriseCardAllowed, takeSunriseTicker } from "./sunrise.ts";
 import { captureChoiceSnapshot, publicPatch4D, recordResolvedChoice, stampPatch4D, tickPatch4DOverstay } from "./patch4d.ts";
 import {
@@ -105,6 +106,9 @@ export function createMatch(opts: {
   enableCounterweight?: boolean;
   enableOpenHand?: boolean;
   enableSunrise?: boolean;
+  enableLongMemory?: boolean;
+  enablePowerShift?: boolean;
+  debugPrefs?: MatchState["debugPrefs"];
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
@@ -245,6 +249,16 @@ export function createMatch(opts: {
   });
   stampLongMemory(state);
   stampSunrise(state, { enableSunrise: opts.enableSunrise });
+  if (opts.debugPrefs) applyDebugPrefs(state, opts.debugPrefs);
+  else {
+    state.debugPrefs = {
+      ...defaultDebugPrefs(),
+      arcs: opts.enableLongMemory ?? true,
+      events: opts.enablePowerShift ?? true,
+      ending: !!opts.climateFinaleEnabled,
+    };
+    if (state.longMemory) state.longMemory.enabled = state.debugPrefs.arcs;
+  }
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -1488,6 +1502,7 @@ export function submitOrders(state: MatchState, playerId: string, orders: Order[
 }
 
 export function resolveTurn(state: MatchState) {
+  const heatBefore = state.heat ?? 18;
   state.battle = null;
   for (const n of Object.values(state.nations)) n.unitSnap = snapshotUnits(n);
   tickBuildQueues(state.nations, state.turn, (n, field, delta, label) => {
@@ -1597,6 +1612,8 @@ export function resolveTurn(state: MatchState) {
   if (!state.history) state.history = [];
   if (state.history.length > 48) state.history = state.history.slice(-48);
   checkWinner(state);
+  applySeatAssist(state);
+  scaleTurnHeat(state, heatBefore);
   if (!state.winner) state.phase = "orders";
   if (state.patch4e) state.patch4e.turnOpenedAt = Date.now();
 }
@@ -1657,6 +1674,8 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     lastDossierDelta: you && state.lastDossierActor === you ? state.lastDossierDelta : undefined,
     patch4d: publicPatch4D(state, you),
     patch4e: publicPatch4E(state),
+    debugPrefs: state.debugPrefs,
+    debugLine: state.debugPrefs ? debugSummaryLine(state.debugPrefs) : "",
     market: you ? publicMarket(state, you) : null,
     govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
     resentment: resentmentLine(state, you),
@@ -1705,6 +1724,7 @@ export function migrateMatch(state: MatchState): MatchState {
   stampPatch5(state);
   stampLongMemory(state);
   stampSunrise(state);
+  if (!state.debugPrefs) state.debugPrefs = defaultDebugPrefs();
   if (!state.scenarioTrack) {
     state.scenarioTrack = resolveScenarioTrack({
       seed: state.seed,

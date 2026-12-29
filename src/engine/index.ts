@@ -56,6 +56,7 @@ export * from "./patch4e.ts";
 export * from "./patch5.ts";
 export * from "./longMemory.ts";
 export * from "./sunrise.ts";
+export * from "./debugFlags.ts";
 export * from "./content/pickEvent.ts";
 export * from "./southernHarvest.ts";
 export * from "./longNegotiation.ts";
