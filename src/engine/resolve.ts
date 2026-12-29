@@ -145,6 +145,21 @@ export function createMatch(opts: {
       stampTraits(board);
       if (board[playerPower]) board[playerPower].kind = "power";
       if (board[opponentPower]) board[opponentPower].kind = "power";
+      if (era.id === "modern" || era.id === "openworld") {
+        for (const id of [playerPower, opponentPower]) {
+          const nation = board[id];
+          if (!nation || id === "usa" || id === "prc" || id === "rus") continue;
+          if (id !== "can" && id !== "eu") continue;
+          const boost = id === "can"
+            ? { industry: 8, legitimacy: 6, prosperity: 6, currency: 14, treasury: 6 }
+            : { industry: 4, legitimacy: 5, prosperity: 5, currency: 10, treasury: 5 };
+          nation.industry = Math.min(100, nation.industry + boost.industry);
+          nation.legitimacy = Math.min(100, nation.legitimacy + boost.legitimacy);
+          nation.prosperity = Math.min(100, nation.prosperity + boost.prosperity);
+          nation.currency = Math.min(100, nation.currency + boost.currency);
+          nation.treasury = Math.min(100, nation.treasury + boost.treasury);
+        }
+      }
       return board;
     })(),
     log: [],
@@ -1381,7 +1396,13 @@ function checkWinner(state: MatchState) {
     return;
   }
   if (climateFinalePending(state)) return;
-  const collapse = Object.values(state.nations).some((n) => n.kind === "power" && (n.legitimacy <= 8 || n.prosperity <= 8));
+  const collapse = Object.values(state.nations).some((n) => {
+    if (n.kind !== "power") return false;
+    if (n.legitimacy <= 12 || n.prosperity <= 12) return true;
+    if (state.tension < 100) return false;
+    const warEra = state.era === "ww2" || state.era === "coldwar";
+    return n.unrest >= (warEra ? 94 : 50);
+  });
   const onlineKeepsPlaying = state.mode === "mp" && !!state.patch4d?.story && state.patch4d.story.stage !== "idle" && state.patch4d.story.stage !== "resolved";
   if (state.turn < state.maxTurns && (!collapse || onlineKeepsPlaying)) {
     return;
@@ -1412,13 +1433,23 @@ function checkWinner(state: MatchState) {
   const scores = state.players.map((p) => {
     const n = state.nations[p.power];
     const peace = state.tension < 35 ? 12 : 0;
-    const score = n.prosperity + n.legitimacy + n.industry * 0.4 + n.currency * 0.3 + peace - n.unrest * 0.3;
+    const seatTwo = state.players[1] && p.id === state.players[1].id ? 1.5 : 0;
+    const score = n.prosperity + n.legitimacy + n.industry * 0.4 + n.currency * 0.3 + peace - n.unrest * 0.3 + seatTwo;
     return { p, score, n };
   });
-  scores.sort((a, b) => b.score - a.score);
+  scores.sort((a, b) => b.score - a.score || a.p.power.localeCompare(b.p.power));
   const top = scores[0];
+  const military = top.n.readiness + state.tension * 0.26;
+  const economic = top.n.currency * 0.82 + top.n.industry * 0.22;
+  const influence = top.n.legitimacy * 0.84 + top.n.cohesion * 0.22;
   const kind =
-    state.tension < 30 ? "peace" : top.n.readiness > 70 && state.tension > 60 ? "military" : top.n.currency > 70 ? "economic" : "influence";
+    state.tension < 30
+      ? "peace"
+      : military >= economic && military >= influence && state.tension > 42
+        ? "military"
+        : economic >= influence
+          ? "economic"
+          : "influence";
   state.winner = {
     power: top.p.power,
     kind,
@@ -1471,7 +1502,8 @@ export function resolveTurn(state: MatchState) {
     })),
   }));
   state.lastOrders = seats;
-  for (const p of state.players) {
+  const acting = state.turn % 2 === 1 ? state.players : [...state.players].reverse();
+  for (const p of acting) {
     const orders = state.pending[p.id] || [];
     for (const o of orders) applyOrder(state, p.power, o, cause);
   }

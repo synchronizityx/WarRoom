@@ -205,7 +205,7 @@ function asDeck(events: PackEvent[]) {
 }
 
 function drawFrom(state: MatchState, deck: Array<PackEvent & Card>, seen: Set<string>) {
-  const nation = (state.players[0]?.power || "").toLowerCase();
+  const nation = (state.players[state.turn % 2]?.power || state.players[0]?.power || "").toLowerCase();
   return pickEvent(
     deck,
     nationAliasTags(nation),
