@@ -40,6 +40,7 @@ import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
 import { allPackEvents, mapPackField, packEffectsFor, tickerLine, toPackCrisis } from "./content/packLoader.ts";
 import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
 import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
+import { notePatch5Choice, stampPatch5 } from "./patch5.ts";
 import { captureChoiceSnapshot, publicPatch4D, recordResolvedChoice, stampPatch4D, tickPatch4DOverstay } from "./patch4d.ts";
 import {
   climateFinalePending,
@@ -98,6 +99,9 @@ export function createMatch(opts: {
   stormy?: boolean;
   climateFinaleEnabled?: boolean;
   forceClimateFinale?: boolean;
+  enableDonroeDoctrine?: boolean;
+  enableCounterweight?: boolean;
+  enableOpenHand?: boolean;
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
@@ -188,6 +192,11 @@ export function createMatch(opts: {
       climateFinaleEnabled: !!opts.climateFinaleEnabled,
       forceFinale: !!opts.forceClimateFinale,
     },
+    patch5: {
+      enableDonroeDoctrine: opts.enableDonroeDoctrine ?? true,
+      enableCounterweight: opts.enableCounterweight ?? true,
+      enableOpenHand: opts.enableOpenHand ?? true,
+    },
     debtEcho: null,
     govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
@@ -208,6 +217,11 @@ export function createMatch(opts: {
   stampDossiers(state);
   stampPatch4D(state);
   stampPatch4E(state);
+  stampPatch5(state, {
+    enableDonroeDoctrine: opts.enableDonroeDoctrine,
+    enableCounterweight: opts.enableCounterweight,
+    enableOpenHand: opts.enableOpenHand,
+  });
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -279,6 +293,7 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
       const before = captureChoiceSnapshot(state, power);
       applyChoice(state, power, card, order.choiceId, cause);
       recordResolvedChoice(state, power, card, order.choiceId, before);
+      notePatch5Choice(state, card);
       return;
     }
   }
@@ -1640,6 +1655,7 @@ export function migrateMatch(state: MatchState): MatchState {
   stampPatch4B(state);
   stampPatch4D(state);
   stampPatch4E(state);
+  stampPatch5(state);
   if (!state.scenarioTrack) {
     state.scenarioTrack = resolveScenarioTrack({
       seed: state.seed,

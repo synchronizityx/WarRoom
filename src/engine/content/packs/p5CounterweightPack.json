@@ -1,0 +1,1147 @@
+[
+  {
+    "id": "CLD_CW_026",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "institutional"
+    ],
+    "title": "Pending Further Review",
+    "brief": "The order was signed on Monday. It is now with a review panel, which has asked whether \"immediately\" was meant in the legal sense.",
+    "choices": [
+      {
+        "label": "Order it done today",
+        "effects": {
+          "legitimacy": 1,
+          "military": 1,
+          "diplomacy": -1
+        },
+        "outcome": "It is done by dusk. The panel publishes its concerns, which were due in the spring."
+      },
+      {
+        "label": "Accept their edits",
+        "effects": {
+          "heat": -1,
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The order comes back safer, cheaper and about something slightly different."
+      },
+      {
+        "label": "Promote the panel's chair",
+        "effects": {
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "The review ends that afternoon. A new one opens, into appointments."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_027",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "eu",
+      "multilateral",
+      "summit"
+    ],
+    "title": "The Communiqué Was Written First",
+    "brief": "The summit opens tomorrow, and its closing statement has already been circulated. Your disagreement is in paragraph nine, where you are thanked for it.",
+    "choices": [
+      {
+        "label": "Refuse to sign",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -2
+        },
+        "outcome": "The family photograph has a gap in it. At home, it is the most popular photograph of the year."
+      },
+      {
+        "label": "Trade a paragraph",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Paragraph nine is now yours. Paragraph ten explains how it will be interpreted."
+      },
+      {
+        "label": "Host the next one",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "You choose the agenda, the seating and the soup. You are also paying for the soup."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_028",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "eu",
+      "jpn",
+      "ind",
+      "standards",
+      "trade"
+    ],
+    "title": "The Shape of the Plug",
+    "brief": "A standards body meets in a lakeside hotel to define a safe battery. By coincidence, the safe one is made by the countries that sent the most delegates.",
+    "choices": [
+      {
+        "label": "Send forty engineers",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "They are bored, thorough and never leave. Yours is now also a safe battery."
+      },
+      {
+        "label": "Set your own standard",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Your market is large enough to make it stick. Travellers will need an adapter."
+      },
+      {
+        "label": "Pay for their licence",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "cohesion": -1
+        },
+        "outcome": "Exports resume by the end of the month. A small fee goes to the lake."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_029",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 1,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "institutional",
+      "permits"
+    ],
+    "title": "The Bridge on Page Four Thousand",
+    "brief": "The bridge would take two years to build. The study of the bridge has taken seven, and has found a newt.",
+    "choices": [
+      {
+        "label": "Build it now",
+        "effects": {
+          "military": 1,
+          "cohesion": 2,
+          "legitimacy": -1,
+          "diplomacy": -1
+        },
+        "outcome": "It opens in twenty months. The newt has moved in underneath, and is thought to approve."
+      },
+      {
+        "label": "Cap the studies",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "intel": -1
+        },
+        "outcome": "The studies are shorter, and somehow say the same thing. Forty consultants retrain as consultants."
+      },
+      {
+        "label": "Finish the study",
+        "effects": {
+          "heat": -1,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "It concludes that a bridge would be useful."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_030",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "eu",
+      "usa",
+      "carbon",
+      "trade"
+    ],
+    "title": "A Tax on Your Smoke",
+    "brief": "A trading bloc will tax your steel at the border for how it was made. Its own steel is made more cleanly, in another country, and shipped in.",
+    "choices": [
+      {
+        "label": "Tax theirs for ours",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "diplomacy": -2
+        },
+        "outcome": "There are now two taxes, and one boat. The boat raises its prices."
+      },
+      {
+        "label": "Pay, and clean up",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "budget": -2
+        },
+        "outcome": "Your mills are the cleanest anywhere. The bloc moves the target, and congratulates you."
+      },
+      {
+        "label": "Sell to the others",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "legitimacy": -1
+        },
+        "outcome": "There are a hundred and sixty other countries, and few of them ask."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_031",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "counterweight",
+      "modern",
+      "eu",
+      "usa",
+      "farmers",
+      "degrowth"
+    ],
+    "title": "Fewer Cows by Thursday",
+    "brief": "Planners have found that the farms produce too much nitrogen, and also most of the food. They have proposed fewer farms.",
+    "choices": [
+      {
+        "label": "Back the farmers",
+        "effects": {
+          "cohesion": 3,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Tractors block the ministry until lunch, which they have also provided."
+      },
+      {
+        "label": "Pay them to switch",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -3,
+          "legitimacy": 2
+        },
+        "outcome": "The herds shrink a little, and nobody loses a farm. It is expensive, and it works."
+      },
+      {
+        "label": "Buy the land out",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "cohesion": -2
+        },
+        "outcome": "The nitrogen falls. The beef now arrives by ship, from somewhere that did not count."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_032",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "uk",
+      "speech",
+      "regulator"
+    ],
+    "title": "The Office of Accurate Opinions",
+    "brief": "An expert panel would like to label false statements before people read them. It has a list ready, and two of the items have since come true.",
+    "choices": [
+      {
+        "label": "Shut it down",
+        "effects": {
+          "legitimacy": 3,
+          "intel": -1,
+          "diplomacy": -1
+        },
+        "outcome": "People go back to being wrong by themselves. Several are right first."
+      },
+      {
+        "label": "Let it label only",
+        "effects": {
+          "intel": 2,
+          "cohesion": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Everything labelled is read twice as often."
+      },
+      {
+        "label": "Teach people instead",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "Schools add an hour on how to check a source. The children begin with the panel."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_033",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "eu",
+      "jpn",
+      "tax",
+      "multilateral"
+    ],
+    "title": "The Agreed Minimum",
+    "brief": "A hundred countries want one minimum tax on business, so that nobody can charge less. It was designed by the ones that charge more.",
+    "choices": [
+      {
+        "label": "Stay out, charge less",
+        "effects": {
+          "budget": 2,
+          "legitimacy": 1,
+          "diplomacy": -2
+        },
+        "outcome": "Head offices arrive with one desk each. The desks are taxed very lightly."
+      },
+      {
+        "label": "Join, and collect",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2,
+          "cohesion": -1
+        },
+        "outcome": "The money is excellent. The rate is now set at a meeting, which you may attend."
+      },
+      {
+        "label": "Join with a carve-out",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "Factories are exempt. By spring, everything is a factory."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_034",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "consultants",
+      "institutional"
+    ],
+    "title": "The Same Four Consultants",
+    "brief": "The consultants who advised you to close the plants have been hired to advise on reopening them. They have kept the slides.",
+    "choices": [
+      {
+        "label": "Fire them all",
+        "effects": {
+          "cohesion": 2,
+          "budget": 1,
+          "intel": -2
+        },
+        "outcome": "Your own people do the work, badly, then well. The slides are sent for by a rival."
+      },
+      {
+        "label": "Pay on results",
+        "effects": {
+          "budget": 1,
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "They ask what is meant by \"results\". It's the first question they've ever asked."
+      },
+      {
+        "label": "Keep the contract",
+        "effects": {
+          "intel": 1,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "The report is two hundred pages, and recommends a second phase."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_035",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "ngo",
+      "foundation",
+      "multilateral"
+    ],
+    "title": "A Grassroots Movement, Fully Funded",
+    "brief": "Protests have broken out in nine cities on the same morning, with the same printed signs. The foundation paying for them calls it spontaneous.",
+    "choices": [
+      {
+        "label": "Publish the invoices",
+        "effects": {
+          "legitimacy": 2,
+          "intel": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "The signs were cheaper by the thousand. Some of the marchers are as surprised as you are."
+      },
+      {
+        "label": "Meet the marchers",
+        "effects": {
+          "cohesion": 2,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "Half have a real complaint, and tell you about it. The other half have a coach to catch."
+      },
+      {
+        "label": "Leave them to it",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "cohesion": -1
+        },
+        "outcome": "It rains on Wednesday."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_036",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "academia",
+      "think_tanks"
+    ],
+    "title": "The Consensus Has a Letterhead",
+    "brief": "Four hundred experts have signed a letter against your plan. Sixty have read it, and one of them is an expert in letters.",
+    "choices": [
+      {
+        "label": "Debate them live",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "intel": -1,
+          "heat": 1
+        },
+        "outcome": "The best of them is very good, and so are you. It's the first time anyone has explained the plan."
+      },
+      {
+        "label": "Fix what they found",
+        "effects": {
+          "budget": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Page six was wrong, and they were right. Three hundred and forty of them are still against it."
+      },
+      {
+        "label": "Cut their funding",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -1,
+          "diplomacy": -1
+        },
+        "outcome": "It saves a great deal. They write another letter, and this time they all read it."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_037",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "ind",
+      "bank",
+      "digital_money"
+    ],
+    "title": "Money With an Opinion",
+    "brief": "A committee of banks proposes a new digital currency. It's fast and free, and can be told what it may not be spent on.",
+    "choices": [
+      {
+        "label": "Ban it at home",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Cash survives, along with the people who like it. The committee launches in forty other countries."
+      },
+      {
+        "label": "Issue your own",
+        "effects": {
+          "budget": 2,
+          "intel": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Payments clear in a second. Everybody's do, and somebody can see them."
+      },
+      {
+        "label": "Join, as an observer",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "cohesion": -1
+        },
+        "outcome": "You have a seat, a lanyard and no vote. A pilot scheme begins in a town that has none of them."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_038",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "prc",
+      "chips",
+      "business",
+      "answers_donroe",
+      "tariffs"
+    ],
+    "title": "Slightly Worse Chips",
+    "brief": "Your chipmakers may not sell their best to a rival, so they have designed one that is worse by exactly the legal amount. They would like you to admire it.",
+    "choices": [
+      {
+        "label": "Close the gap",
+        "effects": {
+          "military": 3,
+          "budget": -2
+        },
+        "outcome": "The line moves. A new design arrives in ninety days, and is worse by exactly that."
+      },
+      {
+        "label": "Take a cut instead",
+        "effects": {
+          "budget": 3,
+          "military": -2
+        },
+        "outcome": "The Treasury does well out of every sale. So does the rival's air force."
+      },
+      {
+        "label": "Make them choose",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -1,
+          "diplomacy": -1
+        },
+        "outcome": "One flag to a company, you say. Two choose yours, and one asks for time to consult its shareholders."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_039",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "eu",
+      "shipping",
+      "carbon",
+      "multilateral",
+      "answers_donroe",
+      "energy"
+    ],
+    "title": "A Levy on the Open Sea",
+    "brief": "A maritime body plans to charge every ship on earth for its fuel. The money would go into a fund, and the fund would go to conferences.",
+    "choices": [
+      {
+        "label": "Sink the vote",
+        "effects": {
+          "budget": 2,
+          "legitimacy": 1,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "You make forty calls, and the vote is postponed for a year. The conference on the postponement goes ahead."
+      },
+      {
+        "label": "Write the rules",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "budget": -2
+        },
+        "outcome": "Your gas now counts as clean. Everybody else's lawyers admire the sentence."
+      },
+      {
+        "label": "Pay it for now",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 1,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "It's two cents on a pair of shoes. It has never been voted on by anyone who wears shoes."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_040",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "institutional",
+      "diplomats",
+      "answers_donroe",
+      "blockade"
+    ],
+    "title": "The Embassy Has Its Own Policy",
+    "brief": "Your ambassador has told the host country that you do not really mean it. He has said this about four presidents.",
+    "choices": [
+      {
+        "label": "Recall him tonight",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "intel": -2
+        },
+        "outcome": "The host country finds out that you do mean it. It had been planning around him for years."
+      },
+      {
+        "label": "Use the back channel",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "They tell him things that they would never tell you. He passes on most of them."
+      },
+      {
+        "label": "Send your own envoy",
+        "effects": {
+          "military": 1,
+          "diplomacy": 1,
+          "budget": -1,
+          "intel": -1
+        },
+        "outcome": "She has no accent, no patience and your phone number. The talks take a week."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_041",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "ind",
+      "development_bank",
+      "bailout"
+    ],
+    "title": "The Rescue Has Conditions",
+    "brief": "A friendly country is broke, and an international lender will save it. It must sell the ports, cut the pensions and thank the lender.",
+    "choices": [
+      {
+        "label": "Rescue them yourself",
+        "effects": {
+          "diplomacy": 3,
+          "budget": -3
+        },
+        "outcome": "They keep the ports. A square is named after you, and nobody is sure how to pronounce it."
+      },
+      {
+        "label": "Soften the terms",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -1,
+          "legitimacy": -1,
+          "cohesion": 1
+        },
+        "outcome": "The pensions are spared, and the ports are only leased. The lender describes this as a lesson learned."
+      },
+      {
+        "label": "Bid for the ports",
+        "effects": {
+          "budget": 2,
+          "military": 1,
+          "diplomacy": -2
+        },
+        "outcome": "It's a fair price, in the circumstances. You're asked who arranged the circumstances."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_042",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "generals",
+      "institutional",
+      "answers_donroe",
+      "defense_spending"
+    ],
+    "title": "Retired, and Extremely Concerned",
+    "brief": "Nine retired generals have written that your defense plan endangers the nation. Seven of them sit on the boards of firms that the plan does not buy from.",
+    "choices": [
+      {
+        "label": "Print the board seats",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "military": -1
+        },
+        "outcome": "It runs beside the letter, in the same size of type. Two generals retire again."
+      },
+      {
+        "label": "Buy their systems too",
+        "effects": {
+          "military": 3,
+          "budget": -3
+        },
+        "outcome": "They are extremely reassured. The system arrives in 2041."
+      },
+      {
+        "label": "Ask serving sergeants",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "They want boots, drones and fewer slides. It's a shorter plan, and nobody sits on its board."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_043",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "cub",
+      "courts",
+      "business",
+      "answers_donroe",
+      "strike"
+    ],
+    "title": "The Lawsuit Lands Before the Jets",
+    "brief": "The strike is over by two, and the first lawsuit is filed by nine. It has a very good title, and must have taken weeks to write.",
+    "choices": [
+      {
+        "label": "Fight every count",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "You win four years later, on page ninety. By then, both sides have used it to raise money."
+      },
+      {
+        "label": "Open the legal memo",
+        "effects": {
+          "legitimacy": 3,
+          "intel": -2
+        },
+        "outcome": "The argument is stronger than anyone expected. It's read closely in four other capitals."
+      },
+      {
+        "label": "Brief Congress weekly",
+        "effects": {
+          "heat": -1,
+          "military": -1,
+          "legitimacy": 2
+        },
+        "outcome": "There are fewer surprises, and more leaks. The lawsuit loses its best paragraph."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_044",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "eu",
+      "tech",
+      "digital_id"
+    ],
+    "title": "One Card for Everything",
+    "brief": "A summit has agreed that one digital identity would be convenient. It'd open your bank, your clinic and your front door, and could close them.",
+    "choices": [
+      {
+        "label": "Keep it voluntary",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Most people like it, because they can leave it at home."
+      },
+      {
+        "label": "Adopt it in full",
+        "effects": {
+          "budget": 2,
+          "intel": 2,
+          "legitimacy": -3
+        },
+        "outcome": "Fraud disappears. So does a journalist's front door, for an afternoon, by mistake."
+      },
+      {
+        "label": "Trial it on officials",
+        "effects": {
+          "heat": -1,
+          "intel": -1,
+          "legitimacy": 1
+        },
+        "outcome": "It lasts for eleven days. The summit had not thought of trying it on the summit."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_045",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "mex",
+      "courts",
+      "answers_donroe",
+      "deportation"
+    ],
+    "title": "The City That Opted Out",
+    "brief": "A mayor has announced that federal law does not apply past the ring road. He would still like the federal money for the ring road.",
+    "choices": [
+      {
+        "label": "Withhold the money",
+        "effects": {
+          "budget": 2,
+          "legitimacy": 1,
+          "cohesion": -2
+        },
+        "outcome": "The potholes become a constitutional question. Several are deep enough."
+      },
+      {
+        "label": "Target the violent only",
+        "effects": {
+          "heat": -1,
+          "military": -1,
+          "legitimacy": 2
+        },
+        "outcome": "The city's police quietly send you a list. The mayor denounces it, and has initialled it."
+      },
+      {
+        "label": "Send agents anyway",
+        "effects": {
+          "military": 2,
+          "legitimacy": 1,
+          "diplomacy": -1,
+          "cohesion": -1,
+          "heat": 1
+        },
+        "outcome": "The arrests are made. There are cameras on every corner, and opinions behind most of them."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_046",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "eu",
+      "bank",
+      "answers_donroe",
+      "blockade"
+    ],
+    "title": "The Payment Did Not Go Through",
+    "brief": "A messaging network that moves the world's money has paused your transfers, pending a compliance query. It's based in a small, neutral and very sorry country.",
+    "choices": [
+      {
+        "label": "Build a rival network",
+        "effects": {
+          "legitimacy": 3,
+          "military": 1,
+          "budget": -3
+        },
+        "outcome": "It is ugly, and it is yours. Twenty countries ask to join, for reasons that they do not give."
+      },
+      {
+        "label": "Answer the query",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 1,
+          "budget": 1,
+          "cohesion": -2
+        },
+        "outcome": "The money moves again. The form asked why you had done it, and somebody wrote something down."
+      },
+      {
+        "label": "Freeze theirs in return",
+        "effects": {
+          "military": 2,
+          "cohesion": 2,
+          "diplomacy": -3,
+          "heat": 1
+        },
+        "outcome": "It is unfrozen by the weekend. Everyone has seen where the switch is, and that there are two."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_047",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "prc",
+      "eu",
+      "forum",
+      "endgame"
+    ],
+    "title": "The Future, by Invitation Only",
+    "brief": "A great plan for the whole economy has been drawn up at a private retreat. In it, people will own less, travel less and, according to a survey of the retreat, be happier.",
+    "choices": [
+      {
+        "label": "Publish it unedited",
+        "effects": {
+          "cohesion": 3,
+          "legitimacy": 1,
+          "diplomacy": -3,
+          "heat": 1
+        },
+        "outcome": "Nothing needs to be added. The authors say it was taken out of context, and are asked for the context."
+      },
+      {
+        "label": "Offer a rival plan",
+        "effects": {
+          "legitimacy": 2,
+          "budget": 1,
+          "diplomacy": -1,
+          "military": -1
+        },
+        "outcome": "Yours has more of everything, and a chapter on who pays. People argue about it, which is allowed."
+      },
+      {
+        "label": "Take what works",
+        "effects": {
+          "budget": 2,
+          "heat": -2,
+          "cohesion": -3
+        },
+        "outcome": "The trains improve. Your voters see whose logo is on the timetable."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_048",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "business",
+      "merger"
+    ],
+    "title": "Too Important to Annoy",
+    "brief": "Four companies now carry nearly all of the nation's messages, parcels, payments and secrets. They have asked for a meeting, and sent you an agenda.",
+    "choices": [
+      {
+        "label": "Break them up",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "There are eleven companies by spring. Prices fall, and nobody can remember their password."
+      },
+      {
+        "label": "Regulate as utilities",
+        "effects": {
+          "budget": -1,
+          "diplomacy": -1,
+          "legitimacy": 3
+        },
+        "outcome": "They become as exciting as the water board, and as hard to turn off."
+      },
+      {
+        "label": "Keep them close",
+        "effects": {
+          "intel": 3,
+          "budget": 2,
+          "legitimacy": -3
+        },
+        "outcome": "They will help with anything you like. They have your agenda as well."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_049",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "counterweight",
+      "openworld",
+      "usa",
+      "eu",
+      "can",
+      "multilateral",
+      "answers_donroe",
+      "strike"
+    ],
+    "title": "Command by Committee",
+    "brief": "After your strike, the allies propose a joint command, so that nobody ever acts alone again. Any action would need all of them, and one of them has never agreed to anything.",
+    "choices": [
+      {
+        "label": "Keep your own keys",
+        "effects": {
+          "military": 3,
+          "legitimacy": 1,
+          "diplomacy": -3
+        },
+        "outcome": "They are offended, and then relieved. If it goes wrong, it will not have been their idea."
+      },
+      {
+        "label": "Join, with a trapdoor",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "You may act alone \"in emergencies\". The word is not defined, and everybody notices."
+      },
+      {
+        "label": "Lead it yourself",
+        "effects": {
+          "military": 1,
+          "budget": -3,
+          "legitimacy": 2
+        },
+        "outcome": "It has thirty flags, and one airlift. The bill comes to the airlift."
+      }
+    ]
+  },
+  {
+    "id": "CLD_CW_050",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "counterweight",
+      "modern",
+      "usa",
+      "institutional",
+      "succession",
+      "endgame"
+    ],
+    "title": "The Plan to Wait You Out",
+    "brief": "Someone has left a planning calendar on a printer. It lists every one of your reforms, and next to each is the date on which you will be gone.",
+    "choices": [
+      {
+        "label": "Make them law",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "diplomacy": -1
+        },
+        "outcome": "It takes every favour that you're owed. The calendar has to be reprinted, with fewer dates."
+      },
+      {
+        "label": "Move everything up",
+        "effects": {
+          "military": 2,
+          "cohesion": 2,
+          "legitimacy": -2,
+          "heat": 1
+        },
+        "outcome": "A year's work is done by June. Some of it is even done properly."
+      },
+      {
+        "label": "Bargain on three",
+        "effects": {
+          "heat": -2,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Three reforms will outlive you, and the rest will not. You are allowed to choose the three."
+      }
+    ]
+  }
+]

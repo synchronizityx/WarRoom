@@ -1,0 +1,4450 @@
+[
+  {
+    "id": "GPT_DD_001",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 1,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "freedom",
+      "diplomacy",
+      "arc_gpt_havana"
+    ],
+    "title": "A Declaration Over Havana",
+    "brief": "A private Canadian pilot flies over Havana carrying leaflets modeled on America's Declaration of Independence and Bill of Rights, calling for free elections and free speech. The US State Department denies government involvement, but the message has already reached Cuban streets.",
+    "choices": [
+      {
+        "label": "Amplify the freedom message",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "heat": 1
+        },
+        "outcome": "Washington makes the case for political freedom impossible to ignore. Havana protests foreign interference, while ordinary Cubans are reminded that their future need not be predetermined."
+      },
+      {
+        "label": "Maintain official distance",
+        "effects": {
+          "diplomacy": 1,
+          "cohesion": -1,
+          "legitimacy": 1
+        },
+        "outcome": "The administration avoids becoming formally attached to a private initiative. Critics question whether Washington is serious about supporting democratic change on the island."
+      },
+      {
+        "label": "Open a humanitarian information campaign",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "heat": -1
+        },
+        "outcome": "Independent information and practical assistance reach more Cuban households. Havana's leadership calls the campaign political interference, but the message travels farther than its objections."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_002",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 1,
+    "tags": [
+      "donroe",
+      "usa",
+      "ven",
+      "hemisphere",
+      "security",
+      "military"
+    ],
+    "title": "A New Calculation in Caracas",
+    "brief": "Following the January 2026 US operation that removed Venezuela's ruler, Washington faces the harder question: what comes after the operation? Regional governments want stability, Venezuelans want a future, and the institutions left behind are not going to rebuild themselves.",
+    "choices": [
+      {
+        "label": "Back a Venezuelan political transition",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "outcome": "Washington backs an accountable transition and pushes for a legitimate political future. Reconstruction demands grow quickly, and regional partners expect the United States to remain engaged."
+      },
+      {
+        "label": "Secure strategic infrastructure",
+        "effects": {
+          "military": 2,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Critical infrastructure receives protection against sabotage and renewed instability. Neighboring governments want assurances that temporary security arrangements will remain temporary."
+      },
+      {
+        "label": "Prioritize commercial normalization",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Investment and commercial activity begin returning to Venezuela. Critics warn that economic opportunity must not become a substitute for political accountability."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_003",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex",
+      "border",
+      "security",
+      "cohesion"
+    ],
+    "title": "The Border Is a National Responsibility",
+    "brief": "Border communities are demanding stronger enforcement as trafficking networks exploit gaps in coordination. Washington wants measurable results without turning legitimate commerce and everyday cross-border life into collateral damage.",
+    "choices": [
+      {
+        "label": "Expand coordinated border enforcement",
+        "effects": {
+          "military": 2,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "More personnel and coordinated operations disrupt trafficking routes. Commercial crossings face additional scrutiny, and businesses want assurances that security will not become permanent congestion."
+      },
+      {
+        "label": "Negotiate a bilateral security compact",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 2,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "Information sharing improves and both governments gain a clearer picture of criminal networks. Negotiations expose disagreements over sovereignty and operational authority."
+      },
+      {
+        "label": "Accelerate physical border infrastructure",
+        "effects": {
+          "military": 1,
+          "budget": -2,
+          "cohesion": 2
+        },
+        "outcome": "Construction delivers visible improvements and strengthens enforcement capacity. The bill arrives immediately, while the long-term operational benefits take longer to measure."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_004",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "fuel",
+      "economy",
+      "arc_gpt_fuel"
+    ],
+    "title": "The Fuel Question",
+    "brief": "Washington tightens pressure on fuel supplies reaching Cuba, challenging the regime's ability to sustain its existing system. The measure also threatens ordinary households and commercial activity on an island already struggling with shortages.",
+    "choices": [
+      {
+        "label": "Maintain the fuel restrictions",
+        "effects": {
+          "military": 1,
+          "budget": 1,
+          "heat": 1
+        },
+        "outcome": "The pressure on Havana's governing apparatus intensifies without committing American forces to a wider operation. Regional partners warn that prolonged shortages will affect people who have no influence over government policy."
+      },
+      {
+        "label": "Create monitored humanitarian exemptions",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 2,
+          "budget": -1
+        },
+        "outcome": "Essential civilian supplies receive a protected route while pressure on the regime remains. Monitoring adds administrative costs and gives Havana another diplomatic argument to pursue."
+      },
+      {
+        "label": "Trade limited fuel access for political concessions",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "cohesion": -1
+        },
+        "outcome": "A practical negotiating channel emerges, with civilian relief tied to measurable political steps. Critics at home question whether the regime has offered enough in return."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_005",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "trade",
+      "tariffs",
+      "economy"
+    ],
+    "title": "The Price of Market Access",
+    "brief": "Chinese manufacturers want continued access to American consumers while Washington demands fairer commercial terms and stronger protection for domestic industry. The administration has leverage, but tariffs also reach American businesses and households.",
+    "choices": [
+      {
+        "label": "Raise targeted tariffs",
+        "effects": {
+          "budget": 2,
+          "cohesion": 1,
+          "heat": 1
+        },
+        "outcome": "Import pressure gives American manufacturers room to compete and strengthens Washington's negotiating position. Businesses dependent on imported components begin revising their cost forecasts."
+      },
+      {
+        "label": "Negotiate reciprocal market access",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "A commercial agreement opens new opportunities for American exporters. Domestic producers question whether the concessions are sufficient to justify renewed competition."
+      },
+      {
+        "label": "Reshore critical production",
+        "effects": {
+          "military": 1,
+          "budget": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Strategic industries begin reducing dependence on foreign suppliers. The investment strengthens long-term resilience but does not deliver cheap products overnight."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_006",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "pan",
+      "can",
+      "maritime",
+      "trade"
+    ],
+    "title": "The Canal Is Not Just a Shortcut",
+    "brief": "The Panama Canal remains central to American commercial and military logistics, and growing foreign influence around strategic infrastructure has Washington paying closer attention. Panama wants investment and sovereignty respected; the United States wants dependable access.",
+    "choices": [
+      {
+        "label": "Negotiate guaranteed American access",
+        "effects": {
+          "diplomacy": 2,
+          "military": 1,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "A bilateral framework strengthens access and improves strategic predictability. Panama expects meaningful economic cooperation in return for its assurances."
+      },
+      {
+        "label": "Fund competing infrastructure",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Alternative regional infrastructure reduces dependence on a single strategic route. The investment is substantial, and competing projects begin demanding their own political attention."
+      },
+      {
+        "label": "Increase maritime security cooperation",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "heat": 1
+        },
+        "outcome": "Joint maritime monitoring improves awareness around the canal. Beijing views the expanded American presence as another attempt to narrow its regional options."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_007",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "grl",
+      "arctic",
+      "rus",
+      "security"
+    ],
+    "title": "The Greenland Proposition",
+    "brief": "Greenland's strategic location and Arctic resources attract renewed American attention as competition with Russia and China expands northward. The people of Greenland have their own political future, and any serious American proposal must account for that fact.",
+    "choices": [
+      {
+        "label": "Offer a long-term strategic partnership",
+        "effects": {
+          "diplomacy": 2,
+          "military": 1,
+          "budget": -1
+        },
+        "outcome": "Washington offers investment, infrastructure, and expanded security cooperation. Denmark and Greenland demand clear guarantees that partnership will respect local decision-making."
+      },
+      {
+        "label": "Expand American Arctic installations",
+        "effects": {
+          "military": 2,
+          "intel": 2,
+          "heat": 1
+        },
+        "outcome": "American Arctic awareness and operational reach improve. Moscow responds by reviewing its own northern posture, and the region becomes considerably busier."
+      },
+      {
+        "label": "Support Greenlandic economic independence",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "outcome": "American investment helps Greenland develop more independent economic options. The approach builds goodwill but takes longer than a conventional security agreement."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_008",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "irn",
+      "military",
+      "nuclear",
+      "arc_gpt_iran"
+    ],
+    "title": "The Nuclear Threshold",
+    "brief": "Iran's nuclear ambitions remain a central concern for American security planners and regional allies. Washington must decide whether diplomacy can still produce meaningful restrictions or whether a stronger deterrent is necessary.",
+    "choices": [
+      {
+        "label": "Demand verifiable nuclear restrictions",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "The administration makes inspection and verification central to any agreement. Tehran resists intrusive conditions, but Washington retains a clear diplomatic position."
+      },
+      {
+        "label": "Expand regional deterrence",
+        "effects": {
+          "military": 2,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "American regional partners receive stronger defensive assurances. Tehran responds by increasing its own security posture, raising the cost of every future misunderstanding."
+      },
+      {
+        "label": "Apply coordinated economic pressure",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "heat": 1
+        },
+        "outcome": "Sanctions coordination restricts access to international financial channels. Allies debate enforcement costs, and Tehran searches for alternative economic partners."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_009",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "eu",
+      "nato",
+      "military",
+      "alliance"
+    ],
+    "title": "Five Percent Means Five Percent",
+    "brief": "NATO allies face mounting American pressure to raise defense spending toward the five-percent commitment. Washington argues that collective security cannot depend on one country carrying the largest bill indefinitely.",
+    "choices": [
+      {
+        "label": "Demand binding national commitments",
+        "effects": {
+          "military": 2,
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "Allies face stronger pressure to translate promises into procurement and readiness. Some governments complain about the pace, but the burden-sharing argument becomes harder to dismiss."
+      },
+      {
+        "label": "Offer shared procurement incentives",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "military": 1
+        },
+        "outcome": "Joint procurement reduces duplication and encourages allied investment. American taxpayers help finance an arrangement whose benefits extend well beyond American factories."
+      },
+      {
+        "label": "Prioritize bilateral defense agreements",
+        "effects": {
+          "military": 2,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Washington secures concrete commitments from willing partners. NATO-wide coordination becomes less predictable as individual allies negotiate their own arrangements."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_010",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "freedom",
+      "legitimacy",
+      "arc_gpt_havana"
+    ],
+    "title": "The Strike and the Question",
+    "brief": "Following the December 28 precision strike on military stocks at Havana's shipyards, President Trump calls the operation phase one and promises that diplomacy will follow. The administration must now show that military pressure serves a political objective rather than becoming an objective of its own.",
+    "choices": [
+      {
+        "label": "Pair pressure with a transition proposal",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "Washington presents a concrete path toward competitive elections and political freedoms. Havana's leadership rejects the timetable, but the administration has made its desired end state unmistakable."
+      },
+      {
+        "label": "Maintain military readiness",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "heat": 2
+        },
+        "outcome": "American forces remain prepared to respond to further threats. The demonstration of resolve limits immediate miscalculation but leaves regional governments watching nervously."
+      },
+      {
+        "label": "Expand civilian humanitarian assistance",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -2,
+          "diplomacy": 1
+        },
+        "outcome": "American assistance focuses on Cuban households rather than the governing apparatus. The humanitarian effort builds goodwill but requires careful monitoring to ensure aid reaches its intended recipients."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_011",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "ven",
+      "energy",
+      "economy",
+      "stability"
+    ],
+    "title": "The Venezuelan Oil Question",
+    "brief": "Venezuela's enormous energy potential could help stabilize regional markets, but years of institutional damage have left production and investment uncertain. American firms want predictable rules before committing serious capital.",
+    "choices": [
+      {
+        "label": "Open conditional investment licenses",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Commercial activity begins returning under clearer conditions. Washington retains leverage through licensing, while investors demand stronger guarantees before expanding."
+      },
+      {
+        "label": "Prioritize domestic reconstruction",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -2
+        },
+        "outcome": "Rebuilding infrastructure and basic services becomes the immediate priority. Political leaders welcome the assistance, but energy revenues will take time to recover."
+      },
+      {
+        "label": "Secure strategic energy partnerships",
+        "effects": {
+          "budget": 2,
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "American commercial access improves and regional energy cooperation expands. Domestic critics question whether strategic partnerships are distributing benefits fairly."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_012",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex",
+      "cartels",
+      "security",
+      "intel"
+    ],
+    "title": "Follow the Money",
+    "brief": "Cartel networks continue adapting to enforcement pressure, using financial intermediaries and international supply chains to protect their operations. Washington sees an opportunity to strike the business infrastructure rather than simply chase the people carrying the packages.",
+    "choices": [
+      {
+        "label": "Expand financial intelligence operations",
+        "effects": {
+          "intel": 3,
+          "budget": -1,
+          "diplomacy": 1
+        },
+        "outcome": "Investigators identify financial networks and expose previously hidden connections. The work requires patience and cooperation from institutions that do not enjoy being dragged into criminal investigations."
+      },
+      {
+        "label": "Increase cross-border enforcement",
+        "effects": {
+          "military": 2,
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Joint operations disrupt trafficking routes and strengthen border security. Mexican officials insist that cooperation must not become a blank cheque for unilateral American action."
+      },
+      {
+        "label": "Offer regional development incentives",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": 2,
+          "budget": -2
+        },
+        "outcome": "Communities vulnerable to cartel recruitment receive economic alternatives and institutional support. Results are slower than raids, but the strategy addresses the supply of recruits rather than just the supply of arrests."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_013",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "technology",
+      "semiconductors",
+      "economy"
+    ],
+    "title": "The Chip Independence Fund",
+    "brief": "American dependence on overseas semiconductor manufacturing remains a strategic vulnerability as competition with China intensifies. Domestic producers want subsidies, while taxpayers want proof that the investment will create something more useful than another ribbon-cutting ceremony.",
+    "choices": [
+      {
+        "label": "Expand domestic fabrication incentives",
+        "effects": {
+          "military": 1,
+          "budget": -2,
+          "legitimacy": 2
+        },
+        "outcome": "American semiconductor capacity expands and critical supply chains become more resilient. Construction and workforce development costs arrive long before full production."
+      },
+      {
+        "label": "Build an allied semiconductor network",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "Trusted partners coordinate manufacturing and supply security. Domestic producers welcome the cooperation while competing for their share of federal support."
+      },
+      {
+        "label": "Use tariffs to accelerate relocation",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "cohesion": -1
+        },
+        "outcome": "Foreign suppliers face stronger incentives to manufacture closer to American markets. Import-dependent businesses warn that the transition will raise prices before it delivers independence."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_014",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "energy",
+      "economy",
+      "stability"
+    ],
+    "title": "Drill, Build, Export",
+    "brief": "Energy demand and geopolitical uncertainty are creating opportunities for American producers. The administration must decide how aggressively to expand domestic supply while balancing infrastructure costs, environmental concerns, and international market access.",
+    "choices": [
+      {
+        "label": "Accelerate domestic production",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Additional production strengthens domestic supply and supports industrial growth. Infrastructure pressures and environmental disputes become harder to avoid."
+      },
+      {
+        "label": "Expand export infrastructure",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "legitimacy": 1
+        },
+        "outcome": "American energy becomes a more dependable option for allies seeking alternatives to hostile suppliers. Export terminals and pipelines require major capital commitments."
+      },
+      {
+        "label": "Create a strategic energy reserve",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "The country gains a stronger buffer against international supply disruptions. Holding reserves reduces immediate market flexibility and ties up resources."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_015",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "irn",
+      "israel",
+      "military",
+      "arc_gpt_iran"
+    ],
+    "title": "The Morning After the Nuclear Strike",
+    "brief": "Following the 2025 American strikes on Iranian nuclear sites, Washington faces the challenge of preventing a renewed nuclear push and a wider regional confrontation. The administration must preserve deterrence while leaving a route back to diplomacy.",
+    "choices": [
+      {
+        "label": "Maintain regional military deterrence",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "heat": 2
+        },
+        "outcome": "American forces and regional partners maintain a credible defensive posture. Tehran has fewer incentives to underestimate American resolve, but escalation remains a serious possibility."
+      },
+      {
+        "label": "Demand international nuclear verification",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 2,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "Washington pushes for an internationally monitored assessment of Iran's nuclear activities. Verification creates diplomatic leverage but requires access and cooperation that cannot simply be ordered."
+      },
+      {
+        "label": "Negotiate a regional non-escalation framework",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "A diplomatic channel establishes limits on further retaliation and opens discussion of nuclear safeguards. Critics warn that restraint must never be confused with abandoning deterrence."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_016",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "military_closer",
+      "freedom",
+      "arc_gpt_havana"
+    ],
+    "title": "The Island's Future",
+    "brief": "The Cuban government faces unprecedented pressure, and Washington has an opportunity to turn military leverage into a lasting political settlement. The central question is simple: why should Cubans have fewer choices about their leaders than their Caribbean neighbors?",
+    "choices": [
+      {
+        "label": "Demand internationally monitored elections",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 3,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "Washington establishes competitive elections and political freedom as the central conditions for normalization. Havana faces the prospect of a political future determined by its citizens rather than its ruling establishment."
+      },
+      {
+        "label": "Secure a phased leadership transition",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A negotiated transition offers institutional continuity while opening political space. Cuban reformers argue that the timetable must not become another mechanism for preserving the old system."
+      },
+      {
+        "label": "Maintain maximum economic and military pressure",
+        "effects": {
+          "military": 3,
+          "budget": 1,
+          "heat": 2
+        },
+        "outcome": "Washington preserves its leverage and refuses to normalize the existing political order. The pressure carries humanitarian and diplomatic costs that regional partners will not ignore."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_017",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "eu",
+      "technology",
+      "prc",
+      "diplomacy"
+    ],
+    "title": "The Network Has a Back Door",
+    "brief": "American security officials warn allied governments about the risks of Chinese technology in sensitive communications networks. Several allies want stronger guarantees before replacing equipment that already works and has already been paid for.",
+    "choices": [
+      {
+        "label": "Coordinate allied technology restrictions",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 2,
+          "heat": 1
+        },
+        "outcome": "Allied networks begin moving toward common security standards. Replacement costs are substantial, and Beijing protests what it sees as coordinated commercial exclusion."
+      },
+      {
+        "label": "Subsidize trusted network alternatives",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Partners receive practical financial incentives to modernize their infrastructure. American taxpayers shoulder part of the transition, but trusted suppliers gain a wider market."
+      },
+      {
+        "label": "Require independent security certification",
+        "effects": {
+          "legitimacy": 2,
+          "intel": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Technical assessments replace some of the political argument with measurable standards. Suppliers face tougher scrutiny, and allied governments dislike losing flexibility over procurement."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_018",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "israel",
+      "irn",
+      "abraham_accords",
+      "diplomacy"
+    ],
+    "title": "A Wider Abraham Accords",
+    "brief": "The Abraham Accords created a foundation for expanding diplomatic and commercial relationships in the Middle East. Washington sees an opportunity to build a stronger regional coalition, but unresolved security concerns remain substantial.",
+    "choices": [
+      {
+        "label": "Pursue a major regional normalization package",
+        "effects": {
+          "diplomacy": 3,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "New diplomatic relationships become possible and regional commercial opportunities expand. Negotiations expose difficult disagreements over security guarantees and political concessions."
+      },
+      {
+        "label": "Prioritize security cooperation first",
+        "effects": {
+          "military": 2,
+          "intel": 2,
+          "heat": 1
+        },
+        "outcome": "Regional partners strengthen intelligence and defensive coordination. Political normalization remains slower, but the security framework becomes more substantial."
+      },
+      {
+        "label": "Fund practical economic cooperation",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 2,
+          "cohesion": 1
+        },
+        "outcome": "Infrastructure, investment, and commercial projects build practical relationships. The approach creates goodwill but cannot settle every disagreement through trade."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_019",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "israel",
+      "diplomacy",
+      "jerusalem",
+      "stability"
+    ],
+    "title": "The Embassy Is Staying",
+    "brief": "The American Embassy's move to Jerusalem remains a defining statement of US policy and a source of continuing diplomatic tension. Washington must decide whether to use its established position to advance practical regional agreements or simply defend the status quo.",
+    "choices": [
+      {
+        "label": "Use the position to pursue negotiations",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Washington works to turn its diplomatic position into a platform for further negotiations. Partners disagree about the implications, but the administration keeps communication open."
+      },
+      {
+        "label": "Reaffirm the American commitment",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "The administration signals consistency to Israel and domestic supporters. Several regional governments respond with diplomatic objections."
+      },
+      {
+        "label": "Expand regional economic initiatives",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "cohesion": 1
+        },
+        "outcome": "Commercial cooperation offers a practical incentive for regional engagement. Economic projects move forward, although political disagreements remain unresolved."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_020",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "israel",
+      "gaza",
+      "humanitarian",
+      "diplomacy"
+    ],
+    "title": "The Hostages Come Home",
+    "brief": "The 2025 Gaza ceasefire and hostage releases demonstrate that sustained diplomatic pressure can produce tangible results. Washington must now protect the progress while addressing humanitarian needs and the difficult question of what political arrangement follows.",
+    "choices": [
+      {
+        "label": "Guarantee continued ceasefire negotiations",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -2,
+          "budget": -1
+        },
+        "outcome": "Washington invests diplomatic capital in preserving the ceasefire and preventing renewed fighting. Negotiations remain fragile, and every unresolved dispute threatens the progress already made."
+      },
+      {
+        "label": "Prioritize humanitarian reconstruction",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Civilian infrastructure and essential services become central priorities. Reconstruction funding requires credible oversight and cooperation from parties with conflicting interests."
+      },
+      {
+        "label": "Strengthen regional security guarantees",
+        "effects": {
+          "military": 2,
+          "diplomacy": 1,
+          "heat": 1
+        },
+        "outcome": "Regional partners receive stronger assurances against renewed threats. The security framework makes progress possible but introduces additional commitments for Washington."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_021",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "trade",
+      "military",
+      "climax"
+    ],
+    "title": "The American Economic Perimeter",
+    "brief": "Washington's trade leverage, industrial capacity, and allied relationships have created an opportunity to reshape the economic balance with Beijing. The administration can force a major commercial settlement, build a durable alternative supply network, or accept a temporary truce.",
+    "choices": [
+      {
+        "label": "Demand a comprehensive trade settlement",
+        "effects": {
+          "budget": 3,
+          "diplomacy": 2,
+          "heat": 2
+        },
+        "outcome": "American leverage secures meaningful commercial concessions and stronger market access. Beijing begins restructuring its own economic relationships to reduce future exposure."
+      },
+      {
+        "label": "Build an allied industrial alternative",
+        "effects": {
+          "military": 2,
+          "budget": -3,
+          "legitimacy": 3
+        },
+        "outcome": "American and allied manufacturing capacity creates a durable strategic alternative to Chinese supply chains. The investment is enormous, but the coalition gains leverage that cannot easily be taken away."
+      },
+      {
+        "label": "Accept a reciprocal tariff truce",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -2,
+          "budget": 1,
+          "cohesion": -1
+        },
+        "outcome": "Both sides step back from immediate trade escalation and commercial uncertainty falls. The underlying competition remains, and American negotiators must defend the concessions they have accepted."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_022",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "can",
+      "mex",
+      "trade",
+      "usmca"
+    ],
+    "title": "The Continental Bargain",
+    "brief": "USMCA negotiations and review pressures put the North American economic relationship under scrutiny. Washington wants stronger rules of origin, fairer commercial treatment, and a continental supply chain that cannot be easily exploited by outside powers.",
+    "choices": [
+      {
+        "label": "Demand stricter continental sourcing",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "More production is encouraged to remain inside North America. Canadian and Mexican industries demand exemptions where domestic supply cannot meet the new requirements."
+      },
+      {
+        "label": "Offer a modernization agreement",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "cohesion": 2
+        },
+        "outcome": "The three economies gain a more predictable framework for investment and industrial cooperation. Washington gives up some immediate leverage in exchange for a more durable arrangement."
+      },
+      {
+        "label": "Use targeted tariffs as negotiating leverage",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "cohesion": -1
+        },
+        "outcome": "The threat of higher costs brings trading partners back to the table. American manufacturers welcome the pressure while exporters worry about retaliation."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_023",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "military",
+      "space_force",
+      "prc",
+      "rus"
+    ],
+    "title": "The High Ground Is Orbital",
+    "brief": "Space infrastructure has become essential to communications, navigation, intelligence, and military coordination. The Space Force must demonstrate that American orbital capabilities can remain resilient as China and Russia develop their own strategic systems.",
+    "choices": [
+      {
+        "label": "Accelerate resilient satellite deployment",
+        "effects": {
+          "military": 2,
+          "intel": 2,
+          "budget": -2
+        },
+        "outcome": "Additional orbital capacity strengthens communications and strategic awareness. The expansion requires significant investment and gives competitors another reason to accelerate their own programs."
+      },
+      {
+        "label": "Establish allied space coordination",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Allied governments gain stronger coordination over space monitoring and infrastructure protection. Sharing critical information creates new questions about access and responsibility."
+      },
+      {
+        "label": "Prioritize space deterrence",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Washington makes clear that threats against American space infrastructure carry strategic consequences. Rival powers respond by reviewing their own capabilities and contingency plans."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_024",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "rus",
+      "eu",
+      "nato",
+      "military",
+      "climax"
+    ],
+    "title": "Peace Through Strength",
+    "brief": "The United States has strengthened its negotiating position through defense investment, allied burden-sharing, and strategic economic leverage. Moscow now faces a choice between a negotiated settlement and a prolonged confrontation with a coalition capable of sustaining pressure.",
+    "choices": [
+      {
+        "label": "Present a strength-backed settlement",
+        "effects": {
+          "diplomacy": 3,
+          "military": 2,
+          "heat": -2,
+          "budget": -1
+        },
+        "outcome": "Washington offers negotiations from a position of demonstrated strength and improved allied coordination. The Kremlin must weigh the value of an agreement against the cost of continuing."
+      },
+      {
+        "label": "Maintain maximum strategic pressure",
+        "effects": {
+          "military": 3,
+          "budget": -2,
+          "heat": 2
+        },
+        "outcome": "American and allied readiness reaches a higher level, strengthening deterrence against further aggression. Sustained mobilization is expensive, and the risk of escalation remains real."
+      },
+      {
+        "label": "Trade sanctions relief for verified concessions",
+        "effects": {
+          "diplomacy": 3,
+          "budget": 1,
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "A structured agreement creates an economic incentive for measurable changes in behavior. Enforcement and verification become the decisive tests of whether the settlement deserves to survive."
+      }
+    ]
+  },
+  {
+    "id": "GPT_DD_025",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "ven",
+      "prc",
+      "rus",
+      "hemisphere",
+      "climax"
+    ],
+    "title": "Our Hemisphere, Our Responsibility",
+    "brief": "A changing Venezuela, mounting pressure on Havana, and growing Chinese and Russian competition have put the Western Hemisphere at the center of American strategy. Washington can consolidate a regional security and economic order built around sovereign cooperation, or risk allowing strategic competitors to establish permanent footholds in its neighborhood.",
+    "choices": [
+      {
+        "label": "Establish a hemisphere-wide security partnership",
+        "effects": {
+          "military": 3,
+          "diplomacy": 2,
+          "budget": -2
+        },
+        "outcome": "Regional partners coordinate security, intelligence, and strategic infrastructure protection under a stronger American framework. Washington assumes greater responsibility for the stability of the neighborhood it has chosen to defend."
+      },
+      {
+        "label": "Build an American-led economic community",
+        "effects": {
+          "budget": 3,
+          "diplomacy": 1,
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "Trade, energy, and industrial partnerships give regional governments a practical alternative to dependence on outside powers. Economic integration creates lasting influence, but partners expect tangible benefits rather than patriotic speeches."
+      },
+      {
+        "label": "Negotiate a regional non-interference compact",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -3,
+          "military": -1
+        },
+        "outcome": "Washington establishes a framework for reducing hostile foreign interference while respecting the sovereignty of regional partners. The agreement offers a durable route to stability but limits some immediate American freedom of action."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_001",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "can",
+      "arc_muz_havana",
+      "freedom"
+    ],
+    "title": "Leaflets Over Havana",
+    "brief": "A private Canadian pilot has dropped leaflets over Havana modeled on the Declaration of Independence and Bill of Rights, with beef jerky and instant mashed potatoes. The State Department says there was no US government involvement.",
+    "choices": [
+      {
+        "label": "Defend the message publicly",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "President Trump makes the point plainly: ideas are not an invasion. Havana's leadership calls it provocation and watches its own streets."
+      },
+      {
+        "label": "Let the leaflets speak",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1,
+          "intel": 1
+        },
+        "outcome": "Washington says little and learns a lot about who picks the pages up. The regime answers paper with patrols."
+      },
+      {
+        "label": "Warn against copycat flights",
+        "effects": {
+          "heat": -1,
+          "legitimacy": -1,
+          "diplomacy": 1
+        },
+        "outcome": "The temperature drops a degree. Cuban families who read the leaflets notice the caution, too."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_002",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "airspace"
+    ],
+    "title": "Cannot Go Unpunished",
+    "brief": "Havana calls the leaflet flight a flagrant violation of its airspace that cannot go unpunished, and its air defenses stress they are ready. Older hands remember the 1996 shootdown of two civilian planes and the four men who died.",
+    "choices": [
+      {
+        "label": "Put fighters on visible alert",
+        "effects": {
+          "budget": -1,
+          "heat": 2,
+          "military": 2
+        },
+        "outcome": "American jets are seen, heard, and understood. Havana's gunners keep their fingers off the triggers."
+      },
+      {
+        "label": "Demand a no-shootdown pledge",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The regime signs nothing but repeats the warning more carefully. Civilian pilots get a margin of safety."
+      },
+      {
+        "label": "Quietly map their air defenses",
+        "effects": {
+          "budget": -1,
+          "heat": 1,
+          "intel": 2
+        },
+        "outcome": "Every radar that lights up teaches American planners something. Havana knows it, and sweats."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_003",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "blockade",
+      "energy"
+    ],
+    "title": "The Fuel Squeeze",
+    "brief": "The US fuel blockade is tightening around an island whose leadership has spent decades blaming Washington for its own failures. Ordinary Cubans deserve light and heat; the regime deserves no lifeline.",
+    "choices": [
+      {
+        "label": "Hold the blockade firm",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Tankers turn away and the regime's options narrow. Critics abroad complain, and Havana listens for cracks."
+      },
+      {
+        "label": "Open a humanitarian channel",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": 2,
+          "military": -1
+        },
+        "outcome": "Food and medicine reach Cuban families through channels the regime cannot easily steal. Pressure stays, cruelty does not."
+      },
+      {
+        "label": "Trade fuel for concessions",
+        "effects": {
+          "budget": 2,
+          "heat": -1,
+          "legitimacy": -2
+        },
+        "outcome": "Ships move and prices ease at home. The regime buys another season with American gasoline."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_004",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "freedom",
+      "elections"
+    ],
+    "title": "Why Not Cuba?",
+    "brief": "Jamaicans, Bahamians, and other Caribbean neighbors have chosen their leaders for decades. Cuba has had no competitive multiparty election since 1959, and President Trump keeps asking why Cubans deserve less.",
+    "choices": [
+      {
+        "label": "Make free elections the demand",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "The question is simple enough that nobody can dodge it. Havana answers with slogans older than its soldiers."
+      },
+      {
+        "label": "Fund independent Cuban voices",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1,
+          "intel": 1
+        },
+        "outcome": "Journalists, churches, and neighborhood organizers find room to breathe. The regime calls every microphone a weapon."
+      },
+      {
+        "label": "Invite Caribbean mediators",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Neighbors who vote carry the message better than Washington can. Havana stalls, but the room is watching."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_005",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "arc_muz_havana",
+      "military_closer"
+    ],
+    "title": "Phase One",
+    "brief": "On December 28, President Trump orders a precision strike: four F-35s, firing from outside Cuban airspace, hit drone, missile, and torpedo stocks at Havana shipyards. He calls it phase one and vows that Cuba will be free.",
+    "choices": [
+      {
+        "label": "Execute the precision strike",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 2,
+          "legitimacy": 1,
+          "military": 3
+        },
+        "outcome": "The stockpiles burn and no American pilot crosses the line. The world pushes back loudly; Havana's arsenal is quiet."
+      },
+      {
+        "label": "Strike only the drone stocks",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "military": 2
+        },
+        "outcome": "A smaller fire sends the same message at a lower temperature. Some at home ask why the job was left half done."
+      },
+      {
+        "label": "Hold fire for one last warning",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "military": -2
+        },
+        "outcome": "Havana gets a deadline instead of a detonation. The stockpiles get another week to grow."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_006",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "diplomacy",
+      "arc_muz_havana"
+    ],
+    "title": "Diplomacy After Phase One",
+    "brief": "President Trump said diplomacy would follow the strike, and the Secretary of State now carries terms to Havana: free elections, open skies, and a Cuba that trades with the world. The regime must decide what it fears more.",
+    "choices": [
+      {
+        "label": "Offer a free Cuba package",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 2,
+          "legitimacy": 2
+        },
+        "outcome": "Trade, travel, and investment are on the table the day Cubans can vote. Havana's hardliners see the trap: their own people want it."
+      },
+      {
+        "label": "Demand elections before relief",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "No sanctions lift until ballots are real. The regime calls it surrender; Cuban mothers call it a calendar."
+      },
+      {
+        "label": "Accept a phased opening",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "heat": -2
+        },
+        "outcome": "Tensions cool and commerce trickles in. Critics warn the regime will pocket each phase and stall the next."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_007",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "humanitarian"
+    ],
+    "title": "Bread, Not Slogans",
+    "brief": "Cuban families queue for basics while their leadership lectures the world about dignity. American churches, relatives, and aid groups want to help people directly, around the regime where possible.",
+    "choices": [
+      {
+        "label": "Route aid through families",
+        "effects": {
+          "budget": -1,
+          "cohesion": 2,
+          "intel": 1
+        },
+        "outcome": "Packages reach kitchens instead of warehouses. The regime hates gratitude it cannot claim."
+      },
+      {
+        "label": "Press Havana to open ports",
+        "effects": {
+          "diplomacy": 1,
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Every refused ship is a headline the regime wrote itself. Pressure builds with each empty shelf."
+      },
+      {
+        "label": "Ease remittance limits",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1,
+          "heat": -1
+        },
+        "outcome": "Money from Miami feeds real households tonight. Some of it inevitably feeds the state's fees, too."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_008",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "rus",
+      "prc"
+    ],
+    "title": "Ninety Miles",
+    "brief": "Foreign intelligence and weapons keep finding their way to an island ninety miles from Florida. The Donroe Doctrine is blunt: America's neighborhood is not a forward base for rivals.",
+    "choices": [
+      {
+        "label": "Expose the foreign footprint",
+        "effects": {
+          "heat": 1,
+          "intel": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Satellite photos end the denials. Beijing and the Kremlin call it hysteria and quietly move their people."
+      },
+      {
+        "label": "Warn the suppliers directly",
+        "effects": {
+          "diplomacy": 1,
+          "heat": 1,
+          "military": 1
+        },
+        "outcome": "Private messages land harder than press conferences. Shipments slow while everyone saves face."
+      },
+      {
+        "label": "Watch and wait",
+        "effects": {
+          "heat": -1,
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The picture gets clearer by the week. So does the arsenal across the strait."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_009",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "ven",
+      "arc_muz_caracas",
+      "military_closer"
+    ],
+    "title": "Caracas, January",
+    "brief": "In January 2026 the United States removes Venezuela's ruler in a swift operation, ending years of threats, stolen elections, and cartel money. Venezuelans deserve a country that belongs to them again.",
+    "choices": [
+      {
+        "label": "Back the operation fully",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 2,
+          "legitimacy": 1,
+          "military": 3
+        },
+        "outcome": "The regime falls before it can burn the evidence. Foreign capitals protest; Venezuelan streets celebrate carefully, then loudly."
+      },
+      {
+        "label": "Pair force with an aid surge",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "diplomacy": 2
+        },
+        "outcome": "Food, medicine, and election observers arrive with the headlines. The bill is real, and so is the goodwill."
+      },
+      {
+        "label": "Demand a transition timetable",
+        "effects": {
+          "heat": -1,
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "Washington insists Venezuelans vote soon and freely. Old regime hands test every deadline."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_010",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "ven",
+      "arc_muz_caracas",
+      "energy",
+      "elections"
+    ],
+    "title": "Venezuela Chooses",
+    "brief": "With the old ruler gone, Venezuela's oil, ports, and ballots are finally Venezuelan questions again. American firms and observers stand ready if the transition stays honest.",
+    "choices": [
+      {
+        "label": "Tie oil deals to elections",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Energy money flows toward a country that votes. Holdouts in the old regime lose their favorite excuse."
+      },
+      {
+        "label": "Fund the vote first",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "diplomacy": 2
+        },
+        "outcome": "Ballot boxes arrive before contracts do. Venezuelans notice the order of operations."
+      },
+      {
+        "label": "Let Caracas set the pace",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Tempers cool and trade resumes. Without pressure, old networks quietly rehire themselves."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_011",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex",
+      "cartels",
+      "fentanyl"
+    ],
+    "title": "Poison Is Not Trade",
+    "brief": "Cartels ship fentanyl north and bury American families one pill at a time. President Trump treats the traffickers as the enemy they are, and expects partners to do the same.",
+    "choices": [
+      {
+        "label": "Designate and squeeze cartels",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1,
+          "heat": 1,
+          "military": 2
+        },
+        "outcome": "Bank accounts freeze and kingpins run. Partner governments complain about sovereignty while their own towns breathe easier."
+      },
+      {
+        "label": "Fund joint interdiction",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "intel": 2
+        },
+        "outcome": "Shared intelligence catches shipments neither side would find alone. The cartels adapt, at higher cost."
+      },
+      {
+        "label": "Target precursor chemicals",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Choking the supply chain raises street prices. Chemical brokers find new flags to hide behind."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_012",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex",
+      "border"
+    ],
+    "title": "A Border That Means It",
+    "brief": "A nation that cannot say who crosses its border cannot keep its promises to anyone, including legal immigrants who followed the rules. Enforcement is finally being treated as a duty, not an embarrassment.",
+    "choices": [
+      {
+        "label": "Finish barriers and patrols",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Crossings fall where the wall and agents stand. Smugglers probe for the gaps that remain."
+      },
+      {
+        "label": "Speed legal immigration lines",
+        "effects": {
+          "budget": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Families who did it right stop waiting behind those who did not. The system still needs more judges than it has."
+      },
+      {
+        "label": "Pressure transit countries",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "heat": 1
+        },
+        "outcome": "Caravans thin out far from the river. Partner leaders want trade concessions for their trouble."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_013",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "pan",
+      "prc",
+      "canal"
+    ],
+    "title": "The Canal Question",
+    "brief": "The Panama Canal was built with American blood and treasure, and Chinese-linked firms now sit near its approaches. President Trump asks who really controls the hemisphere's most important shortcut.",
+    "choices": [
+      {
+        "label": "Demand neutral operation",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Panama reaffirms the treaties in public. Beijing's port operators read the fine print twice."
+      },
+      {
+        "label": "Offer an American partnership",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "diplomacy": 2
+        },
+        "outcome": "Investment and security help arrive with flags attached. Panamanians weigh pride against potholes."
+      },
+      {
+        "label": "Prepare alternate routes",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "military": 1
+        },
+        "outcome": "Planners map options nobody wants to use. The leverage works best unspoken."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_014",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "grl",
+      "eu",
+      "arctic"
+    ],
+    "title": "Greenland Is Strategic",
+    "brief": "Arctic lanes, rare minerals, and missile warning make Greenland central to American security. Washington wants a deeper partnership with the island's people, not lectures from distant capitals.",
+    "choices": [
+      {
+        "label": "Offer a security compact",
+        "effects": {
+          "budget": -1,
+          "diplomacy": -1,
+          "military": 2
+        },
+        "outcome": "Bases, radar, and investment anchor the north. European allies grumble and check their own maps."
+      },
+      {
+        "label": "Invest in Greenlanders first",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1,
+          "diplomacy": 2
+        },
+        "outcome": "Ports, housing, and jobs make the American case in person. Self-determination talk gets practical."
+      },
+      {
+        "label": "Buy minerals, skip politics",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Supply chains loosen from Beijing's grip. Islanders ask whether they are partners or a quarry."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_015",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex",
+      "can",
+      "trade",
+      "usmca"
+    ],
+    "title": "Fair Terms With Neighbors",
+    "brief": "USMCA talks put American workers at the table instead of on the menu. Canada and Mexico are friends, and friends can still be asked for fair terms.",
+    "choices": [
+      {
+        "label": "Hold firm on autos and steel",
+        "effects": {
+          "budget": 2,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Plants at home breathe again. Northern and southern partners hunt for retaliation that hurts least."
+      },
+      {
+        "label": "Trade access for border help",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Tariff relief buys real cooperation on drugs and crossings. Purists on both sides call it a sellout."
+      },
+      {
+        "label": "Extend and revisit later",
+        "effects": {
+          "budget": 1,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Markets calm and trucks keep rolling. The hard questions keep their appointment."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_016",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "trade",
+      "tariffs",
+      "arc_muz_tariffs"
+    ],
+    "title": "Tariffs With a Purpose",
+    "brief": "For decades Beijing sold, America bought, and factories closed. President Trump uses tariffs as leverage: open your markets, stop the theft, or pay at the border.",
+    "choices": [
+      {
+        "label": "Raise tariffs until talks move",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Revenue pours in and Beijing calls to negotiate. Some prices rise while the leverage builds."
+      },
+      {
+        "label": "Target strategic sectors only",
+        "effects": {
+          "budget": -1,
+          "intel": 1,
+          "military": 1
+        },
+        "outcome": "Chips, steel, and ships get protection where it matters. Consumer aisles stay calmer."
+      },
+      {
+        "label": "Pause for a summit",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Markets rally on the handshake photo. Factory towns ask what was actually won."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_017",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "trade",
+      "arc_muz_tariffs",
+      "economic_closer"
+    ],
+    "title": "The Deal Beijing Signs",
+    "brief": "After months of tariff pressure, Beijing is ready to buy American energy, farm goods, and aircraft in volume. A fair deal beats a trade war, as long as America writes the terms.",
+    "choices": [
+      {
+        "label": "Lock in big purchase pledges",
+        "effects": {
+          "budget": 3,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Farmers and energy workers see orders, not promises. Beijing will test every clause for wiggle room."
+      },
+      {
+        "label": "Demand tech-theft enforcement",
+        "effects": {
+          "heat": 1,
+          "intel": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Inspectors and penalties give the deal teeth. Talks stretch while lawyers earn their fees."
+      },
+      {
+        "label": "Keep some tariffs as insurance",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "diplomacy": -1,
+          "intel": 1
+        },
+        "outcome": "Leverage stays loaded on the table. Beijing signs with one eye on the next election."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_018",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "eu",
+      "rus",
+      "nato"
+    ],
+    "title": "The Five Percent Bill",
+    "brief": "NATO allies pledge five percent of GDP to defense after years of American taxpayers carrying the alliance. Peace through strength works better when everyone brings strength.",
+    "choices": [
+      {
+        "label": "Celebrate and hold them to it",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 1,
+          "military": 3
+        },
+        "outcome": "European divisions finally exist on paper and in barracks. Finance ministers discover what deterrence costs."
+      },
+      {
+        "label": "Sell them American kit",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "military": 2
+        },
+        "outcome": "Allied rearmament runs through American factories. Some allies want their own industries fed first."
+      },
+      {
+        "label": "Shift US forces to the Pacific",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "military": 2
+        },
+        "outcome": "Europe guards its own front door while America faces Beijing. The Kremlin tests whether the handoff is real."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_019",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "irn",
+      "military_closer"
+    ],
+    "title": "No Nuclear Iran",
+    "brief": "In 2025 American strikes hit Iran's nuclear sites, ending years of enrichment games by a regime that threatens its neighbors. The Iranian people are not the enemy; the regime's bomb program is.",
+    "choices": [
+      {
+        "label": "Strike the nuclear sites",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 2,
+          "legitimacy": 1,
+          "military": 3
+        },
+        "outcome": "Centrifuges stop spinning and the region exhales. Tehran vows revenge it must now calculate carefully."
+      },
+      {
+        "label": "Pair strikes with an off-ramp",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 2,
+          "heat": -1,
+          "military": 1
+        },
+        "outcome": "Washington offers trade and peace if the program dies for good. Hardliners in Tehran call survival a victory."
+      },
+      {
+        "label": "Squeeze oil exports instead",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The regime's cash dries up without a shot fired. Its scientists keep working in the dark."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_020",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "isr",
+      "diplomacy",
+      "peace"
+    ],
+    "title": "The Abraham Accords",
+    "brief": "Arab states and Israel recognize each other, trade, and fly direct, because American leadership asked for peace instead of managing conflict forever. More signatures are within reach.",
+    "choices": [
+      {
+        "label": "Push for new signatories",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Another capital joins the map of the possible. Spoilers who profit from stalemate scramble."
+      },
+      {
+        "label": "Deepen trade and tech ties",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "intel": 1
+        },
+        "outcome": "Startups and airlines make peace tangible. Old grievances do not vanish, they get outbid."
+      },
+      {
+        "label": "Guarantee the signatories",
+        "effects": {
+          "budget": -1,
+          "heat": 1,
+          "military": 2
+        },
+        "outcome": "American backing makes bold diplomacy safer. Every guarantee is a promise that may be called."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_021",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "isr",
+      "diplomacy"
+    ],
+    "title": "Embassy in Jerusalem",
+    "brief": "America moves its embassy to Jerusalem, recognizing reality instead of renting it. Allies predicted catastrophe; the sky stayed up.",
+    "choices": [
+      {
+        "label": "Open the embassy proudly",
+        "effects": {
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A promise kept in stone and flags. Critics abroad file protests and then get back to business."
+      },
+      {
+        "label": "Pair it with a peace push",
+        "effects": {
+          "cohesion": -1,
+          "diplomacy": 2,
+          "heat": -1
+        },
+        "outcome": "Recognition becomes leverage for talks rather than an end in itself. Both sides test the new floor."
+      },
+      {
+        "label": "Expand consular services",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1,
+          "intel": 1
+        },
+        "outcome": "Ordinary people get visas and help faster. Bureaucracy, for once, serves the headline."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_022",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "isr",
+      "diplomacy"
+    ],
+    "title": "Hostages Come Home",
+    "brief": "The 2025 Gaza ceasefire brings hostages home and silences the guns, brokered by American pressure on everyone at the table. Families who waited in agony finally exhale.",
+    "choices": [
+      {
+        "label": "Broker the ceasefire hard",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 3,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Hostages walk free and aid trucks roll. Keeping the peace will cost almost as much as making it."
+      },
+      {
+        "label": "Tie aid to demilitarization",
+        "effects": {
+          "diplomacy": -1,
+          "legitimacy": 1,
+          "military": 2
+        },
+        "outcome": "Rebuilding money demands the guns stay buried. Armed factions hunt for loopholes."
+      },
+      {
+        "label": "Let regional partners lead",
+        "effects": {
+          "budget": 1,
+          "heat": -2,
+          "legitimacy": -1
+        },
+        "outcome": "Neighbors own the next chapter and its risks. Washington keeps leverage but loses the microphone."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_023",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "rus",
+      "space"
+    ],
+    "title": "Guardians of the High Ground",
+    "brief": "The Space Force stands up because satellites now guide ships, banks, and missiles, and rivals are building weapons to blind them. America intends to keep the high ground.",
+    "choices": [
+      {
+        "label": "Fund resilient satellites",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "military": 2
+        },
+        "outcome": "Constellations replace single points of failure. Rivals must plan for an America that can still see."
+      },
+      {
+        "label": "Partner with private launch",
+        "effects": {
+          "budget": 1,
+          "cohesion": -1,
+          "military": 1
+        },
+        "outcome": "Commercial rockets cut costs and raise cadence. Generals learn to share the pad."
+      },
+      {
+        "label": "Set rules for orbit",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Washington proposes norms from a position of strength. Beijing signs politely and builds quietly."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_024",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "eu",
+      "energy",
+      "economic_closer"
+    ],
+    "title": "Energy Dominance",
+    "brief": "American oil and gas flow to allies who once depended on hostile regimes, and energy workers at home get paychecks instead of pink slips. Dominance means nobody can blackmail the free world with a valve.",
+    "choices": [
+      {
+        "label": "Export LNG to allies",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1,
+          "diplomacy": 2
+        },
+        "outcome": "European winters stop being a Kremlin bargaining chip. Domestic prices feel the competition."
+      },
+      {
+        "label": "Open federal lands wisely",
+        "effects": {
+          "budget": 2,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Leases fund towns and treasuries alike. Environmental lawsuits arrive on schedule."
+      },
+      {
+        "label": "Build nuclear alongside",
+        "effects": {
+          "budget": -2,
+          "military": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Reactors promise decades of clean, firm power. Permits still move at the speed of paperwork."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_DD_025",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc",
+      "eu",
+      "tech"
+    ],
+    "title": "No Trojan Networks",
+    "brief": "Chinese tech in allied networks comes with strings that lead back to Beijing. America offers allies a cleaner stack and the financing to rip out the risky gear.",
+    "choices": [
+      {
+        "label": "Fund allied rip-and-replace",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "intel": 2
+        },
+        "outcome": "Towers and cables get swapped before a crisis tests them. Taxpayers ask why allies bought the cheap option first."
+      },
+      {
+        "label": "Ban the riskiest vendors",
+        "effects": {
+          "budget": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "The rule is clear and the retaliation is predictable. Networks get safer and pricier."
+      },
+      {
+        "label": "Build an allied tech bloc",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "intel": 1
+        },
+        "outcome": "Shared standards keep Beijing out and markets open. Partners haggle over whose firms lead."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_001",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "arc_cpl_havana"
+    ],
+    "title": "The Leaflets Over Havana",
+    "brief": "A private aircraft scatters pamphlets about elections over Havana. Washington denies directing the flight, while airspace officials demand answers.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_002",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "arc_cpl_havana"
+    ],
+    "title": "The Airspace Warning",
+    "brief": "Havana threatens penalties after an unauthorized leaflet flight. Florida officials worry that a civilian aircraft could turn a political argument into a tragedy.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_003",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub"
+    ],
+    "title": "The Harbor Alarm",
+    "brief": "Reports of military drones near a Cuban harbor raise questions about threats to nearby shipping. Intelligence officers disagree on what the images prove.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_004",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "arc_cpl_shipyard"
+    ],
+    "title": "After the Shipyard Strike",
+    "brief": "Following reported American strikes on a Havana military shipyard, President Trump must decide whether to consolidate the warning or open a diplomatic channel. The damage assessment is contested.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_005",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub",
+      "arc_cpl_shipyard"
+    ],
+    "title": "The Next Morning in Havana",
+    "brief": "The strike has left Havana demanding international scrutiny while American officials insist on homeland security. A narrow chance to avoid another confrontation appears.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_006",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub"
+    ],
+    "title": "The Fuel Exception",
+    "brief": "Sanctions pressure Cuban state finances, but hospital generators also need fuel. Relief groups ask for a monitored civilian exemption.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_007",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub"
+    ],
+    "title": "The Ballot Question",
+    "brief": "Caribbean diplomats ask Washington to turn its demands for Cuban political freedoms into a measurable offer. Havana insists sovereignty is not negotiable.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_008",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "cub"
+    ],
+    "title": "The Family Ferry",
+    "brief": "Cuban families separated by the Florida Straits seek safer travel routes. Security officials fear that relaxed rules could be exploited.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_009",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "pan",
+      "arc_cpl_canal"
+    ],
+    "title": "The Canal Ledger",
+    "brief": "Canal operators propose a new fee schedule while rival powers court port contractors. American shippers want predictability, not another speech.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_010",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "pan",
+      "arc_cpl_canal"
+    ],
+    "title": "The Canal Guarantee",
+    "brief": "After months of fee disputes, Panama offers an independent transit audit. American shipping firms want the agreement signed before the next peak season.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_011",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "ven"
+    ],
+    "title": "The Caracas Oil Dilemma",
+    "brief": "Political upheaval in Venezuela leaves oil contracts and humanitarian supplies tangled together. American refiners want a reliable timetable.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_012",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex"
+    ],
+    "title": "The Border Sensor Budget",
+    "brief": "Border officers request better screening equipment, while nearby towns say legitimate crossings are already too slow.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_013",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "mex"
+    ],
+    "title": "The Cartel Money Trail",
+    "brief": "Investigators trace suspected trafficking proceeds through legitimate businesses. Freezing accounts quickly could also interrupt ordinary payrolls.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_014",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "can"
+    ],
+    "title": "The North American Parts List",
+    "brief": "Manufacturers warn that a tariff dispute could strand parts on both sides of the border. The cabinet wants fair terms without closing factories.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_015",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "grl"
+    ],
+    "title": "The Greenland Conversation",
+    "brief": "Arctic planners seek expanded access to northern infrastructure. Local representatives insist that any arrangement respect their own decision-making.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_016",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc"
+    ],
+    "title": "The Tariff Clock",
+    "brief": "American manufacturers request stronger protection from unfair trade practices. Retailers warn that sudden tariffs would land on household receipts.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_017",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "prc"
+    ],
+    "title": "The Clean Network Offer",
+    "brief": "Allies consider replacing sensitive network equipment, but several governments need financing before they can commit.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_018",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "eu"
+    ],
+    "title": "The Allied Defense Receipt",
+    "brief": "Alliance partners promise higher defense spending, but their parliaments demand phased budgets. American planners want capabilities, not just percentages.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_019",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "irn"
+    ],
+    "title": "The Nuclear Inspection Window",
+    "brief": "After strikes against Iranian nuclear facilities, mediators propose a verification window. Security officials want evidence before easing pressure.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_020",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "isr"
+    ],
+    "title": "The Hostage Corridor",
+    "brief": "A fragile ceasefire arrangement offers a path for hostage releases and civilian aid. Each side disputes the order of obligations.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_021",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "isr"
+    ],
+    "title": "The Embassy Security File",
+    "brief": "An embassy relocation has become a test of diplomatic resolve and local security costs. Staff ask for a plan beyond the ribbon cutting.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_022",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "are"
+    ],
+    "title": "The Abraham Trade Table",
+    "brief": "Regional partners propose practical trade projects to deepen normalization agreements. Domestic skeptics ask who benefits first.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_023",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa"
+    ],
+    "title": "The Space Watch",
+    "brief": "Military satellite operators request a resilient backup network. Civilian agencies fear being priced out of launch capacity.",
+    "choices": [
+      {
+        "label": "Verify before acting",
+        "effects": {
+          "intel": 3,
+          "budget": -2,
+          "heat": 1
+        },
+        "outcome": "Investigators get a clearer picture, though the expense is hard to conceal."
+      },
+      {
+        "label": "Publish the safeguards",
+        "effects": {
+          "legitimacy": 2,
+          "military": -2,
+          "heat": -1
+        },
+        "outcome": "The public gets a visible safeguard, and commanders must adjust their plans."
+      },
+      {
+        "label": "Negotiate a limited deal",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The treasury gains breathing room; partners object to the terms."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_024",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa"
+    ],
+    "title": "The Energy Export Bargain",
+    "brief": "A winter energy shortage abroad gives American producers leverage. Domestic consumers want guarantees that exports will not raise their bills.",
+    "choices": [
+      {
+        "label": "Protect civilian access",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ordinary households see relief, while accountants tally the subsidy."
+      },
+      {
+        "label": "Prioritize strategic readiness",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "Readiness improves, but foreign partners question the signal."
+      },
+      {
+        "label": "Build a regional compact",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2,
+          "budget": -1
+        },
+        "outcome": "A broader agreement takes shape, though the coalition must absorb the cost."
+      }
+    ]
+  },
+  {
+    "id": "CPL_DD_025",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "dom"
+    ],
+    "title": "The Hemisphere Disaster Pact",
+    "brief": "Caribbean governments propose a shared hurricane-response depot with American support. Legislators ask whether emergency readiness justifies a permanent commitment.",
+    "choices": [
+      {
+        "label": "Take the firm line",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "budget": -1
+        },
+        "outcome": "Security officials gain leverage, but allies demand a clear account of the costs."
+      },
+      {
+        "label": "Fund a narrower response",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The immediate bill is manageable; domestic partners demand their share of the savings."
+      },
+      {
+        "label": "Offer conditional talks",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "military": -1
+        },
+        "outcome": "Negotiators find a narrow opening, while defense planners warn against complacency."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_001",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "cub",
+      "internet"
+    ],
+    "title": "The Signal Off the Beach",
+    "brief": "Havana can switch off the island's internet whenever people start talking to each other. An American ship offshore could switch it back on.",
+    "choices": [
+      {
+        "label": "Beam the signal in",
+        "effects": {
+          "intel": 2,
+          "legitimacy": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "Grandmothers see their grandchildren's faces for the first time in a year. By evening, they are discussing politics."
+      },
+      {
+        "label": "Smuggle in receivers",
+        "effects": {
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "They arrive inside rice cookers. The rice cookers also work."
+      },
+      {
+        "label": "Negotiate open access",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -1,
+          "cohesion": -1
+        },
+        "outcome": "Havana agrees to a pilot programme. It pilots it very slowly."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_002",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "cub",
+      "free_elections"
+    ],
+    "title": "Ask in Kingston",
+    "brief": "Jamaicans have changed governments at the ballot box for generations, and so have Bahamians. Ninety miles from Florida, Cubans have not had a competitive election since 1959.",
+    "choices": [
+      {
+        "label": "Say it publicly",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "No threat, just the question. Nobody at the assembly can explain why the answer should depend on the island."
+      },
+      {
+        "label": "Ask the neighbours to",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1
+        },
+        "outcome": "Three Caribbean leaders put it better than you did. They have to live there."
+      },
+      {
+        "label": "Ask it in private",
+        "effects": {
+          "diplomacy": 1,
+          "intel": 1,
+          "cohesion": -2
+        },
+        "outcome": "The answer is long, courteous and does not contain a date."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_003",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "cub",
+      "can",
+      "arc_cld_havana"
+    ],
+    "title": "Declarations From the Sky",
+    "brief": "A private Canadian pilot has scattered leaflets over Havana calling for free elections, along with beef jerky. Havana says that it cannot go unpunished, and Washington had nothing to do with it.",
+    "choices": [
+      {
+        "label": "Defend the message",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "heat": 1
+        },
+        "outcome": "You did not send the plane, you say, but you have read the leaflet. You know most of it by heart."
+      },
+      {
+        "label": "Ground private flights",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 1,
+          "cohesion": -2
+        },
+        "outcome": "Nobody wants another 1996, when two civilian planes were shot down and four men died. The leaflets are passed hand to hand."
+      },
+      {
+        "label": "Warn Havana off",
+        "effects": {
+          "military": 2,
+          "heat": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Civilian aircraft are not targets. It is said once, by a man who does not raise his voice."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_004",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "cub",
+      "blockade",
+      "fuel"
+    ],
+    "title": "The Tankers That Do Not Dock",
+    "brief": "The fuel that kept Havana's leadership comfortable is no longer arriving. Neither is the fuel that kept the hospitals lit, and the pressure falls on both.",
+    "choices": [
+      {
+        "label": "Hold the blockade",
+        "effects": {
+          "military": 1,
+          "legitimacy": 1,
+          "heat": 1,
+          "diplomacy": -1
+        },
+        "outcome": "The regime has less to hand out to its friends. Its friends begin to notice."
+      },
+      {
+        "label": "Exempt the hospitals",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "military": -1
+        },
+        "outcome": "American fuel goes to the wards, with a flag on every drum. The pressure stays where it belongs."
+      },
+      {
+        "label": "Trade fuel for prisoners",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "cohesion": -2
+        },
+        "outcome": "Ninety people walk out of a gate, blinking. Every one of them has a mother at the fence."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_005",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "cub",
+      "coast_guard",
+      "refugees"
+    ],
+    "title": "Eleven on a Raft",
+    "brief": "A Coast Guard cutter has found eleven Cubans on a raft made of doors. They have been at sea for five days, and one of them is asking for a lawyer, and a sandwich.",
+    "choices": [
+      {
+        "label": "Bring them aboard",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "There is a sandwich. The youngest wants to know if the ship belongs to anybody."
+      },
+      {
+        "label": "Return them safely",
+        "effects": {
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "The law is the law, and the sea is worse. The crew are quiet on the way back."
+      },
+      {
+        "label": "Process them offshore",
+        "effects": {
+          "intel": 1,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Each tells the same story separately. It is a better intelligence report than most."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_006",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "cub",
+      "military_closer",
+      "arc_cld_havana"
+    ],
+    "title": "Ninety-Three Miles",
+    "brief": "Drones, missiles and torpedoes have been stockpiled at a Havana shipyard, ninety-three miles from Key West. The Joint Chiefs can remove them tonight, without entering Cuban airspace.",
+    "choices": [
+      {
+        "label": "Order the strike",
+        "effects": {
+          "military": 3,
+          "legitimacy": 1,
+          "heat": 2,
+          "diplomacy": -1
+        },
+        "outcome": "Four jets fire, and turn for home. Allies protest by breakfast, and the shipping lanes open on time."
+      },
+      {
+        "label": "Show the world first",
+        "effects": {
+          "diplomacy": 2,
+          "intel": -2,
+          "military": -1,
+          "heat": 1
+        },
+        "outcome": "The photographs persuade several governments. The warehouses are half empty by the time they are persuaded."
+      },
+      {
+        "label": "Give Havana a deadline",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -1,
+          "military": -2,
+          "cohesion": 1
+        },
+        "outcome": "Seventy-two hours, in writing. For seventy-one of them, nothing moves."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_007",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "cub",
+      "talks",
+      "arc_cld_havana"
+    ],
+    "title": "Phase Two Is a Table",
+    "brief": "After the hardest week in sixty years, Havana has gone quiet. The Secretary of State has a one-page offer: free the prisoners, name an election day, and the tankers come in.",
+    "choices": [
+      {
+        "label": "Send the one page",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "budget": -1
+        },
+        "outcome": "It has no adjectives. Somebody in Havana reads it twice, and asks who else has a copy."
+      },
+      {
+        "label": "Add a harder clause",
+        "effects": {
+          "military": 1,
+          "cohesion": 2,
+          "heat": 1,
+          "diplomacy": -1
+        },
+        "outcome": "The leadership must leave the country. A villa abroad is mentioned, with a view."
+      },
+      {
+        "label": "Publish it in Spanish",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1,
+          "heat": 1
+        },
+        "outcome": "It is on every phone on the island by noon. People know exactly what is being turned down on their behalf."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_008",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "cub",
+      "free_elections",
+      "endgame"
+    ],
+    "title": "A Queue Before Sunrise",
+    "brief": "Havana has agreed to a real vote, with real opponents, and the queues began in the dark. A man of eighty-one says that this is his first, and asks if there is a trick to it.",
+    "choices": [
+      {
+        "label": "Protect every booth",
+        "effects": {
+          "legitimacy": 3,
+          "military": -1,
+          "budget": -1
+        },
+        "outcome": "American ships stay over the horizon. The count takes four days, and nobody is sure who will win, which is the point."
+      },
+      {
+        "label": "Back the democrats",
+        "effects": {
+          "cohesion": 2,
+          "intel": 1,
+          "diplomacy": -2
+        },
+        "outcome": "Your favourites do well. They spend the next year proving that they are not your favourites."
+      },
+      {
+        "label": "Lift the embargo now",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 2,
+          "military": -1,
+          "cohesion": -1
+        },
+        "outcome": "Ships from Miami dock before the ink is dry. The first container is entirely paint."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_009",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 1,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "mex",
+      "border"
+    ],
+    "title": "A Border Is a Promise",
+    "brief": "The country has laws about who may enter, and for years it has mostly apologised for them. The new orders are short: enforce the laws that are on the books.",
+    "choices": [
+      {
+        "label": "Enforce them all",
+        "effects": {
+          "military": 1,
+          "budget": -2,
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Crossings fall within weeks. Agents who had stopped expecting to be backed up are backed up."
+      },
+      {
+        "label": "Target the smugglers",
+        "effects": {
+          "intel": 2,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Forty stash houses close. The families inside had each paid nine thousand dollars to be there."
+      },
+      {
+        "label": "Expand the legal gate",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1,
+          "budget": -1
+        },
+        "outcome": "The honest queue finally moves faster than the dishonest one."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_010",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "mex",
+      "cartels",
+      "fentanyl"
+    ],
+    "title": "The Empty Chair at Graduation",
+    "brief": "A high school has left one chair empty at graduation, for a boy who took a single pill. The pill was pressed by a cartel that is better armed than some armies.",
+    "choices": [
+      {
+        "label": "Treat them as terrorists",
+        "effects": {
+          "military": 2,
+          "intel": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "The money is frozen first. Men who had never feared a policeman begin to fear an accountant."
+      },
+      {
+        "label": "Press Mexico to act",
+        "effects": {
+          "diplomacy": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ten thousand of its troops move to the border. They had, it turns out, been available."
+      },
+      {
+        "label": "Work it jointly",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "budget": -2
+        },
+        "outcome": "Two countries share one list. A name comes off it on a Tuesday, without a shot."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_011",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "pan",
+      "prc",
+      "canal",
+      "arc_cld_canal"
+    ],
+    "title": "Who Is Minding the Canal?",
+    "brief": "America built the Panama Canal, and most of what passes through is bound to or from America. The ports at both ends are run by a company from Hong Kong.",
+    "choices": [
+      {
+        "label": "Raise it with Panama",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "heat": 1
+        },
+        "outcome": "Panama audits the contract, and its own high court throws it out. Beijing is displeased with a judge."
+      },
+      {
+        "label": "Bring investors",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 1
+        },
+        "outcome": "A Western group makes an offer. Peace of mind has rarely cost so much per crane."
+      },
+      {
+        "label": "Send the Navy",
+        "effects": {
+          "military": 2,
+          "diplomacy": -2,
+          "cohesion": 1
+        },
+        "outcome": "The ships pass through, and pay the toll. The point is made at eleven knots."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_012",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "pan",
+      "prc",
+      "canal",
+      "arc_cld_canal"
+    ],
+    "title": "Two Oceans, One Lock",
+    "brief": "New operators have the canal ports, and Panama's flag flies over both. It would like to know whether America is a customer, a guard or a landlord.",
+    "choices": [
+      {
+        "label": "Be the best customer",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "military": -1
+        },
+        "outcome": "Fees are settled over lunch. The ships come through first, as they always have."
+      },
+      {
+        "label": "Be the guard",
+        "effects": {
+          "military": 2,
+          "diplomacy": -1,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Panama asks for the training, and keeps the keys. Nobody else asks for the job."
+      },
+      {
+        "label": "Ask for priority",
+        "effects": {
+          "budget": 2,
+          "military": 1,
+          "diplomacy": -2
+        },
+        "outcome": "You get it, in writing. A crowd outside the ministry has also got it in writing."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_013",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "ven",
+      "military_closer",
+      "arc_cld_caracas"
+    ],
+    "title": "Before Sunrise, Caracas",
+    "brief": "The ruler in Caracas is under American indictment, and lost an election he says that he won. He is asleep in a fortress, and a team has practised on its twin.",
+    "choices": [
+      {
+        "label": "Go and get him",
+        "effects": {
+          "military": 3,
+          "legitimacy": 1,
+          "heat": 2,
+          "diplomacy": -1
+        },
+        "outcome": "By sunrise he is on a ship. In court, he is read rights that he had not extended to others."
+      },
+      {
+        "label": "Squeeze the oil",
+        "effects": {
+          "budget": 1,
+          "military": 1,
+          "diplomacy": -1,
+          "cohesion": -1
+        },
+        "outcome": "Tankers turn round at sea. The generals begin to do the sums separately."
+      },
+      {
+        "label": "Offer him an exit",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -2,
+          "cohesion": -3
+        },
+        "outcome": "There is a plane, and a quiet country. He asks for a week, and then for another."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_014",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "ven",
+      "free_elections",
+      "arc_cld_caracas"
+    ],
+    "title": "The Chair Is Not Yet Empty",
+    "brief": "The ruler of Venezuela is gone, but the people around him are still in the building. The prisons are opening, the oil is moving, and Venezuelans are asking when they vote.",
+    "choices": [
+      {
+        "label": "Name the election day",
+        "effects": {
+          "legitimacy": 3,
+          "diplomacy": -1,
+          "budget": -1
+        },
+        "outcome": "The date is painted on walls from Caracas to Maracaibo. It is harder to move a wall."
+      },
+      {
+        "label": "Rebuild the oil first",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -1,
+          "intel": 1
+        },
+        "outcome": "Production climbs, and so do wages. The posters asking about the vote are printed on better paper."
+      },
+      {
+        "label": "Keep the caretakers",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The lights stay on, and more prisoners come home. The people who jailed them hold the door."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_015",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "grl",
+      "eu",
+      "arctic"
+    ],
+    "title": "The Island on the Shortest Route",
+    "brief": "The shortest path between Russia and America passes over Greenland. Its defence has rested on a treaty from 1951, and on nobody testing it.",
+    "choices": [
+      {
+        "label": "Update the treaty",
+        "effects": {
+          "military": 2,
+          "diplomacy": 1,
+          "budget": -2
+        },
+        "outcome": "More radar, more access and the same flag. Both sides announce that they got what they came for."
+      },
+      {
+        "label": "Push for more",
+        "effects": {
+          "military": 1,
+          "cohesion": 2,
+          "diplomacy": -3
+        },
+        "outcome": "It is called outrageous, and then it is called a negotiation. The island gets its first new runway in years."
+      },
+      {
+        "label": "Ask Greenlanders",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "military": -1
+        },
+        "outcome": "They want respect, investment and a say. It is a shorter list than Copenhagen's."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_016",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "can",
+      "mex",
+      "usmca",
+      "trade"
+    ],
+    "title": "Read the Fine Print Aloud",
+    "brief": "America's trade pact with its neighbours is up for review. An autoworker from Ohio has been invited to read out the clause that moved his plant.",
+    "choices": [
+      {
+        "label": "Reopen the clause",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -2,
+          "legitimacy": 2
+        },
+        "outcome": "He keeps the pen. The next plant is announced forty miles from his house."
+      },
+      {
+        "label": "Keep it, enforce it",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Parts that had been from nowhere in particular are suddenly from somewhere."
+      },
+      {
+        "label": "Extend the pact",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "The three flags are photographed together. Business can plan, and Ohio can read."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_017",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "prc",
+      "tariffs",
+      "trade"
+    ],
+    "title": "The Price of the Cheapest Thing",
+    "brief": "For thirty years, China sold America the cheapest version of everything, and factories closed to make room for it. The tariff is the first bill to go the other way.",
+    "choices": [
+      {
+        "label": "Raise the tariff",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Beijing retaliates, and then telephones. It had not done those in that order before."
+      },
+      {
+        "label": "Trade for a deal",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "cohesion": -1
+        },
+        "outcome": "Soybeans move, magnets move and both sides call it a truce. Farmers call it a Thursday."
+      },
+      {
+        "label": "Back our own makers",
+        "effects": {
+          "military": 1,
+          "cohesion": 2,
+          "budget": -3
+        },
+        "outcome": "A shuttered plant takes down its chain. The man who takes it down had put it up."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_018",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "eu",
+      "nato",
+      "burden_sharing"
+    ],
+    "title": "Five Percent, Out Loud",
+    "brief": "For decades, American presidents asked NATO's allies to pay more, politely. This one has asked impolitely, and they have agreed to five percent by 2035.",
+    "choices": [
+      {
+        "label": "Hold them to it",
+        "effects": {
+          "military": 2,
+          "budget": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Tanks are ordered in nine languages. A general in Warsaw, who never needed asking, permits himself a smile."
+      },
+      {
+        "label": "Thank them warmly",
+        "effects": {
+          "diplomacy": 2,
+          "military": 1,
+          "budget": -1
+        },
+        "outcome": "A stronger Europe turns out to be a better friend. It also returns calls faster."
+      },
+      {
+        "label": "Bring some troops home",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Military towns in Kansas hang out the bunting. Those in Bavaria do the arithmetic."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_019",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "irn",
+      "nuclear",
+      "military_closer"
+    ],
+    "title": "What Is Under the Mountain",
+    "brief": "Iran has buried its enrichment halls beneath a mountain, because it did not wish to be asked about them. Only one air force can reach that deep.",
+    "choices": [
+      {
+        "label": "Send the bombers",
+        "effects": {
+          "military": 3,
+          "heat": 2,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "They fly for thirty-seven hours, unseen. Analysts argue over how far back it set the programme, but not over the reach."
+      },
+      {
+        "label": "Let Israel lead",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 1,
+          "heat": 1,
+          "military": -1
+        },
+        "outcome": "It hits what it can reach. The mountain is not among those things."
+      },
+      {
+        "label": "One last offer",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "military": -2
+        },
+        "outcome": "The talks are cordial, and the centrifuges are punctual."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_020",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "isr",
+      "middle_east",
+      "abraham_accords"
+    ],
+    "title": "The Flight That Had No Route",
+    "brief": "There had never been a commercial passenger flight from Tel Aviv to Abu Dhabi. The experts said that peace had to go through one door, and somebody has tried the window.",
+    "choices": [
+      {
+        "label": "Add more nations",
+        "effects": {
+          "diplomacy": 3,
+          "budget": -1,
+          "military": -1
+        },
+        "outcome": "A fourth joins, and a fifth asks what the others are getting. The answer is mostly tourists."
+      },
+      {
+        "label": "Sell them jets",
+        "effects": {
+          "budget": 2,
+          "military": 1,
+          "diplomacy": -1,
+          "heat": 1
+        },
+        "outcome": "The peace is signed, and so is the order form. Old enemies now share a maintenance schedule."
+      },
+      {
+        "label": "Include Palestinians",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": 1,
+          "cohesion": -2
+        },
+        "outcome": "It is slower, and there are more chairs. An old man says that he has been waiting for the chair."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_021",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "isr",
+      "embassy",
+      "jerusalem"
+    ],
+    "title": "The Address on the Letterhead",
+    "brief": "Congress voted in 1995 to move the embassy to Jerusalem, and every president since has signed a paper putting it off. The paper is on your desk again.",
+    "choices": [
+      {
+        "label": "Move the embassy",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 2,
+          "diplomacy": -2,
+          "heat": 1
+        },
+        "outcome": "A promise that several presidents made is kept by one. There are protests, and there is a new brass plaque."
+      },
+      {
+        "label": "Sign it once more",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -1,
+          "legitimacy": -2
+        },
+        "outcome": "The paper goes in a drawer with the others. The drawer is getting hard to close."
+      },
+      {
+        "label": "Pair it with peace",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "There is an offer for both peoples in the same speech. Each hears its own half."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_022",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "isr",
+      "gaza",
+      "ceasefire",
+      "hostages"
+    ],
+    "title": "The Ones Who Came Home",
+    "brief": "After two years of war, there is a deal: the guns stop, the hostages come home, and aid goes in. Everybody has a reason to sign tomorrow instead.",
+    "choices": [
+      {
+        "label": "Make them sign tonight",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -2,
+          "cohesion": -1,
+          "military": -1
+        },
+        "outcome": "A mother runs across a car park. On the other side, a father starts to dig out his front door."
+      },
+      {
+        "label": "Post a guarantee",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -3,
+          "legitimacy": 2
+        },
+        "outcome": "American officers watch the line, without crossing it. It is broken often, and holds anyway."
+      },
+      {
+        "label": "Demand disarmament first",
+        "effects": {
+          "military": 2,
+          "cohesion": 1,
+          "heat": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is the right demand. The families in the square ask how long the right demand will take."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_023",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "energy",
+      "oil",
+      "gas"
+    ],
+    "title": "The Power Under Our Feet",
+    "brief": "America sits on more energy than it can use, and has spent years buying some of it from people who dislike it. Allies in Europe have asked if there is any spare.",
+    "choices": [
+      {
+        "label": "Drill, and sell it",
+        "effects": {
+          "budget": 3,
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Gas crosses the Atlantic, and a cartel holds an unscheduled meeting."
+      },
+      {
+        "label": "Fill the reserve",
+        "effects": {
+          "military": 1,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "The caverns under Louisiana gurgle. Nobody thanks a reserve until the day they do."
+      },
+      {
+        "label": "Give allies first call",
+        "effects": {
+          "diplomacy": 2,
+          "budget": 1,
+          "cohesion": -1
+        },
+        "outcome": "A Baltic minister turns off a Russian valve himself. He has asked to keep the handle."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_024",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "donroe",
+      "usa",
+      "modern",
+      "space_force",
+      "satellites"
+    ],
+    "title": "The Branch They Laughed At",
+    "brief": "There were jokes when America founded the Space Force. Then a rival's satellite moved alongside one of ours, and stayed, and the jokes stopped.",
+    "choices": [
+      {
+        "label": "Fund it properly",
+        "effects": {
+          "military": 2,
+          "intel": 2,
+          "budget": -3
+        },
+        "outcome": "The rival drifts away, as if it had only been admiring the view."
+      },
+      {
+        "label": "Shield the satellites",
+        "effects": {
+          "intel": 1,
+          "budget": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Ambulances, tractors and cash machines go on working. That was always the mission."
+      },
+      {
+        "label": "Propose rules",
+        "effects": {
+          "diplomacy": 2,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "There is now a polite distance in orbit. Someone will have to measure it."
+      }
+    ]
+  },
+  {
+    "id": "CLD_DD_025",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "donroe",
+      "usa",
+      "openworld",
+      "prc",
+      "rus",
+      "tripolar",
+      "endgame"
+    ],
+    "title": "Three Chairs",
+    "brief": "The world has three great powers, and for once they are in one room. Beijing and Moscow each expect America to defend everything, everywhere, and so to be tired.",
+    "choices": [
+      {
+        "label": "Say what is ours",
+        "effects": {
+          "military": 2,
+          "diplomacy": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "This hemisphere is not on the table, you say. It is a relief to everyone to hear where the table ends."
+      },
+      {
+        "label": "Split the other two",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 1,
+          "heat": -1,
+          "cohesion": -2
+        },
+        "outcome": "Moscow is offered a different friend. Beijing asks what was said in the corridor."
+      },
+      {
+        "label": "Offer a grand bargain",
+        "effects": {
+          "diplomacy": 3,
+          "heat": -3,
+          "military": -2,
+          "cohesion": -2
+        },
+        "outcome": "Fewer missiles, open sea lanes and a telephone that is answered. Smaller nations read every line of it for their names."
+      }
+    ]
+  }
+]

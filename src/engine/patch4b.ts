@@ -10,6 +10,7 @@ import {
 } from "./matchLength.ts";
 import { scriptedCrisisCampaign } from "./muzeTrack.ts";
 import { pickPatch4DCrisis } from "./patch4d.ts";
+import { pickPatch5Crisis } from "./patch5.ts";
 
 export const CUBA_CHAIN_IDS = [
   "EXT_560", "EXT_561", "EXT_562", "EXT_563", "EXT_564", "EXT_565", "EXT_566", "EXT_567",
@@ -432,6 +433,11 @@ export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard
     delayDueThumbs(state, shownTurn);
     return mirror;
   }
+  const reply = pickPatch5Crisis(state, shownTurn, "reply");
+  if (reply) {
+    delayDueThumbs(state, shownTurn);
+    return reply;
+  }
   const wildcard = maybeWildcard(state, shownTurn);
   if (wildcard) {
     delayDueThumbs(state, shownTurn);
@@ -441,6 +447,11 @@ export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard
   if (terms) {
     delayDueThumbs(state, shownTurn);
     return terms;
+  }
+  const patch5 = pickPatch5Crisis(state, shownTurn, "rare");
+  if (patch5) {
+    delayDueThumbs(state, shownTurn);
+    return patch5;
   }
   return null;
 }

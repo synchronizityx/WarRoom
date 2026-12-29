@@ -53,6 +53,7 @@ export * from "./muzeTrack.ts";
 export * from "./patch4b.ts";
 export * from "./patch4d.ts";
 export * from "./patch4e.ts";
+export * from "./patch5.ts";
 export * from "./content/pickEvent.ts";
 export * from "./southernHarvest.ts";
 export * from "./longNegotiation.ts";

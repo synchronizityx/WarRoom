@@ -170,7 +170,7 @@ describe("WarRoom engine", () => {
   });
 
   it("keeps unnamed undercurrents out of public text and can erase debt", { timeout: 60000 }, () => {
-    const banned = /poseidon|the firm|secret society|shadow government/i;
+    const banned = /\bposeidon\b|\bthe firm\b(?!\s+line)|secret society|shadow government/i;
     let sawDebt = false;
     let sawEchoA = false;
     let sawEchoB = false;

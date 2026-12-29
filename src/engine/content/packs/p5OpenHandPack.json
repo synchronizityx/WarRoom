@@ -1,0 +1,1150 @@
+[
+  {
+    "id": "MUZ_OH_001",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "usa",
+      "eu",
+      "nato",
+      "collective_defence"
+    ],
+    "title": "The Clause Used Once",
+    "brief": "NATO's Article 5 has been invoked only once, after the September 11 attacks on the United States. An allied radar crew now asks what your promise means.",
+    "choices": [
+      {
+        "label": "Reaffirm the pledge",
+        "effects": {
+          "diplomacy": 2,
+          "military": 1,
+          "budget": -1
+        },
+        "outcome": "Allied jets rotate through your skies. The radar crew keeps the coffee warm and the logbook open."
+      },
+      {
+        "label": "Ask for consultations",
+        "effects": {
+          "diplomacy": 1,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Ministers talk before anyone scrambles. The radar crew watches an empty screen and waits."
+      },
+      {
+        "label": "Send a liaison team",
+        "effects": {
+          "intel": 2,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "Your officers learn their procedures by heart. Their mess hall learns your names."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_002",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "usa",
+      "reconstruction",
+      "trade"
+    ],
+    "title": "Crates With Return Addresses",
+    "brief": "The Marshall Plan sent American aid to rebuild Western Europe after the Second World War. A port mayor wants a modern version for her battered harbour.",
+    "choices": [
+      {
+        "label": "Fund the harbour works",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 2,
+          "legitimacy": 1
+        },
+        "outcome": "Cranes rise over the quay again. Her dockworkers paint your flag beside theirs."
+      },
+      {
+        "label": "Offer loans, not grants",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "The money arrives with repayment dates. The mayor signs, then reads the small print twice."
+      },
+      {
+        "label": "Send engineers first",
+        "effects": {
+          "intel": 1,
+          "heat": -1,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Surveyors map every broken piling. The harbour waits one more winter for concrete."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_003",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "rus",
+      "nato",
+      "enlargement"
+    ],
+    "title": "Two Flags, New Poles",
+    "brief": "Finland joined NATO in 2023 and Sweden in 2024, after Russia invaded Ukraine. Their officers now need places in your joint headquarters.",
+    "choices": [
+      {
+        "label": "Make room at headquarters",
+        "effects": {
+          "diplomacy": 2,
+          "military": 1,
+          "budget": -1
+        },
+        "outcome": "New nameplates appear on office doors. The map room gains two very calm voices."
+      },
+      {
+        "label": "Start with exercises only",
+        "effects": {
+          "military": 1,
+          "heat": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Ships practise together in cold water. The headquarters chairs stay empty a while longer."
+      },
+      {
+        "label": "Fund Arctic facilities",
+        "effects": {
+          "budget": -2,
+          "military": 2,
+          "cohesion": -1
+        },
+        "outcome": "Runways lengthen under northern lights. Taxpayers at home ask about the heating bill."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_004",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "jpn",
+      "usa",
+      "treaty",
+      "pacific"
+    ],
+    "title": "Harbour Lights in Yokosuka",
+    "brief": "A treaty has bound the United States and Japan to defend each other since 1960. A harbourmaster asks for help dredging the channel your ships share.",
+    "choices": [
+      {
+        "label": "Split the dredging bill",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2,
+          "military": 1
+        },
+        "outcome": "The channel deepens for both navies. Fishing boats slip past at dawn, unbothered."
+      },
+      {
+        "label": "Lend survey equipment",
+        "effects": {
+          "intel": 1,
+          "budget": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Their charts improve within a month. The harbourmaster still wants the dredger."
+      },
+      {
+        "label": "Schedule joint patrols",
+        "effects": {
+          "military": 1,
+          "heat": -1,
+          "cohesion": -1
+        },
+        "outcome": "Two flags cross the bay together. Shore leave fills the noodle shops by six."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_005",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "uk",
+      "usa",
+      "aus",
+      "submarines",
+      "shipyards"
+    ],
+    "title": "Apprentices and Pressure Hulls",
+    "brief": "Australia, Britain and the United States agreed to build nuclear-powered submarines together under AUKUS. Shipyard towns now need welders before they need speeches.",
+    "choices": [
+      {
+        "label": "Fund welder apprenticeships",
+        "effects": {
+          "budget": -2,
+          "military": 2,
+          "cohesion": 1
+        },
+        "outcome": "Teenagers learn to weld pressure hulls. Their grandparents bring sandwiches and old photographs."
+      },
+      {
+        "label": "Share design teams",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "Engineers argue happily over drawings. Three accents fill one very secure room."
+      },
+      {
+        "label": "Slow the programme down",
+        "effects": {
+          "budget": 2,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "Money stays in the treasury longer. The shipyard gate stays quiet at shift change."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_006",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "ukr",
+      "eu",
+      "usa",
+      "air_defence",
+      "answers_donroe",
+      "strike"
+    ],
+    "title": "Winter Over the Power Grid",
+    "brief": "Allied governments coordinate air-defence aid to Ukraine through regular contact-group meetings. A grid operator requests interceptors before the next cold snap.",
+    "choices": [
+      {
+        "label": "Send interceptors together",
+        "effects": {
+          "military": 2,
+          "diplomacy": 2,
+          "budget": -2
+        },
+        "outcome": "Batteries from several allies guard one sky. Apartment windows stay lit through the night."
+      },
+      {
+        "label": "Fund Ukrainian production",
+        "effects": {
+          "budget": -1,
+          "intel": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Local workshops build more of their own kit. Engineers sleep beside their benches."
+      },
+      {
+        "label": "Offer repair crews only",
+        "effects": {
+          "heat": -1,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Transformers hum back to life quickly. The operator keeps one eye on the radar."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_007",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "can",
+      "usa",
+      "norad",
+      "arctic",
+      "answers_donroe",
+      "defense_spending"
+    ],
+    "title": "Two Chairs, One Screen",
+    "brief": "Canada and the United States run NORAD together, watching North American skies from one binational command. A northern radar station needs new power lines.",
+    "choices": [
+      {
+        "label": "Split the upgrade costs",
+        "effects": {
+          "budget": -1,
+          "military": 2,
+          "diplomacy": 1
+        },
+        "outcome": "Canadian and American technicians share one mess tent. The screen never blinks."
+      },
+      {
+        "label": "Ask Canada to lead",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "military": -1
+        },
+        "outcome": "Ottawa writes the plan and the cheque. Your officers take notes, slightly sheepish."
+      },
+      {
+        "label": "Add weather sensors",
+        "effects": {
+          "intel": 1,
+          "heat": -1,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Pilots and hunters get better forecasts. The radar crew gets a second job."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_008",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "ind",
+      "jpn",
+      "usa",
+      "aus",
+      "quad",
+      "maritime"
+    ],
+    "title": "Four Charts, One Ocean",
+    "brief": "Australia, India, Japan and the United States cooperate as the Quad across the Indo-Pacific. A coastguard captain wants shared charts of illegal fishing fleets.",
+    "choices": [
+      {
+        "label": "Share maritime surveillance",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "Four flags watch the same dark water. Fishing villages report lights that finally get answered."
+      },
+      {
+        "label": "Host a joint exercise",
+        "effects": {
+          "military": 1,
+          "cohesion": 1,
+          "heat": 1
+        },
+        "outcome": "Ships turn together in formation. A rival navy watches from a respectful distance."
+      },
+      {
+        "label": "Fund patrol-boat repairs",
+        "effects": {
+          "budget": -1,
+          "legitimacy": 1,
+          "heat": -1
+        },
+        "outcome": "Her boats return to sea within weeks. The harbour café extends her tab again."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_009",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "phl",
+      "usa",
+      "prc",
+      "treaty",
+      "coastguard"
+    ],
+    "title": "The Shoal at Breakfast",
+    "brief": "The Philippines and the United States signed a mutual defence treaty in 1951. A coastguard crew faces water cannon while delivering supplies to a shoal.",
+    "choices": [
+      {
+        "label": "Sail alongside them",
+        "effects": {
+          "military": 1,
+          "diplomacy": 2,
+          "heat": 1
+        },
+        "outcome": "Two hulls cross the swell together. The supply crates arrive dry this time."
+      },
+      {
+        "label": "Publish the camera footage",
+        "effects": {
+          "intel": 1,
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "The world watches the water cannon arc. Diplomats reach for their phones."
+      },
+      {
+        "label": "Fund a bigger coastguard",
+        "effects": {
+          "budget": -2,
+          "military": 1,
+          "heat": -1
+        },
+        "outcome": "New cutters slide down local slipways. The crew paints names on fresh hulls."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_010",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "uk",
+      "can",
+      "usa",
+      "intelligence"
+    ],
+    "title": "Five Desks, One Warning",
+    "brief": "Five allied countries share intelligence through the Five Eyes partnership. An analyst spots a cyberattack pattern heading for allied hospitals.",
+    "choices": [
+      {
+        "label": "Share the warning fast",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "Hospital IT teams patch systems overnight. Morning clinics open as if nothing happened."
+      },
+      {
+        "label": "Verify before alerting",
+        "effects": {
+          "intel": 1,
+          "diplomacy": -1,
+          "legitimacy": 1
+        },
+        "outcome": "The warning arrives checked and late. Two hospitals spend a weekend on paper forms."
+      },
+      {
+        "label": "Build joint cyber team",
+        "effects": {
+          "budget": -1,
+          "military": 1,
+          "cohesion": 1
+        },
+        "outcome": "Analysts from five countries share one room. The kettle becomes a diplomatic incident."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_011",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "uk",
+      "usa",
+      "airlift",
+      "answers_donroe",
+      "blockade"
+    ],
+    "title": "Bread Over a Blockade",
+    "brief": "Allied aircrews supplied West Berlin by air when its land routes were blockaded. A besieged port city now asks whether that trick still works.",
+    "choices": [
+      {
+        "label": "Organise a joint airlift",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "outcome": "Transport planes queue over the harbour. Bakers light their ovens before dawn."
+      },
+      {
+        "label": "Escort ships instead",
+        "effects": {
+          "military": 2,
+          "heat": 2,
+          "diplomacy": -1
+        },
+        "outcome": "Convoys nose through grey water. Every captain keeps a hand near the radio."
+      },
+      {
+        "label": "Negotiate a supply corridor",
+        "effects": {
+          "heat": -2,
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Trucks roll under inspectors' eyes. The queue at the bakery shortens slowly."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_012",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "kor",
+      "usa",
+      "treaty",
+      "deterrence"
+    ],
+    "title": "The Night Bus North",
+    "brief": "South Korea and the United States signed a mutual defence treaty in 1953. Border-town mayors want better shelters and calmer loudspeakers.",
+    "choices": [
+      {
+        "label": "Fund shelters together",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Schoolchildren practise drills, then lunch. The shelters double as community halls."
+      },
+      {
+        "label": "Run joint air patrols",
+        "effects": {
+          "military": 1,
+          "heat": 1,
+          "cohesion": 1
+        },
+        "outcome": "Jets trace the coastline in pairs. Fishermen wave without looking up."
+      },
+      {
+        "label": "Open a hotline exercise",
+        "effects": {
+          "heat": -1,
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Officers practise answering telephones calmly. The loudspeakers stay silent another week."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_013",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "mutual_defence",
+      "solidarity"
+    ],
+    "title": "The Clause in Brussels",
+    "brief": "European Union treaties oblige member states to aid a member suffering armed aggression. A small capital asks what help would actually arrive.",
+    "choices": [
+      {
+        "label": "Promise specific units",
+        "effects": {
+          "diplomacy": 2,
+          "military": 1,
+          "budget": -1
+        },
+        "outcome": "Named battalions appear on her briefing slide. She sleeps better that night."
+      },
+      {
+        "label": "Offer medics and engineers",
+        "effects": {
+          "legitimacy": 1,
+          "military": -1,
+          "budget": -1
+        },
+        "outcome": "Field hospitals pack their crates early. Her generals ask for heavier answers."
+      },
+      {
+        "label": "Hold a solidarity summit",
+        "effects": {
+          "cohesion": 1,
+          "heat": -1,
+          "budget": -1
+        },
+        "outcome": "Flags fill one long table. The communiqué runs longer than the lunch."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_014",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 6,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "can",
+      "usa",
+      "nato",
+      "answers_donroe",
+      "defense_spending"
+    ],
+    "title": "Counting Boots, Not Speeches",
+    "brief": "NATO reports that 22 allies met its 2 percent defence-spending guideline in 2024. A finance minister proposes joint buying instead of louder demands.",
+    "choices": [
+      {
+        "label": "Buy ammunition jointly",
+        "effects": {
+          "budget": 1,
+          "military": 2,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Shells cost less bought together. Factory towns hire a second shift."
+      },
+      {
+        "label": "Publish a fair-share table",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Every ally sees its own number. Two ministers call before breakfast."
+      },
+      {
+        "label": "Fund allied readiness gaps",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 2,
+          "heat": -1
+        },
+        "outcome": "Airfields and railheads get repaired. Convoys stop waiting at broken bridges."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_015",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "jpn",
+      "usa",
+      "disaster_relief"
+    ],
+    "title": "Friend, in Another Language",
+    "brief": "American forces helped Japan after the 2011 earthquake and tsunami in Operation Tomodachi, meaning friend. A coastal mayor requests a standing relief pact.",
+    "choices": [
+      {
+        "label": "Sign a relief pact",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Warehouses stock blankets before storm season. The mayor keeps the key herself."
+      },
+      {
+        "label": "Pre-position supplies",
+        "effects": {
+          "budget": -1,
+          "military": 1,
+          "heat": -1
+        },
+        "outcome": "Crates wait in a dry hangar. Schoolchildren tour the forklifts on Fridays."
+      },
+      {
+        "label": "Train local responders",
+        "effects": {
+          "intel": 1,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Firefighters learn each other's radios. The next drill ends with shared rice balls."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_016",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "can",
+      "eu",
+      "usa",
+      "trade",
+      "answers_donroe",
+      "tariffs"
+    ],
+    "title": "Tariffs at the Border Café",
+    "brief": "A truck driver hauls machine parts between allied factories every week. New tariffs would tax the same parts each time they cross.",
+    "choices": [
+      {
+        "label": "Exempt allied supply chains",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "The parts cross without new paperwork. Her coffee stays warm at the border."
+      },
+      {
+        "label": "Negotiate a joint tariff",
+        "effects": {
+          "diplomacy": 1,
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Allies aim their tariffs outward together. Importers hire lawyers and translators."
+      },
+      {
+        "label": "Compensate border factories",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Plants keep their shifts through winter. The café keeps its regulars."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_017",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "usa",
+      "interpreters",
+      "visas",
+      "answers_donroe",
+      "deportation"
+    ],
+    "title": "The Interpreters' Waiting Room",
+    "brief": "Interpreters who served beside your troops wait for visa decisions with their families. A sergeant vouches for the translator who carried his radio.",
+    "choices": [
+      {
+        "label": "Fast-track allied visas",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "Families board planes with one suitcase each. The sergeant meets them holding a paper sign."
+      },
+      {
+        "label": "Add security screening staff",
+        "effects": {
+          "budget": -1,
+          "heat": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Files move faster without shortcuts. The waiting room finally empties its chairs."
+      },
+      {
+        "label": "Offer temporary safe housing",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Children start school while papers crawl. Their father translates for the neighbours."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_018",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 7,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "usa",
+      "reserves",
+      "answers_donroe",
+      "energy"
+    ],
+    "title": "Gas Through Friendly Pipes",
+    "brief": "An allied energy minister wants shared reserves before winter, not a bidding war. Her storage caverns sit half full and her voters know it.",
+    "choices": [
+      {
+        "label": "Pool emergency reserves",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Gas flows toward whichever town freezes first. Ministers stop bidding against friends."
+      },
+      {
+        "label": "Build interconnectors together",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "heat": -1
+        },
+        "outcome": "Pipes and cables stitch two grids together. Engineers celebrate with terrible coffee."
+      },
+      {
+        "label": "Sell at market price",
+        "effects": {
+          "budget": 2,
+          "diplomacy": -2,
+          "cohesion": -1
+        },
+        "outcome": "The treasury profits from a cold snap. Her voters remember the invoice."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_019",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "usa",
+      "eu",
+      "uk",
+      "consultation",
+      "answers_donroe",
+      "strike"
+    ],
+    "title": "Before the Jets Launch",
+    "brief": "A strike is ready, but allied bases and airspace would carry the risk. An allied air commander asks to see the target list first.",
+    "choices": [
+      {
+        "label": "Consult allies first",
+        "effects": {
+          "diplomacy": 2,
+          "intel": 1,
+          "heat": -1,
+          "military": -1
+        },
+        "outcome": "The target list gets shorter and smarter. Allied jets join the escort."
+      },
+      {
+        "label": "Strike alone, explain later",
+        "effects": {
+          "military": 2,
+          "heat": 2,
+          "diplomacy": -2
+        },
+        "outcome": "The mission succeeds by dawn. Allied parliaments debate your phone manners."
+      },
+      {
+        "label": "Delay, plan jointly",
+        "effects": {
+          "heat": -2,
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "Planners fill a whiteboard together. The target moves, but so does the coalition."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_020",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 2,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "usa",
+      "eu",
+      "bases",
+      "host_towns"
+    ],
+    "title": "The Mayor and the Airbase",
+    "brief": "A base-town mayor likes the payroll and dislikes the night flights. She brings a list, a pie, and two decades of patience.",
+    "choices": [
+      {
+        "label": "Fund soundproofing locally",
+        "effects": {
+          "budget": -1,
+          "cohesion": 2,
+          "diplomacy": 1
+        },
+        "outcome": "Bedroom windows stop rattling at midnight. The mayor brings a second pie."
+      },
+      {
+        "label": "Move training offshore",
+        "effects": {
+          "military": -1,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Pilots log longer transits to train. The town sleeps through the night."
+      },
+      {
+        "label": "Hire local apprentices",
+        "effects": {
+          "cohesion": 1,
+          "budget": 1,
+          "intel": -1
+        },
+        "outcome": "Teenagers learn aircraft maintenance nearby. The base gains neighbours, not just landlords."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_021",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 4,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "uk",
+      "eu",
+      "can",
+      "exercises",
+      "interoperability"
+    ],
+    "title": "Radios That Finally Match",
+    "brief": "Allied units on exercise keep borrowing each other's radios and chargers. A signals sergeant proposes one shared standard before the next deployment.",
+    "choices": [
+      {
+        "label": "Adopt a shared standard",
+        "effects": {
+          "intel": 2,
+          "military": 1,
+          "budget": -1
+        },
+        "outcome": "Every headset clicks onto one net. The sergeant retires her box of adapters."
+      },
+      {
+        "label": "Buy translation software",
+        "effects": {
+          "budget": -1,
+          "intel": 1,
+          "cohesion": 1
+        },
+        "outcome": "Orders arrive in three languages at once. Someone's accent still defeats the machine."
+      },
+      {
+        "label": "Keep national systems",
+        "effects": {
+          "budget": 1,
+          "military": -1,
+          "diplomacy": -1
+        },
+        "outcome": "Treasuries save money this year. Exercises keep pausing for borrowed chargers."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_022",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "ind",
+      "peacekeeping",
+      "medics"
+    ],
+    "title": "Medics From a Small Ally",
+    "brief": "A small ally cannot send a brigade, but its field hospital is excellent. Its health minister offers medics if you provide the airlift.",
+    "choices": [
+      {
+        "label": "Fly them in",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": 1
+        },
+        "outcome": "Their hospital tents rise beside yours. Wounded soldiers wake to two flags."
+      },
+      {
+        "label": "Ask for infantry instead",
+        "effects": {
+          "military": 1,
+          "diplomacy": -1,
+          "cohesion": -1
+        },
+        "outcome": "Their parliament debates for a month. The hospital offer quietly expires."
+      },
+      {
+        "label": "Fund their hospital expansion",
+        "effects": {
+          "budget": -1,
+          "legitimacy": 1,
+          "heat": -1
+        },
+        "outcome": "More surgical teams train at home. Their flag appears wherever floods do."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_023",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "eu",
+      "usa",
+      "cyber",
+      "small_allies"
+    ],
+    "title": "A Small Ally, Hacked",
+    "brief": "Hackers have frozen a small ally's railway signals and hospital bookings. Its cyber chief requests help before rumours outrun the facts.",
+    "choices": [
+      {
+        "label": "Send joint cyber team",
+        "effects": {
+          "intel": 2,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "Trains move again by the weekend. Her team keeps the playbook you wrote together."
+      },
+      {
+        "label": "Share threat intelligence",
+        "effects": {
+          "intel": 1,
+          "heat": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Warnings arrive without helpers attached. Her analysts work three straight nights."
+      },
+      {
+        "label": "Fund their cyber academy",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Students graduate into government jobs. The hackers find the doors locked."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_024",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 4,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "can",
+      "eu",
+      "arctic",
+      "rescue"
+    ],
+    "title": "Rescue at the Ice Edge",
+    "brief": "A fishing crew is stranded as Arctic ice closes around their boat. Allied rescue aircraft from three countries can reach them first.",
+    "choices": [
+      {
+        "label": "Launch a joint rescue",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Helicopters from two flags share one winch cable. The crew eats soup aboard a foreign ship."
+      },
+      {
+        "label": "Let nearest ally lead",
+        "effects": {
+          "budget": 1,
+          "diplomacy": 1,
+          "military": -1
+        },
+        "outcome": "Their aircraft arrive first and alone. Your crews monitor from a warm room."
+      },
+      {
+        "label": "Build shared rescue base",
+        "effects": {
+          "budget": -2,
+          "heat": -1,
+          "legitimacy": 1
+        },
+        "outcome": "A hangar rises beside the harbour. Winter drills end with everyone's gloves drying together."
+      }
+    ]
+  },
+  {
+    "id": "MUZ_OH_025",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 9,
+    "tags": [
+      "open_hand",
+      "muze_track",
+      "usa",
+      "eu",
+      "jpn",
+      "uk",
+      "summit",
+      "compact"
+    ],
+    "title": "The Compact on One Page",
+    "brief": "Allied leaders can sign a compact on defence, trade and disaster relief. A translator notes the draft fits one page, if nobody adds footnotes.",
+    "choices": [
+      {
+        "label": "Sign the compact",
+        "effects": {
+          "diplomacy": 3,
+          "legitimacy": 1,
+          "budget": -2
+        },
+        "outcome": "Pens move down one long table. The translator finally sits down."
+      },
+      {
+        "label": "Sign defence clauses only",
+        "effects": {
+          "military": 2,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Generals leave satisfied and early. Trade ministers keep their draft in a drawer."
+      },
+      {
+        "label": "Delay for wider membership",
+        "effects": {
+          "heat": -1,
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "More chairs join the table next spring. The one page becomes three."
+      }
+    ]
+  }
+]

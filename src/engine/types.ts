@@ -298,6 +298,18 @@ export interface MatchState {
     thumbs?: { pair: string; twinId: string; dueTurn: number; openedTurn?: number }[];
     thumbsClosed?: string[];
   };
+  patch5?: {
+    enableDonroeDoctrine?: boolean;
+    enableCounterweight?: boolean;
+    enableOpenHand?: boolean;
+    donroeShown?: number;
+    counterShown?: number;
+    openHandShown?: number;
+    exclusive?: string[];
+    arcsSeen?: string[];
+    replyDue?: number;
+    lastDonroeTurn?: number;
+  };
   patch4e?: {
     climateFinaleEnabled?: boolean;
     forceFinale?: boolean;

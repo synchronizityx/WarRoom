@@ -21,6 +21,9 @@ import claudeMidtermsPack from "./claudeMidtermsPack.json";
 import copilot4dPack from "./copilot4dPack.json";
 import climateFinalePack from "./climateFinalePack.json";
 import p5UniversalPack from "./p5UniversalPack.json";
+import p5DonroePack from "./p5DonroePack.json";
+import p5CounterweightPack from "./p5CounterweightPack.json";
+import p5OpenHandPack from "./p5OpenHandPack.json";
 import tickerBlurbs from "./tickerBlurbs.json";
 
 function asPack(id: string, events: PackEvent[], eras: string[] = ["modern", "openworld"]): ContentPack {
@@ -52,6 +55,9 @@ export const PACKS: readonly ContentPack[] = [
   asPack("copilot4dPack", copilot4dPack as unknown as PackEvent[], ["modern", "openworld"]),
   asPack("climateFinalePack", climateFinalePack as unknown as PackEvent[], ["modern", "openworld"]),
   asPack("p5UniversalPack", p5UniversalPack as unknown as PackEvent[], ["modern", "openworld", "coldwar", "ww2", "revwar"]),
+  asPack("p5DonroePack", p5DonroePack as unknown as PackEvent[], ["modern", "openworld"]),
+  asPack("p5CounterweightPack", p5CounterweightPack as unknown as PackEvent[], ["modern", "openworld"]),
+  asPack("p5OpenHandPack", p5OpenHandPack as unknown as PackEvent[], ["modern", "openworld"]),
 ];
 
 export const TICKER_BLURBS: readonly TickerBlurb[] = [
