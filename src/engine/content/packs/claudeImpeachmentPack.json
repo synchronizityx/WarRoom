@@ -1,0 +1,4054 @@
+[
+  {
+    "id": "EXT_654",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "A Word in the Corridor",
+    "brief": "A lawmaker has used the word 'impeach' in a corridor. He was talking about fruit. Nobody believes him.",
+    "choices": [
+      {
+        "label": "Laugh about it",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "It is a good joke. It is repeated more often than you would like."
+      },
+      {
+        "label": "Send him peaches",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "He eats them publicly, one at a time."
+      },
+      {
+        "label": "Ask who's counting",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Nobody was counting. They are now."
+      }
+    ]
+  },
+  {
+    "id": "EXT_655",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Petition Has a Table",
+    "brief": "Somebody has set up a table outside the legislature, with a petition for your removal. There is also lemonade.",
+    "choices": [
+      {
+        "label": "Sign it yourself",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "The photograph is excellent. The lemonade was sour."
+      },
+      {
+        "label": "Move the table",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "There are now four tables."
+      },
+      {
+        "label": "Buy the lemonade",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 1
+        },
+        "outcome": "You leave a generous tip. It funds more pens."
+      }
+    ]
+  },
+  {
+    "id": "EXT_656",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "A Song About You",
+    "brief": "There is a song about your record. It is rude, catchy and unusually well researched. Your own guards are humming it.",
+    "choices": [
+      {
+        "label": "Ban the song",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "It becomes the national anthem of people who dislike you."
+      },
+      {
+        "label": "Learn the chorus",
+        "effects": {
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "You sing it at a dinner. Two critics laugh by accident."
+      },
+      {
+        "label": "Hire the songwriter",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "His next work is about trade, and very dull."
+      }
+    ]
+  },
+  {
+    "id": "EXT_657",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble",
+      "needs_tokens"
+    ],
+    "title": "They Have Kept the Receipts",
+    "brief": "A critic has framed '{evidence}', hung it in the lobby and given it its own lamp.",
+    "choices": [
+      {
+        "label": "Defend the decision",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "You explain it beside the frame. The lamp flickers at a bad moment."
+      },
+      {
+        "label": "Buy the frame",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "There is another by morning, with a larger lamp."
+      },
+      {
+        "label": "Admit a mistake",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "Your enemies are speechless for an hour. Your friends for longer."
+      }
+    ]
+  },
+  {
+    "id": "EXT_658",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "Your Deputy Is Practising",
+    "brief": "Your deputy has been heard practising a swearing-in oath. She says it is for a play. There is no play.",
+    "choices": [
+      {
+        "label": "Give her work",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "She is sent to inspect lighthouses. She takes the oath with her."
+      },
+      {
+        "label": "Praise her loudly",
+        "effects": {
+          "cohesion": 2,
+          "intel": -1
+        },
+        "outcome": "She is trapped by kindness, and postpones the play."
+      },
+      {
+        "label": "Attend the play",
+        "effects": {
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "A play is hastily written. You are in it, briefly."
+      }
+    ]
+  },
+  {
+    "id": "EXT_659",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Lawyers Are Buying Lunch",
+    "brief": "Six constitutional lawyers had lunch together today. They normally cannot agree on a table.",
+    "choices": [
+      {
+        "label": "Join the lunch",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "They talk about the weather, article by article."
+      },
+      {
+        "label": "Get your own",
+        "effects": {
+          "budget": -2,
+          "intel": 1
+        },
+        "outcome": "You now have seven lawyers, and nine opinions."
+      },
+      {
+        "label": "Ignore the lunch",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "They order dessert."
+      }
+    ]
+  },
+  {
+    "id": "EXT_660",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "An Old Friend Writes a Book",
+    "brief": "A former adviser has written a book about you. Chapter one is flattering. There are thirty-one chapters.",
+    "choices": [
+      {
+        "label": "Read all thirty-one",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1
+        },
+        "outcome": "He has remembered everything, including the raccoon."
+      },
+      {
+        "label": "Block the book",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "It sells out before it is printed."
+      },
+      {
+        "label": "Publish your version",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Yours has photographs. Shops display them side by side."
+      }
+    ]
+  },
+  {
+    "id": "EXT_661",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble",
+      "needs_tokens"
+    ],
+    "title": "Someone Has Said It Aloud",
+    "brief": "A lawmaker stood today and accused you of {charge}. The chamber went quiet. Then somebody clapped, once.",
+    "choices": [
+      {
+        "label": "Demand an apology",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "He apologises to the chamber, for being late to say it."
+      },
+      {
+        "label": "Answer him directly",
+        "effects": {
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "You speak for nine minutes. The clapper claps again, confusingly."
+      },
+      {
+        "label": "Find the clapper",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It was the chaplain."
+      }
+    ]
+  },
+  {
+    "id": "EXT_662",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 6,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Portrait Has Been Turned",
+    "brief": "In one provincial town hall, your portrait has been turned to face the wall. The mayor blames damp.",
+    "choices": [
+      {
+        "label": "Send a new portrait",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "It suffers from the same damp."
+      },
+      {
+        "label": "Visit the town",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "The wall is, in fact, damp. So is the welcome."
+      },
+      {
+        "label": "Replace the mayor",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Eleven other town halls report damp."
+      }
+    ]
+  },
+  {
+    "id": "EXT_663",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Bookmakers Have Odds",
+    "brief": "Bookmakers are taking bets on whether you finish your term. The odds improved when you left the room.",
+    "choices": [
+      {
+        "label": "Bet on yourself",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1,
+          "budget": 1
+        },
+        "outcome": "You win a small sum, and an ethics inquiry."
+      },
+      {
+        "label": "Shut them down",
+        "effects": {
+          "legitimacy": -2,
+          "cohesion": 2
+        },
+        "outcome": "The odds move to a barber's shop, and worsen."
+      },
+      {
+        "label": "Fix the economy",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -2
+        },
+        "outcome": "The odds shorten. The bookmaker says he never doubted you."
+      }
+    ]
+  },
+  {
+    "id": "EXT_664",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Generals Are Being Polite",
+    "brief": "The generals have begun calling you 'sir' twice in each sentence. They used to call you nothing at all.",
+    "choices": [
+      {
+        "label": "Raise their pay",
+        "effects": {
+          "military": 1,
+          "budget": -2
+        },
+        "outcome": "It goes back to once per sentence."
+      },
+      {
+        "label": "Inspect the barracks",
+        "effects": {
+          "intel": 1,
+          "military": -1
+        },
+        "outcome": "Everything is spotless. That is what worries you."
+      },
+      {
+        "label": "Ask them plainly",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": -1
+        },
+        "outcome": "They serve the office, they say. They look at the chair, not at you."
+      }
+    ]
+  },
+  {
+    "id": "EXT_665",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Children's Letters",
+    "brief": "Schoolchildren were asked to write to their leader. Most have questions. One has enclosed a timetable for your departure.",
+    "choices": [
+      {
+        "label": "Answer every letter",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "It takes four nights. One child replies, 'Fair enough.'"
+      },
+      {
+        "label": "Print the nice ones",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "There are six. Two are from your niece."
+      },
+      {
+        "label": "Hire the timetabler",
+        "effects": {
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "She is nine. The trains improve."
+      }
+    ]
+  },
+  {
+    "id": "EXT_666",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "Your Party Would Like a Word",
+    "brief": "Senior members of your own party have asked for a quiet word. They have brought a chair for you. They remain standing.",
+    "choices": [
+      {
+        "label": "Hear them out",
+        "effects": {
+          "intel": 1,
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "They want changes. The list is reasonable, which is alarming."
+      },
+      {
+        "label": "Remind them who won",
+        "effects": {
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "They remember. That is why they came."
+      },
+      {
+        "label": "Offer them posts",
+        "effects": {
+          "budget": -2,
+          "cohesion": 2
+        },
+        "outcome": "They sit down."
+      }
+    ]
+  },
+  {
+    "id": "EXT_667",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Word Is in the Dictionary",
+    "brief": "Sales of the dictionary have tripled. Libraries report that every copy falls open at the letter I.",
+    "choices": [
+      {
+        "label": "Donate dictionaries",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "They come back with the page worn through."
+      },
+      {
+        "label": "Give them good news",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "A holiday is announced. People look up 'distraction'."
+      },
+      {
+        "label": "Do nothing",
+        "effects": {
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The letter R is next."
+      }
+    ]
+  },
+  {
+    "id": "EXT_668",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "A Neighbour Offers a Villa",
+    "brief": "A friendly foreign leader has offered you a villa by the sea. There is no hurry. He has mentioned it twice.",
+    "choices": [
+      {
+        "label": "Decline warmly",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "He says the offer stands. So does the furniture van."
+      },
+      {
+        "label": "Ask for photographs",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The photographs leak. The villa has a very nice pool."
+      },
+      {
+        "label": "Ask what he knows",
+        "effects": {
+          "intel": 2,
+          "diplomacy": -1
+        },
+        "outcome": "He has seen a list. He will not say who is not on it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_669",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble",
+      "needs_tokens"
+    ],
+    "title": "Turn {turn} Is Being Discussed",
+    "brief": "Taverns across the country are arguing about what you did on turn {turn}. Several people have brought diagrams.",
+    "choices": [
+      {
+        "label": "Release the records",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -2
+        },
+        "outcome": "The diagrams are corrected. Some get worse."
+      },
+      {
+        "label": "Blame an adviser",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1,
+          "legitimacy": -1
+        },
+        "outcome": "He is a popular man. He brings a diagram too."
+      },
+      {
+        "label": "Start a new argument",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "It works until closing time."
+      }
+    ]
+  },
+  {
+    "id": "EXT_670",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Clock Above the Chamber",
+    "brief": "The clock above the legislature has stopped. Your critics call it a symbol. The clockmaker calls it Tuesday.",
+    "choices": [
+      {
+        "label": "Mend the clock",
+        "effects": {
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "It strikes thirteen at the reopening."
+      },
+      {
+        "label": "Leave it",
+        "effects": {
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is right twice a day, which critics say is twice more than you."
+      },
+      {
+        "label": "Promote the clockmaker",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "He is the most trusted man in government."
+      }
+    ]
+  },
+  {
+    "id": "EXT_671",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_rumble"
+    ],
+    "title": "The Opposition Has Smiled",
+    "brief": "The opposition leader smiled at you in the hallway. In eleven years, she has never smiled at you.",
+    "choices": [
+      {
+        "label": "Smile back",
+        "effects": {
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "You both hold it slightly too long."
+      },
+      {
+        "label": "Have her followed",
+        "effects": {
+          "intel": 2,
+          "legitimacy": -2
+        },
+        "outcome": "She goes to the printer. She orders four hundred copies of something."
+      },
+      {
+        "label": "Invite her to dinner",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "She says the soup is lovely, and that it is nothing personal."
+      }
+    ]
+  },
+  {
+    "id": "EXT_672",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry",
+      "needs_tokens"
+    ],
+    "title": "The Matter of '{evidence}'",
+    "brief": "A formal inquiry has opened into your decision on '{evidence}'. Exhibit A is your signature.",
+    "choices": [
+      {
+        "label": "Cooperate fully",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -2
+        },
+        "outcome": "The committee is unsettled. They had prepared for a fight."
+      },
+      {
+        "label": "Contest everything",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "You challenge the signature. It has a small smiley face in it."
+      },
+      {
+        "label": "Delay the hearings",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1,
+          "budget": -1
+        },
+        "outcome": "A date is set for later. Later arrives."
+      }
+    ]
+  },
+  {
+    "id": "EXT_673",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry",
+      "needs_tokens"
+    ],
+    "title": "On the Basis of the Following",
+    "brief": "The charge is {charge}. The basis is a document from turn {turn}. It was filed correctly, surprising everyone.",
+    "choices": [
+      {
+        "label": "Explain the context",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "The context is long. Two members ask to hear it again."
+      },
+      {
+        "label": "Question the document",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is genuine. The filing clerk is offended, and testifies."
+      },
+      {
+        "label": "Praise the filing",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "The clerk blushes. The inquiry proceeds."
+      }
+    ]
+  },
+  {
+    "id": "EXT_674",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Star Witness Is Your Barber",
+    "brief": "The committee's first witness is your barber. In fairness, you did tell him everything.",
+    "choices": [
+      {
+        "label": "Let him speak",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -2
+        },
+        "outcome": "He is loyal, funny and devastating about your hairline."
+      },
+      {
+        "label": "Claim privilege",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The court considers whether a haircut is a meeting of state."
+      },
+      {
+        "label": "Change barbers",
+        "effects": {
+          "cohesion": 1,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The new one is very quiet. He takes notes."
+      }
+    ]
+  },
+  {
+    "id": "EXT_675",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "Forty Boxes of Paper",
+    "brief": "The inquiry has asked for your papers. There are forty boxes. One is labelled 'Do Not Give to the Inquiry'.",
+    "choices": [
+      {
+        "label": "Send all forty",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -2
+        },
+        "outcome": "The labelled box contains birthday cards. They read every one."
+      },
+      {
+        "label": "Send thirty-nine",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "They can count."
+      },
+      {
+        "label": "Send four hundred",
+        "effects": {
+          "budget": -1,
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Clerks are lost among them. One is found in spring."
+      }
+    ]
+  },
+  {
+    "id": "EXT_676",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "You Do Not Recall",
+    "brief": "You are to answer questions under oath. Your lawyers recommend a poor memory. You are known for your memory.",
+    "choices": [
+      {
+        "label": "Answer truthfully",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "It takes six hours. The committee runs out of questions, and then of water."
+      },
+      {
+        "label": "Recall nothing",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "You cannot recall the question, the year or your deputy."
+      },
+      {
+        "label": "Send written answers",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "They are elegant. Nobody can find an answer in them."
+      }
+    ]
+  },
+  {
+    "id": "EXT_677",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Committee Chair Has a Grudge",
+    "brief": "The inquiry's chairman once lost a job, a bet and a fishing trophy to you. He promises to be impartial.",
+    "choices": [
+      {
+        "label": "Return the trophy",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "He weeps. He remains impartial, but with the trophy."
+      },
+      {
+        "label": "Demand he withdraw",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "His replacement has no grudge, and is much better prepared."
+      },
+      {
+        "label": "Mention the bet",
+        "effects": {
+          "intel": 1,
+          "diplomacy": -2
+        },
+        "outcome": "He had forgotten the bet."
+      }
+    ]
+  },
+  {
+    "id": "EXT_678",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Tape Has a Gap",
+    "brief": "There is a recording of the meeting, with an eighteen-minute gap. During it, someone can be heard not speaking.",
+    "choices": [
+      {
+        "label": "Explain the gap",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "It was lunch. There is a receipt for the soup."
+      },
+      {
+        "label": "Blame the machine",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The machine is examined. It is the most honest thing in the building."
+      },
+      {
+        "label": "Find a copy",
+        "effects": {
+          "intel": 2,
+          "legitimacy": -1
+        },
+        "outcome": "It is worse than the gap."
+      }
+    ]
+  },
+  {
+    "id": "EXT_679",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "A Witness Changes Sides",
+    "brief": "A witness who swore you were guilty now swears you are innocent. He has a new coat. Everyone has noticed the coat.",
+    "choices": [
+      {
+        "label": "Disown the coat",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "He returns to his first story, shivering."
+      },
+      {
+        "label": "Call him to testify",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He is asked about the buttons."
+      },
+      {
+        "label": "Say nothing",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The tailor is subpoenaed."
+      }
+    ]
+  },
+  {
+    "id": "EXT_680",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "Your Accuser Did It Too",
+    "brief": "Your researchers have found that your chief accuser once did exactly what you are accused of. He did it better.",
+    "choices": [
+      {
+        "label": "Publish it",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -1
+        },
+        "outcome": "Both of you are now under inquiry. You share a waiting room."
+      },
+      {
+        "label": "Tell him privately",
+        "effects": {
+          "intel": 2,
+          "legitimacy": -2
+        },
+        "outcome": "He falls ill for a week. His questions return, softer."
+      },
+      {
+        "label": "Take the high road",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "Nobody knows you did. That is the trouble with it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_681",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Public Gallery Is Sold Out",
+    "brief": "Hearings are so popular that tickets are being resold outside. A family has brought sandwiches and a grandmother.",
+    "choices": [
+      {
+        "label": "Open more seats",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "The grandmother heckles both sides with perfect fairness."
+      },
+      {
+        "label": "Close the hearings",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The sandwiches are eaten on the steps, resentfully."
+      },
+      {
+        "label": "Sell the tickets",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -1
+        },
+        "outcome": "The deficit narrows. This becomes article four."
+      }
+    ]
+  },
+  {
+    "id": "EXT_682",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Expert on Precedent",
+    "brief": "An elderly scholar will testify on precedent. He is ninety-one, and was present for most of it.",
+    "choices": [
+      {
+        "label": "Ask for his view",
+        "effects": {
+          "legitimacy": 1,
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "He says every leader asks him that, in that voice."
+      },
+      {
+        "label": "Hire him first",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "He accepts, then testifies exactly as he would have."
+      },
+      {
+        "label": "Challenge his age",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He recites the constitution. Then he recites your oath."
+      }
+    ]
+  },
+  {
+    "id": "EXT_683",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry",
+      "needs_tokens"
+    ],
+    "title": "Three Articles and a Typo",
+    "brief": "The committee has drafted three articles. The second alleges {charge}. The third accuses someone with a similar name.",
+    "choices": [
+      {
+        "label": "Point out the typo",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "It is corrected. The article gets longer."
+      },
+      {
+        "label": "Defend the other man",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "He is a plumber. He sends you a card."
+      },
+      {
+        "label": "Save it for trial",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You keep the typo in a drawer, like a pearl."
+      }
+    ]
+  },
+  {
+    "id": "EXT_684",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "A Deal Is Whispered",
+    "brief": "A messenger suggests the inquiry could end if you give up one bill, one judge and one nickname for the chairman.",
+    "choices": [
+      {
+        "label": "Take the deal",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "It ends quietly. The nickname outlives you both."
+      },
+      {
+        "label": "Refuse the deal",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -1
+        },
+        "outcome": "Your supporters cheer. The messenger sighs, and unfolds page two."
+      },
+      {
+        "label": "Keep the nickname",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It turns out this was the part he cared about."
+      }
+    ]
+  },
+  {
+    "id": "EXT_685",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Whistle and the Blower",
+    "brief": "A junior clerk reported what she saw, properly, to the proper office. The office then lost her name, and found yours.",
+    "choices": [
+      {
+        "label": "Protect the clerk",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1,
+          "intel": -1
+        },
+        "outcome": "Your critics are annoyed at having to praise you."
+      },
+      {
+        "label": "Find the clerk",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "Everyone else finds out that you were looking."
+      },
+      {
+        "label": "Fix the office",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "It is given a second drawer, and a lock."
+      }
+    ]
+  },
+  {
+    "id": "EXT_686",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Inquiry Into the Inquiry",
+    "brief": "Your allies have opened an inquiry into the inquiry. The original committee has opened one into that.",
+    "choices": [
+      {
+        "label": "Fund all three",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "There are no lawmakers left to make laws. Approval rises."
+      },
+      {
+        "label": "Close yours",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "The chairman is touched. He closes nothing."
+      },
+      {
+        "label": "Add a fourth",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2,
+          "intel": 1
+        },
+        "outcome": "It is chaired by the plumber, by mistake."
+      }
+    ]
+  },
+  {
+    "id": "EXT_687",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry",
+      "modern_only"
+    ],
+    "title": "Your Old Posts Resurface",
+    "brief": "Someone has found a post you wrote eleven years ago, demanding a leader resign for exactly this.",
+    "choices": [
+      {
+        "label": "Stand by it",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "Your consistency is admired by everyone who wants you gone."
+      },
+      {
+        "label": "Delete the post",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It is now on a mug."
+      },
+      {
+        "label": "Say times change",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "The times agree. The mug sells better."
+      }
+    ]
+  },
+  {
+    "id": "EXT_688",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Dog Is Called to Testify",
+    "brief": "One member insists your dog was in the room and saw everything. It is a stunt. The dog has agreed to attend.",
+    "choices": [
+      {
+        "label": "Bring the dog",
+        "effects": {
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "The dog sits beside the chairman. The chairman is never the same again."
+      },
+      {
+        "label": "Refuse on principle",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The headline is 'What Does the Dog Know?'"
+      },
+      {
+        "label": "Send the cat",
+        "effects": {
+          "intel": 1,
+          "diplomacy": -1
+        },
+        "outcome": "The cat stares at the committee until it adjourns."
+      }
+    ]
+  },
+  {
+    "id": "EXT_689",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_inquiry"
+    ],
+    "title": "The Report Is Nine Hundred Pages",
+    "brief": "The final report runs to nine hundred pages. Both sides announced what it says before it was printed.",
+    "choices": [
+      {
+        "label": "Read it aloud",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "By page forty, both sides have gone home. You were quite good by page thirty."
+      },
+      {
+        "label": "Publish a summary",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Yours is one line long. It is not in the report."
+      },
+      {
+        "label": "Answer each point",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Your reply is a thousand pages. Forests are mentioned."
+      }
+    ]
+  },
+  {
+    "id": "EXT_690",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote",
+      "needs_tokens"
+    ],
+    "title": "All Those in Favour",
+    "brief": "The house votes tonight on impeaching you, on the basis of '{evidence}'. The bar is staying open.",
+    "choices": [
+      {
+        "label": "Speak before the vote",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You are brief. Three undecided members look at their shoes."
+      },
+      {
+        "label": "Work the corridors",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "You learn everybody's children's names. It is not wasted."
+      },
+      {
+        "label": "Watch from home",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You can hear the counting from the garden."
+      }
+    ]
+  },
+  {
+    "id": "EXT_691",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "The One Undecided Member",
+    "brief": "The count is level. One member is undecided. He represents a small district with a very old bridge.",
+    "choices": [
+      {
+        "label": "Mend the bridge",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "He votes his conscience. His conscience has always loved that bridge."
+      },
+      {
+        "label": "Appeal to honour",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "He votes his conscience. You wish you had mentioned the bridge."
+      },
+      {
+        "label": "Threaten him",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "He tells everybody, from the bridge."
+      }
+    ]
+  },
+  {
+    "id": "EXT_692",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "Somebody Has Fainted",
+    "brief": "A member has fainted before casting the deciding vote. Both parties are fanning him, in different directions.",
+    "choices": [
+      {
+        "label": "Send your doctor",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "He wakes, thanks the doctor, and votes. He will not say how."
+      },
+      {
+        "label": "Call for delay",
+        "effects": {
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "The vote is moved to Thursday. So is the fainting."
+      },
+      {
+        "label": "Count without him",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He sits up and objects."
+      }
+    ]
+  },
+  {
+    "id": "EXT_693",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "Your Own Party Splits",
+    "brief": "Eleven members of your party will vote against you. They have issued a letter. It is polite, and has been proofread.",
+    "choices": [
+      {
+        "label": "Forgive them",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "Two cross back. The letter had been harder to write than you knew."
+      },
+      {
+        "label": "Expel them",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1,
+          "diplomacy": -1
+        },
+        "outcome": "They form a new party. It has better stationery."
+      },
+      {
+        "label": "Meet them all",
+        "effects": {
+          "diplomacy": 2,
+          "intel": -1
+        },
+        "outcome": "It is a long evening. Somebody brings up the wedding."
+      }
+    ]
+  },
+  {
+    "id": "EXT_694",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "A Motion to Adjourn for Soup",
+    "brief": "After nineteen hours of debate, a member moves to adjourn for soup. It is the year's first popular motion.",
+    "choices": [
+      {
+        "label": "Provide the soup",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 2
+        },
+        "outcome": "Two enemies share a ladle. The mood shifts by about four votes."
+      },
+      {
+        "label": "Demand they vote",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "They vote hungry. It shows."
+      },
+      {
+        "label": "Join the queue",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "Nobody knows where to look. The soup is leek."
+      }
+    ]
+  },
+  {
+    "id": "EXT_695",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "The Speech of a Lifetime",
+    "brief": "Your fiercest critic has just given the speech of a lifetime. Even your own benches stood. You stood too, by reflex.",
+    "choices": [
+      {
+        "label": "Congratulate her",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "She thanks you. She adds a sentence about your grace, and then the vote."
+      },
+      {
+        "label": "Reply at once",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -1
+        },
+        "outcome": "Yours is good. Hers is now taught in schools."
+      },
+      {
+        "label": "Ask for a recess",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "During the recess, everyone discusses the speech."
+      }
+    ]
+  },
+  {
+    "id": "EXT_696",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "The Vote Is Tied",
+    "brief": "The vote is tied. The rules for a tie are in a book. The book was borrowed in 1911.",
+    "choices": [
+      {
+        "label": "Trace the book",
+        "effects": {
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "It is in a farmhouse, propping up a bed. The bed is fairly ruled upon."
+      },
+      {
+        "label": "Toss a coin",
+        "effects": {
+          "legitimacy": -1,
+          "diplomacy": 1
+        },
+        "outcome": "It lands on its edge, against a chair leg."
+      },
+      {
+        "label": "Vote again",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "It is tied again. A child in the gallery starts to laugh, and it spreads."
+      }
+    ]
+  },
+  {
+    "id": "EXT_697",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "They Need One Turncoat",
+    "brief": "Your enemies need one more vote. Your friends have all sworn loyalty. One of them swore it slightly too well.",
+    "choices": [
+      {
+        "label": "Trust them all",
+        "effects": {
+          "cohesion": 2,
+          "intel": -1
+        },
+        "outcome": "He votes with you, sweating. He had been offered a canal."
+      },
+      {
+        "label": "Test their loyalty",
+        "effects": {
+          "intel": 2,
+          "cohesion": -2
+        },
+        "outcome": "All pass but one. It is not the one you thought."
+      },
+      {
+        "label": "Match the offer",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "He now has two canals."
+      }
+    ]
+  },
+  {
+    "id": "EXT_698",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "A Hat in the Aisle",
+    "brief": "By old custom, a member who throws his hat in the aisle abstains. There are now nine hats in the aisle.",
+    "choices": [
+      {
+        "label": "Return the hats",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "Each owner is thanked by name. Four put them back on."
+      },
+      {
+        "label": "Leave the hats",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The hats decide it."
+      },
+      {
+        "label": "Throw your own",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "You are not a member. It is, however, a very good throw."
+      }
+    ]
+  },
+  {
+    "id": "EXT_699",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote",
+      "needs_tokens"
+    ],
+    "title": "The Second Time Around",
+    "brief": "They have rehearsed this. Now they are trying it, over {charge}. Nobody has put the good chairs away.",
+    "choices": [
+      {
+        "label": "Mock the repeat",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It gets a laugh. It also gets two votes, for them."
+      },
+      {
+        "label": "Take it seriously",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "You arrive with notes. They were relying on you not to."
+      },
+      {
+        "label": "Offer real reform",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "Half their speeches no longer apply. They read them anyway."
+      }
+    ]
+  },
+  {
+    "id": "EXT_700",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "The Whip Has Lost His List",
+    "brief": "Your chief whip knows how everyone will vote. It is on a list, in his jacket, at the cleaner's.",
+    "choices": [
+      {
+        "label": "Send a runner",
+        "effects": {
+          "military": -1,
+          "intel": 1
+        },
+        "outcome": "He returns with the jacket, the list and a stain nobody can explain."
+      },
+      {
+        "label": "Guess",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "You are right about nearly everybody."
+      },
+      {
+        "label": "Ask each member",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Several are moved. No one had ever asked before."
+      }
+    ]
+  },
+  {
+    "id": "EXT_701",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote",
+      "modern_only"
+    ],
+    "title": "The Vote Is Trending",
+    "brief": "The vote has two hundred million viewers. A gameshow has offered the speaker a job. The voting board has a sponsor.",
+    "choices": [
+      {
+        "label": "Allow the cameras",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "Three members give speeches to a camera that is not on."
+      },
+      {
+        "label": "Ban the cameras",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Someone draws it instead. The drawing is unkind, and accurate."
+      },
+      {
+        "label": "Sell the rights",
+        "effects": {
+          "budget": 3,
+          "legitimacy": -2
+        },
+        "outcome": "Your removal is brought to you by a mattress."
+      }
+    ]
+  },
+  {
+    "id": "EXT_702",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "The Speaker Clears Her Throat",
+    "brief": "The speaker has the result in an envelope. She has cleared her throat three times. Somewhere, a chair is creaking.",
+    "choices": [
+      {
+        "label": "Hold your breath",
+        "effects": {
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "She sneezes. Four hundred people jump."
+      },
+      {
+        "label": "Stand up",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Whatever it says, they will remember that you were standing."
+      },
+      {
+        "label": "Leave quietly",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You are in the corridor when you hear the noise. You cannot tell which kind."
+      }
+    ]
+  },
+  {
+    "id": "EXT_703",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "A Letter From the Provinces",
+    "brief": "Four thousand farmers have walked to the capital to support you. Three thousand have walked to oppose you. They shared a campsite.",
+    "choices": [
+      {
+        "label": "Meet both camps",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1,
+          "military": -1
+        },
+        "outcome": "They have already agreed on most things. They would like a road."
+      },
+      {
+        "label": "Meet your farmers",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -1
+        },
+        "outcome": "They cheer. They ask why you did not see the others."
+      },
+      {
+        "label": "Close the road",
+        "effects": {
+          "cohesion": -2,
+          "military": 1
+        },
+        "outcome": "Both camps sit down, together, in it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_704",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_vote"
+    ],
+    "title": "Impeached",
+    "brief": "The house has voted to impeach you. It is not removal. It is a permanent footnote, and it begins now.",
+    "choices": [
+      {
+        "label": "Accept it calmly",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You thank the house. The reporters had written a different ending."
+      },
+      {
+        "label": "Call it a disgrace",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -1
+        },
+        "outcome": "Your supporters agree, loudly. The footnote gets a footnote."
+      },
+      {
+        "label": "Frame the vote",
+        "effects": {
+          "legitimacy": -1,
+          "cohesion": 1,
+          "intel": 1
+        },
+        "outcome": "It hangs in your study, slightly crooked, until the trial."
+      }
+    ]
+  },
+  {
+    "id": "EXT_705",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial",
+      "needs_tokens"
+    ],
+    "title": "The Trial of Turn {turn}",
+    "brief": "The upper house must decide whether your actions on turn {turn} amount to {charge}. Jurors have been given pencils.",
+    "choices": [
+      {
+        "label": "Testify in person",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "You look each one in the eye. Two pencils stop."
+      },
+      {
+        "label": "Send your lawyers",
+        "effects": {
+          "budget": -1,
+          "cohesion": 1
+        },
+        "outcome": "They are superb. They refer to you throughout as 'the matter'."
+      },
+      {
+        "label": "Ignore the trial",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Your empty chair gives the best testimony of the week."
+      }
+    ]
+  },
+  {
+    "id": "EXT_706",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Jurors Have All Met You",
+    "brief": "Every juror in your trial has asked you for a favour at some time. You remember which. They remember that you remember.",
+    "choices": [
+      {
+        "label": "Say nothing of it",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "Your silence is noticed, and priced."
+      },
+      {
+        "label": "Mention one favour",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It was the wrong one."
+      },
+      {
+        "label": "Grant a few more",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Several hospitals are named after several mothers."
+      }
+    ]
+  },
+  {
+    "id": "EXT_707",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "Your Lawyer's Closing Argument",
+    "brief": "Your lawyer has prepared a closing argument. It is about a turtle. He asks you to trust him about the turtle.",
+    "choices": [
+      {
+        "label": "Trust the turtle",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Nobody can say why, but three jurors are crying."
+      },
+      {
+        "label": "Cut the turtle",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "It is a competent speech. People keep waiting for a turtle."
+      },
+      {
+        "label": "Speak yourself",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": -1
+        },
+        "outcome": "You speak plainly. Halfway through, you mention the turtle."
+      }
+    ]
+  },
+  {
+    "id": "EXT_708",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Rules of Evidence",
+    "brief": "The trial has paused to decide if gossip is evidence. Without gossip, it would take a morning.",
+    "choices": [
+      {
+        "label": "Exclude gossip",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "The prosecution's case is now a man with a map."
+      },
+      {
+        "label": "Allow gossip",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You learn a great deal about your own dinner parties."
+      },
+      {
+        "label": "Submit your own",
+        "effects": {
+          "intel": 1,
+          "diplomacy": -2
+        },
+        "outcome": "The gallery gasps. The trial is now about the chairman."
+      }
+    ]
+  },
+  {
+    "id": "EXT_709",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Juror Who Never Speaks",
+    "brief": "One juror has said nothing for thirty years. He has asked for the floor. The room has gone cold.",
+    "choices": [
+      {
+        "label": "Let him speak",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "He says one sentence. It is quoted for a century, by both sides."
+      },
+      {
+        "label": "Object",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He nods, and sits. He looks at his ballot for a long time."
+      },
+      {
+        "label": "Offer him water",
+        "effects": {
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "He drinks it. He says that nobody had ever thought to ask."
+      }
+    ]
+  },
+  {
+    "id": "EXT_710",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "Two-Thirds Is a Lot",
+    "brief": "Removing you takes two-thirds of the upper house. Your enemies have a majority, a cake and not quite two-thirds.",
+    "choices": [
+      {
+        "label": "Count the votes",
+        "effects": {
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "You are safe by four. You stop at three to breathe."
+      },
+      {
+        "label": "Cancel their cake",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1,
+          "legitimacy": -1
+        },
+        "outcome": "One wavering juror had been looking forward to the cake."
+      },
+      {
+        "label": "Offer a compromise",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "A stern letter replaces removal. You agree to frame it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_711",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "An Old Rival Testifies for You",
+    "brief": "Your oldest rival will testify. She says you are wrong on nearly everything, and this is not how to fix it.",
+    "choices": [
+      {
+        "label": "Thank her publicly",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "She asks you not to make a habit of it."
+      },
+      {
+        "label": "Ask what she wants",
+        "effects": {
+          "intel": 1,
+          "diplomacy": -1
+        },
+        "outcome": "Nothing, she says. That is the part you never understood."
+      },
+      {
+        "label": "Offer her a post",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1
+        },
+        "outcome": "She declines, and campaigns against you by Friday."
+      }
+    ]
+  },
+  {
+    "id": "EXT_712",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Sketch Artist Is Unkind",
+    "brief": "The court artist has drawn you as a potato in a good suit. The drawing is on every front page.",
+    "choices": [
+      {
+        "label": "Buy the original",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "You hang it at home. Your family prefer it."
+      },
+      {
+        "label": "Complain",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The next one has sprouts."
+      },
+      {
+        "label": "Sit up straighter",
+        "effects": {
+          "military": 1,
+          "intel": -1
+        },
+        "outcome": "You are now a proud potato."
+      }
+    ]
+  },
+  {
+    "id": "EXT_713",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Night Before the Verdict",
+    "brief": "It is the night before the verdict. The staff have begun saying goodnight as if it were longer than that.",
+    "choices": [
+      {
+        "label": "Write two speeches",
+        "effects": {
+          "legitimacy": 1,
+          "intel": 1,
+          "budget": -1
+        },
+        "outcome": "The one for losing is better. You read it twice."
+      },
+      {
+        "label": "Call an old friend",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "You talk about a dog you both knew. It helps."
+      },
+      {
+        "label": "Start packing",
+        "effects": {
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "You find the good umbrella. You had blamed the finance minister."
+      }
+    ]
+  },
+  {
+    "id": "EXT_714",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Chief Judge Is Wearing Stripes",
+    "brief": "The presiding judge has sewn gold stripes on his robe. He saw them in an opera. It is unclear what they authorise.",
+    "choices": [
+      {
+        "label": "Compliment them",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "He rules for you twice before lunch."
+      },
+      {
+        "label": "Ask about them",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": -1
+        },
+        "outcome": "He tells you the entire plot. It ends badly for the king."
+      },
+      {
+        "label": "Wear stripes too",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "There is an uneasy moment in the corridor."
+      }
+    ]
+  },
+  {
+    "id": "EXT_715",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial",
+      "needs_tokens"
+    ],
+    "title": "Exhibit Q",
+    "brief": "The prosecution has saved its best exhibit for last: '{evidence}', read aloud, slowly, by a child.",
+    "choices": [
+      {
+        "label": "Applaud the child",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "She bows. She says she would have done it differently."
+      },
+      {
+        "label": "Object to the child",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "She asks whether she did something wrong."
+      },
+      {
+        "label": "Read it yourself",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "In your own voice, it sounds different. You notice that too."
+      }
+    ]
+  },
+  {
+    "id": "EXT_716",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_trial"
+    ],
+    "title": "The Doors Are Closing",
+    "brief": "The doors are closed. The clerk is calling names. Your fate is being read out in alphabetical order.",
+    "choices": [
+      {
+        "label": "Listen to it",
+        "effects": {
+          "legitimacy": 1,
+          "military": -1
+        },
+        "outcome": "It turns on a man whose name begins with W."
+      },
+      {
+        "label": "Take a walk",
+        "effects": {
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "A gardener tells you about roses. He does not ask, and you are grateful."
+      },
+      {
+        "label": "Do some work",
+        "effects": {
+          "cohesion": 1,
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You sign a bill about drains. It is your best law."
+      }
+    ]
+  },
+  {
+    "id": "EXT_717",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "Not Guilty, Not Popular",
+    "brief": "You have been acquitted. The public has mixed feelings. So does your deputy, who had ordered curtains.",
+    "choices": [
+      {
+        "label": "Celebrate modestly",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": 1,
+          "budget": -1
+        },
+        "outcome": "There is one cake. You give your deputy the first slice."
+      },
+      {
+        "label": "Hold a parade",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -2,
+          "budget": -1
+        },
+        "outcome": "The band plays. The crowd is described as punctual."
+      },
+      {
+        "label": "Keep her curtains",
+        "effects": {
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "They are nice curtains. Neither of you mentions it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_718",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "The Motion Fell Asleep",
+    "brief": "The impeachment motion has failed. It did not lose. It was sent to a committee, which forgot what it was for.",
+    "choices": [
+      {
+        "label": "Thank the committee",
+        "effects": {
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "They ask what for."
+      },
+      {
+        "label": "Say nothing at all",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It wakes briefly in spring, turns over, and goes back to sleep."
+      },
+      {
+        "label": "Reform the committee",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1,
+          "cohesion": -1
+        },
+        "outcome": "It remembers eleven other things it had forgotten."
+      }
+    ]
+  },
+  {
+    "id": "EXT_719",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "The Accuser Sends Flowers",
+    "brief": "Having failed to remove you, your chief accuser has sent flowers. The card says, 'Same time next year?'",
+    "choices": [
+      {
+        "label": "Send some back",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "A strange friendship begins. It is mostly insults."
+      },
+      {
+        "label": "Burn the flowers",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -2
+        },
+        "outcome": "They were for your mother."
+      },
+      {
+        "label": "Frame the card",
+        "effects": {
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "Visitors laugh. You check the date occasionally."
+      }
+    ]
+  },
+  {
+    "id": "EXT_720",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "A List of Names",
+    "brief": "You survived. Your aide has prepared a list of everyone who voted against you, in order of how much they enjoyed it.",
+    "choices": [
+      {
+        "label": "Burn the list",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1,
+          "intel": -1
+        },
+        "outcome": "Word gets round. Two people who had been packing unpack."
+      },
+      {
+        "label": "Use the list",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -3
+        },
+        "outcome": "The fear is useful. It does not wash out."
+      },
+      {
+        "label": "File the list",
+        "effects": {
+          "intel": 2,
+          "legitimacy": -1
+        },
+        "outcome": "You never look at it. Everyone assumes you do."
+      }
+    ]
+  },
+  {
+    "id": "EXT_721",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "The Approval Bump",
+    "brief": "Your approval has risen eight points since they tried to remove you. An adviser wonders if they could try again.",
+    "choices": [
+      {
+        "label": "Enjoy it quietly",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "It lasts eleven days, which is a good run."
+      },
+      {
+        "label": "Spend it on reform",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1,
+          "budget": -1
+        },
+        "outcome": "You pass the thing you had actually come here to do."
+      },
+      {
+        "label": "Provoke them again",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -2,
+          "heat": 1
+        },
+        "outcome": "They have read the same poll. They send a fruit basket."
+      }
+    ]
+  },
+  {
+    "id": "EXT_722",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "The Museum Would Like the Chair",
+    "brief": "The national museum wants the chair you sat in during the trial. It is creased in a historic way.",
+    "choices": [
+      {
+        "label": "Donate the chair",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "Schoolchildren queue to sit in it. They all make the same face."
+      },
+      {
+        "label": "Keep the chair",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "You use it for difficult meetings. They are shorter now."
+      },
+      {
+        "label": "Sell the chair",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -1
+        },
+        "outcome": "A collector owns three. He hopes to complete the set."
+      }
+    ]
+  },
+  {
+    "id": "EXT_723",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "Saved by a Snowstorm",
+    "brief": "The deciding vote was snowed in at a railway station. You remain in office because of weather.",
+    "choices": [
+      {
+        "label": "Thank the weather",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "A farmer writes to say it was not for you."
+      },
+      {
+        "label": "Meet the member",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "He would have voted against you. He explains why. He has a point."
+      },
+      {
+        "label": "Fix the railway",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -2,
+          "military": 1
+        },
+        "outcome": "It is the right thing to do. You do think about it first."
+      }
+    ]
+  },
+  {
+    "id": "EXT_724",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "Censured, With Feeling",
+    "brief": "They could not remove you, so they have written a stern letter. It is read aloud. One paragraph concerns your tone.",
+    "choices": [
+      {
+        "label": "Accept the letter",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You reply in one line. The tone is excellent."
+      },
+      {
+        "label": "Return it corrected",
+        "effects": {
+          "cohesion": 2,
+          "diplomacy": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You have fixed the commas. This becomes paragraph nine."
+      },
+      {
+        "label": "Censure them back",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2,
+          "intel": 1
+        },
+        "outcome": "Everyone is now disappointed in everyone, officially."
+      }
+    ]
+  },
+  {
+    "id": "EXT_725",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived"
+    ],
+    "title": "The Deputy Resigns Politely",
+    "brief": "Your deputy has resigned. She says it is to spend time with her family, whom she describes as 'the electorate'.",
+    "choices": [
+      {
+        "label": "Wish her well",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": 1,
+          "intel": -1
+        },
+        "outcome": "She means it when she thanks you. It is a good handshake."
+      },
+      {
+        "label": "Block her campaign",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It is the making of her."
+      },
+      {
+        "label": "Offer the succession",
+        "effects": {
+          "cohesion": 2,
+          "intel": -1,
+          "legitimacy": -1
+        },
+        "outcome": "She agrees to wait. She asks how long, warmly."
+      }
+    ]
+  },
+  {
+    "id": "EXT_726",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_survived",
+      "needs_tokens"
+    ],
+    "title": "What Did We Learn",
+    "brief": "It is over. An interviewer asks what you would change about '{evidence}'. The whole country leans in.",
+    "choices": [
+      {
+        "label": "Say 'nothing'",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Half the country nods. The other half was already nodding, sideways."
+      },
+      {
+        "label": "Say what's true",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -2
+        },
+        "outcome": "It is forty seconds long. People remember where they were."
+      },
+      {
+        "label": "Ask for water",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is the most famous glass of water in the nation's history."
+      }
+    ]
+  },
+  {
+    "id": "EXT_727",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_convicted",
+      "needs_tokens"
+    ],
+    "title": "Convicted",
+    "brief": "The verdict is guilty, of {charge}. You should now stand down. Everybody looks at the door. Nobody touches it.",
+    "choices": [
+      {
+        "label": "Stand down",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You leave by the front steps. An opponent holds the umbrella."
+      },
+      {
+        "label": "Stay in the chair",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -3
+        },
+        "outcome": "The chair is comfortable. The room is suddenly very quiet."
+      },
+      {
+        "label": "Ask for a week",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1,
+          "intel": -1
+        },
+        "outcome": "They give you until Friday. They do not say which Friday."
+      }
+    ]
+  },
+  {
+    "id": "EXT_728",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_convicted"
+    ],
+    "title": "The Keys, Please",
+    "brief": "An elderly clerk has come for the keys. He did this once before, in his twenties. You may keep the pen.",
+    "choices": [
+      {
+        "label": "Hand them over",
+        "effects": {
+          "legitimacy": 3,
+          "military": -1
+        },
+        "outcome": "He gives you a receipt. He tells you the last one cried too."
+      },
+      {
+        "label": "Lose the keys",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He says that he will wait. He has brought a book."
+      },
+      {
+        "label": "Offer him tea",
+        "effects": {
+          "diplomacy": 2,
+          "legitimacy": -2
+        },
+        "outcome": "He accepts. Four hours later, he still has his hand out."
+      }
+    ]
+  },
+  {
+    "id": "EXT_729",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_convicted"
+    ],
+    "title": "Removed by One Vote",
+    "brief": "You have been removed by one vote. It belonged to your cousin.",
+    "choices": [
+      {
+        "label": "Go with grace",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "At the family dinner, he passes you the potatoes. You pass him the salt."
+      },
+      {
+        "label": "Demand a recount",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It is still your cousin."
+      },
+      {
+        "label": "Refuse the result",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -3,
+          "heat": 1
+        },
+        "outcome": "Your aunt telephones. She is not angry. She is something worse."
+      }
+    ]
+  },
+  {
+    "id": "EXT_730",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_convicted"
+    ],
+    "title": "The Car Is Outside",
+    "brief": "The vote was clear. The car is outside. Your successor is in the hall, rereading a notice to be polite.",
+    "choices": [
+      {
+        "label": "Walk to the car",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You leave a note in the desk. It says where the good biscuits are."
+      },
+      {
+        "label": "Send the car away",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -3
+        },
+        "outcome": "It returns in an hour. It will be returning every hour."
+      },
+      {
+        "label": "Invite them in",
+        "effects": {
+          "diplomacy": 2,
+          "intel": -1,
+          "legitimacy": -1
+        },
+        "outcome": "There are now two leaders in the house, and one bathroom."
+      }
+    ]
+  },
+  {
+    "id": "EXT_731",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_3"
+    ],
+    "title": "Day One of Staying",
+    "brief": "You have not left. The staff have not left either, but they are standing nearer to the doors.",
+    "choices": [
+      {
+        "label": "Hold a meeting",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Everybody attends. Nobody takes off their coat."
+      },
+      {
+        "label": "Carry on as normal",
+        "effects": {
+          "budget": 1,
+          "legitimacy": -2
+        },
+        "outcome": "You sign three laws. The clerk signs for them in pencil."
+      },
+      {
+        "label": "Explain yourself",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": -1,
+          "intel": -1
+        },
+        "outcome": "You make your case. It is a decent case. The coats stay on."
+      }
+    ]
+  },
+  {
+    "id": "EXT_732",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_3"
+    ],
+    "title": "They Have Stopped Your Newspaper",
+    "brief": "The newspaper no longer comes. The milk no longer comes. The gardener has trimmed the hedge into the shape of a suitcase.",
+    "choices": [
+      {
+        "label": "Buy your own milk",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "The shopkeeper is kind. He asks if you have found somewhere yet."
+      },
+      {
+        "label": "Sack the gardener",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "He leaves. The suitcase continues to grow."
+      },
+      {
+        "label": "Admire the hedge",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is, frankly, very good work."
+      }
+    ]
+  },
+  {
+    "id": "EXT_733",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_3"
+    ],
+    "title": "Two of Everything",
+    "brief": "Your successor has been sworn in at the post office. There are now two cabinets, two seals and one good photocopier.",
+    "choices": [
+      {
+        "label": "Share the copier",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "Relations thaw at the paper tray."
+      },
+      {
+        "label": "Change the locks",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "She changes them back. The locksmith buys a boat."
+      },
+      {
+        "label": "Challenge the oath",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It was done properly. The postmaster was very careful."
+      }
+    ]
+  },
+  {
+    "id": "EXT_734",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_2"
+    ],
+    "title": "The Ambassadors Send Regrets",
+    "brief": "You have invited nine ambassadors to dinner. All nine have a cold. It is the same cold, in the same handwriting.",
+    "choices": [
+      {
+        "label": "Dine alone",
+        "effects": {
+          "budget": 1,
+          "diplomacy": -2
+        },
+        "outcome": "There is a great deal of soup."
+      },
+      {
+        "label": "Send medicine",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "One writes to thank you. He says the cold may last until you move."
+      },
+      {
+        "label": "Invite the staff",
+        "effects": {
+          "legitimacy": 2,
+          "diplomacy": -1
+        },
+        "outcome": "The cook sits at the table for the first time in twenty years."
+      }
+    ]
+  },
+  {
+    "id": "EXT_735",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_2"
+    ],
+    "title": "The Band Plays the Goodbye Song",
+    "brief": "The palace band has played the farewell anthem every morning this week. They say they only know the one.",
+    "choices": [
+      {
+        "label": "Dance to it",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "The bandmaster laughs. He looks sorry about it afterwards."
+      },
+      {
+        "label": "Dismiss the band",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "They play outside the gate. It carries better."
+      },
+      {
+        "label": "Request another tune",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "They know a second one. It is called 'Homeward'."
+      }
+    ]
+  },
+  {
+    "id": "EXT_736",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_2"
+    ],
+    "title": "Your Mother Has Called",
+    "brief": "Your mother has called. She has made up the spare room. She is proud of you, and this is enough now.",
+    "choices": [
+      {
+        "label": "Promise to think",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "She says that is what you said about the drums."
+      },
+      {
+        "label": "Tell her no",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "There is a pause. She says the room will be there."
+      },
+      {
+        "label": "Ask about supper",
+        "effects": {
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "It is the best conversation you have had since the vote."
+      }
+    ]
+  },
+  {
+    "id": "EXT_737",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_1"
+    ],
+    "title": "The Guards Have a Question",
+    "brief": "The captain of the guard asks, respectfully, whom he is guarding. He would like it in writing.",
+    "choices": [
+      {
+        "label": "Say 'the office'",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "He salutes, and steps half a pace away from you."
+      },
+      {
+        "label": "Say 'me'",
+        "effects": {
+          "military": 1,
+          "legitimacy": -3
+        },
+        "outcome": "He writes it down. He reads it back to you, slowly."
+      },
+      {
+        "label": "Send them home",
+        "effects": {
+          "diplomacy": 1,
+          "military": -2
+        },
+        "outcome": "Four stay anyway. They say it is just until you are packed."
+      }
+    ]
+  },
+  {
+    "id": "EXT_738",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_1"
+    ],
+    "title": "Everyone Is on the Lawn",
+    "brief": "Half the capital is sitting on your lawn. They are not shouting. They have brought blankets, and seem prepared to be patient.",
+    "choices": [
+      {
+        "label": "Go out to them",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -2
+        },
+        "outcome": "An old woman moves over to make room for you on the blanket."
+      },
+      {
+        "label": "Turn on sprinklers",
+        "effects": {
+          "cohesion": -2,
+          "military": 1,
+          "legitimacy": -1
+        },
+        "outcome": "They put up umbrellas. All of them, at once, in silence."
+      },
+      {
+        "label": "Wait them out",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "They have a rota."
+      }
+    ]
+  },
+  {
+    "id": "EXT_739",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_1"
+    ],
+    "title": "The Last Loyal Minister",
+    "brief": "Your last loyal minister has come to say he is no longer that. He has brought back the stapler.",
+    "choices": [
+      {
+        "label": "Let him go",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "He gets to the door, comes back, and shakes your hand."
+      },
+      {
+        "label": "Call him a traitor",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1
+        },
+        "outcome": "He agrees that it is one of the words for it."
+      },
+      {
+        "label": "Keep the stapler",
+        "effects": {
+          "budget": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is the only thing in the office that still works."
+      }
+    ]
+  },
+  {
+    "id": "EXT_740",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_1"
+    ],
+    "title": "You Win Them Back, a Little",
+    "brief": "Against all advice, you did something useful this week. A flood was coming. You knew which gate stuck. People have noticed.",
+    "choices": [
+      {
+        "label": "Use the goodwill",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -1
+        },
+        "outcome": "You ask for six months. They offer you a dinner, and a plaque."
+      },
+      {
+        "label": "Leave on a high",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You go on the good day. Almost nobody manages that."
+      },
+      {
+        "label": "Go back to work",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -1
+        },
+        "outcome": "There is another gate that sticks. You know that one too."
+      }
+    ]
+  },
+  {
+    "id": "EXT_741",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_0"
+    ],
+    "title": "The Lights Are Being Turned Off",
+    "brief": "It is late. Someone is turning off the lights, one room at a time, coming closer. They are humming.",
+    "choices": [
+      {
+        "label": "Turn off the last",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You do it yourself. It is easier in the dark, and nobody has to see."
+      },
+      {
+        "label": "Light a candle",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "You have one candle. It is a small room, in the end."
+      },
+      {
+        "label": "Hum along",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You both know the song. You leave by the kitchen, still humming."
+      }
+    ]
+  },
+  {
+    "id": "EXT_742",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 12,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "stage_overstay",
+      "welcome_0"
+    ],
+    "title": "History Has a Free Afternoon",
+    "brief": "A historian has asked for your side of it. She says nobody ever thinks they stayed too long.",
+    "choices": [
+      {
+        "label": "Tell her everything",
+        "effects": {
+          "legitimacy": 3,
+          "intel": -2
+        },
+        "outcome": "It takes until dark. At the end, you ask her where one goes now."
+      },
+      {
+        "label": "Ask to edit it",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "She writes that down as well."
+      },
+      {
+        "label": "Ask how it ends",
+        "effects": {
+          "intel": 1,
+          "cohesion": -1
+        },
+        "outcome": "She turns the notebook round. The last page is blank, and she offers you the pen."
+      }
+    ]
+  },
+  {
+    "id": "EXT_743",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "uk",
+      "gbr",
+      "stage_vote"
+    ],
+    "title": "The Letters Are in the Drawer",
+    "brief": "Enough letters will force a vote on a British party leader. One man counts them. He has requested a larger drawer.",
+    "choices": [
+      {
+        "label": "Call the vote yourself",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You win it by enough to continue, and not enough to sleep."
+      },
+      {
+        "label": "Invite rebels to tea",
+        "effects": {
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "Three letters are withdrawn. Two are rewritten, with jam on them."
+      },
+      {
+        "label": "Ask who wrote",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2
+        },
+        "outcome": "He is a man of honour. He raises one eyebrow, at your foreign secretary."
+      }
+    ]
+  },
+  {
+    "id": "EXT_744",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "canada",
+      "can",
+      "stage_vote"
+    ],
+    "title": "A Very Polite Non-Confidence",
+    "brief": "The house has lost confidence in you, and is sorry. If the motion passes, there will be a February election.",
+    "choices": [
+      {
+        "label": "Welcome the election",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "Candidates canvass by snowmobile. Doors are opened, and soup is offered to all parties."
+      },
+      {
+        "label": "Strike a deal",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "A smaller party saves you in exchange for dental care. It is popular."
+      },
+      {
+        "label": "Apologise first",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "They apologise back. The motion is lost in the exchange."
+      }
+    ]
+  },
+  {
+    "id": "EXT_745",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "prc",
+      "stage_vote"
+    ],
+    "title": "The Seating Plan Has Changed",
+    "brief": "Nobody votes against the chairman. But the plenary seating plan is out, and you are one chair to the left.",
+    "choices": [
+      {
+        "label": "Sit where you're told",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The applause is the correct length. It is not longer."
+      },
+      {
+        "label": "Reprint the plan",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -1
+        },
+        "outcome": "The printer apologises. He retires to the countryside, with honours."
+      },
+      {
+        "label": "Retire with honour",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You are thanked for nine minutes. A very small street is named after you."
+      }
+    ]
+  },
+  {
+    "id": "EXT_746",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "rus",
+      "stage_vote"
+    ],
+    "title": "The Ballet Is on Every Channel",
+    "brief": "Every channel is showing the ballet. Here, that means something has happened to the leader. You are the leader.",
+    "choices": [
+      {
+        "label": "Appear in public",
+        "effects": {
+          "cohesion": 2,
+          "intel": -1
+        },
+        "outcome": "You buy an ice cream on camera. The ballet ends early."
+      },
+      {
+        "label": "Telephone the generals",
+        "effects": {
+          "intel": 2,
+          "legitimacy": -1
+        },
+        "outcome": "They are also watching the ballet. They say it is a very good one."
+      },
+      {
+        "label": "Watch to the end",
+        "effects": {
+          "diplomacy": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It is beautiful. When the lights come up, the guards are different."
+      }
+    ]
+  },
+  {
+    "id": "EXT_747",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "eu",
+      "stage_vote"
+    ],
+    "title": "A Censure in Twenty-Four Languages",
+    "brief": "The parliament may dismiss you by censure. The motion is being translated into twenty-four languages. In three, it is a compliment.",
+    "choices": [
+      {
+        "label": "Await the translation",
+        "effects": {
+          "budget": -1,
+          "diplomacy": 1
+        },
+        "outcome": "It takes nine weeks. By then, two of the sponsors have changed jobs."
+      },
+      {
+        "label": "Address the chamber",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You speak five languages badly. It is the effort that moves them."
+      },
+      {
+        "label": "Vote on compliments",
+        "effects": {
+          "legitimacy": -1,
+          "cohesion": 1
+        },
+        "outcome": "Three delegations support you warmly, and leave confused."
+      }
+    ]
+  },
+  {
+    "id": "EXT_748",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "jpn",
+      "stage_vote"
+    ],
+    "title": "The Cabinet Bows a Little Longer",
+    "brief": "Nobody has asked you to resign. Your ministers simply bow a little longer, as one does to something ending.",
+    "choices": [
+      {
+        "label": "Resign with dignity",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You take responsibility for things you did, and some you did not. Trains run on time."
+      },
+      {
+        "label": "Dissolve the house",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1
+        },
+        "outcome": "The members shout three cheers, as is custom, and run to their trains."
+      },
+      {
+        "label": "Bow longer still",
+        "effects": {
+          "diplomacy": 1,
+          "military": -1
+        },
+        "outcome": "It goes on for some time. Someone's back gives way, and the crisis with it."
+      }
+    ]
+  },
+  {
+    "id": "EXT_749",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "ind",
+      "india",
+      "stage_vote"
+    ],
+    "title": "The Members Are at a Resort",
+    "brief": "Before the confidence vote, both sides have locked their members in luxury resorts, so nobody can bribe them.",
+    "choices": [
+      {
+        "label": "Find a better resort",
+        "effects": {
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "It has an elephant. Nine members ask to change sides."
+      },
+      {
+        "label": "Release them all",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "They come home sunburnt, loyal and slightly disappointed."
+      },
+      {
+        "label": "Vote this evening",
+        "effects": {
+          "military": 1,
+          "legitimacy": -1
+        },
+        "outcome": "Four buses race to the capital. One stops for tea, and decides the government."
+      }
+    ]
+  },
+  {
+    "id": "EXT_750",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "isr",
+      "stage_vote"
+    ],
+    "title": "One Seat and a Wedding",
+    "brief": "The government falls if one member misses tonight's vote. He is at his daughter's wedding. Both parties sent cars.",
+    "choices": [
+      {
+        "label": "Let him dance",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You lose the vote by one. He sends you a slice of cake, and his thanks."
+      },
+      {
+        "label": "Pair the votes",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "A rival sits out in his place. It is an old courtesy, and it still works."
+      },
+      {
+        "label": "Hold the vote there",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The motion fails between the soup and the speeches."
+      }
+    ]
+  },
+  {
+    "id": "EXT_751",
+    "era": "1776",
+    "tier": "normal",
+    "minTurn": 7,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "patriots",
+      "crown",
+      "virginia",
+      "map_colonies",
+      "stage_vote"
+    ],
+    "title": "A Motion Against the Governor",
+    "brief": "The assembly has drawn up charges against the governor, by candle, in a tavern. He has locked the assembly.",
+    "choices": [
+      {
+        "label": "Unlock the assembly",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "They return to their benches. They had grown fond of the tavern."
+      },
+      {
+        "label": "Answer the charges",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -1
+        },
+        "outcome": "He writes forty pages. The tavern-keeper reads them aloud, with voices."
+      },
+      {
+        "label": "Dissolve the tavern",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -2,
+          "heat": 1
+        },
+        "outcome": "There are nine other taverns."
+      }
+    ]
+  },
+  {
+    "id": "EXT_752",
+    "era": "coldwar",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "impeach",
+      "system_only",
+      "variant",
+      "usa",
+      "stage_trial"
+    ],
+    "title": "The Helicopter on the Lawn",
+    "brief": "The tapes are out and the votes are gone. Old friends from his party tell the president his number: fifteen.",
+    "choices": [
+      {
+        "label": "Resign tonight",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "He waves from the helicopter steps with both arms. His successor says the long nightmare is over."
+      },
+      {
+        "label": "Fight the trial",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "It lasts all autumn. The number does not get any bigger."
+      },
+      {
+        "label": "Burn the tapes",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -3
+        },
+        "outcome": "It was the first thing anyone suggested. It is now much too late."
+      }
+    ]
+  }
+]

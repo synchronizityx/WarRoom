@@ -16,6 +16,9 @@ import strongCanadaPack14 from "./strongCanadaPack14.json";
 import comebackPack15Cards from "./comebackPack15Cards.json";
 import southernHarvestCard from "./southernHarvestCard.json";
 import patch4aPack from "./patch4aPack.json";
+import claudeImpeachmentPack from "./claudeImpeachmentPack.json";
+import claudeMidtermsPack from "./claudeMidtermsPack.json";
+import copilot4dPack from "./copilot4dPack.json";
 import tickerBlurbs from "./tickerBlurbs.json";
 
 function asPack(id: string, events: PackEvent[], eras: string[] = ["modern", "openworld"]): ContentPack {
@@ -42,6 +45,9 @@ export const PACKS: readonly ContentPack[] = [
   asPack("comebackPack15", comebackPack15Cards as unknown as PackEvent[], ["openworld"]),
   asPack("southernHarvestCard", southernHarvestCard as unknown as PackEvent[], ["openworld"]),
   asPack("patch4aPack", patch4aPack as unknown as PackEvent[], ["modern", "openworld", "coldwar", "ww2", "revwar"]),
+  asPack("claudeImpeachmentPack", claudeImpeachmentPack as unknown as PackEvent[], ["modern", "openworld"]),
+  asPack("claudeMidtermsPack", claudeMidtermsPack as unknown as PackEvent[], ["modern", "openworld"]),
+  asPack("copilot4dPack", copilot4dPack as unknown as PackEvent[], ["modern", "openworld"]),
 ];
 
 export const TICKER_BLURBS: readonly TickerBlurb[] = [

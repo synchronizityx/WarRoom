@@ -51,18 +51,18 @@ function tagsOf(event: { tags?: string[] }) {
 
 function ownCount(power: string) {
   const aliases = nationAliasTags(power);
-  return allPackEvents().filter((event) => cardIsOwn({ id: event.id, tags: tagsOf(event), minTurn: 1 }, aliases) && !tagsOf(event).includes("accountability")).length;
+  return allPackEvents().filter((event) => cardIsOwn({ id: event.id, tags: tagsOf(event), minTurn: 1 }, aliases) && !tagsOf(event).includes("accountability") && !tagsOf(event).includes("system_only")).length;
 }
 
 describe("Patch 4A pack load", () => {
   it("grows the live deck by exactly 905 cards and keeps every tag", () => {
     const events = allPackEvents();
-    expect(events.length).toBe(1598);
+    expect(events.length).toBe(1811);
     const ids = events.map((event) => event.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(events.length - 693).toBe(905);
+    expect(events.length - 693).toBe(1118);
     expect(events.filter((event) => tagsOf(event).includes("2026")).length).toBe(64);
-    expect(events.filter((event) => tagsOf(event).includes("accountability")).length).toBe(67);
+    expect(events.filter((event) => tagsOf(event).includes("accountability") && !tagsOf(event).includes("system_only")).length).toBe(67);
     expect(events.filter((event) => isHeld4BCard(event)).length).toBe(74);
     expect(events.some((event) => tagsOf(event).includes("map_new_england"))).toBe(true);
     expect(events.some((event) => tagsOf(event).includes("attempt_01"))).toBe(true);
@@ -135,7 +135,7 @@ describe("Patch 4A exclusive 1776 groups", () => {
 
 describe("Patch 4A accountability gate", () => {
   it("loads all 67 accountability cards with effects inside -3..+3", () => {
-    const cards = allPackEvents().filter((event) => tagsOf(event).includes("accountability"));
+    const cards = allPackEvents().filter((event) => tagsOf(event).includes("accountability") && !tagsOf(event).includes("system_only"));
     expect(cards).toHaveLength(67);
     expect(cards.every((event) => event.id.startsWith("ACC_") || event.id.startsWith("RDP_"))).toBe(true);
     for (const card of cards) {

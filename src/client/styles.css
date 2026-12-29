@@ -508,6 +508,8 @@ body.shake-hard #tv { animation: shakeHard .32s linear; }
 .card { background: var(--panel); border: 1px solid #3d5a80; border-radius: 14px; padding: 12px; }
 .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .dilemma { font-size: 16px; line-height: 1.35; color: #fff4d2; }
+.alleged-basis, .vote-tally { margin: 8px 0 0; font-size: 13px; color: #ffe7a3; }
+.alleged-basis p { margin: 2px 0; }
 .levers { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .lever { font-style: normal; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 800; }
 .lever.up { background: #143d2a; color: #3ddc84; }

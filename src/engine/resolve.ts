@@ -39,6 +39,7 @@ import { applyOpenWorldChoice, maybeSpinOpenWorld } from "./openworld.ts";
 import { allPackEvents, mapPackField, packEffectsFor, tickerLine, toPackCrisis } from "./content/packLoader.ts";
 import { muzeTrackEvents, resolveScenarioTrack } from "./muzeTrack.ts";
 import { applyMirrorBonus, crisisForSeat, notePatch4BChoice, pickHeldCrisis, stampPatch4B } from "./patch4b.ts";
+import { captureChoiceSnapshot, publicPatch4D, recordResolvedChoice, stampPatch4D, tickPatch4DOverstay } from "./patch4d.ts";
 import { applyHarvestChoice, harvestCrisis, harvestEnding, stampHarvest } from "./southernHarvest.ts";
 import { tradeCampaignCrisis, tradeTicker } from "./longNegotiation.ts";
 import { ambientIncident } from "./antarctic.ts";
@@ -77,6 +78,10 @@ export function createMatch(opts: {
   scenarioTrack?: "standard" | "muze_track";
   trackForce?: string | null;
   termLimitsNext?: number;
+  impeachmentClaudeEnabled?: boolean;
+  impeachmentCopilotEnabled?: boolean;
+  impeachmentMode?: "alternate" | "claude" | "copilot" | "off";
+  stormy?: boolean;
 }): MatchState {
   const era = eraPack(opts.era || (opts.campaignId ? "openworld" : "modern"));
   const boardPreview = era.nations();
@@ -156,6 +161,12 @@ export function createMatch(opts: {
     }),
     termLimitsNext: Math.max(1, Math.min(9, opts.termLimitsNext || 1)),
     patch4b: {},
+    patch4d: {
+      impeachmentClaudeEnabled: opts.impeachmentClaudeEnabled ?? true,
+      impeachmentCopilotEnabled: opts.impeachmentCopilotEnabled ?? true,
+      impeachmentMode: opts.impeachmentMode || "alternate",
+      stormy: !!opts.stormy,
+    },
     debtEcho: null,
     govSwitch: era.id === "openworld" || era.id === "modern" ? true : !!opts.govSwitch,
     wildcardVotes: {},
@@ -171,6 +182,7 @@ export function createMatch(opts: {
   applyEraOpening(state, era);
   stampMarkets(state);
   stampDossiers(state);
+  stampPatch4D(state);
   if (opts.campaignId) {
     const camp = campaignById(opts.campaignId);
     camp?.apply(state);
@@ -235,7 +247,9 @@ function applyOrder(state: MatchState, power: PowerId, order: Order, cause: stri
   if (order.type === "choice" && order.choiceId) {
     const card = crisisForSeat(state, power);
     if (card) {
+      const before = captureChoiceSnapshot(state, power);
       applyChoice(state, power, card, order.choiceId, cause);
+      recordResolvedChoice(state, power, card, order.choiceId, before);
       return;
     }
   }
@@ -1308,7 +1322,11 @@ function maybeRareOrHook(state: MatchState, power: PowerId): CrisisCard | null {
 }
 
 function checkWinner(state: MatchState) {
-  if (state.turn < state.maxTurns && !Object.values(state.nations).some((n) => n.kind === "power" && (n.legitimacy <= 8 || n.prosperity <= 8))) {
+  tickPatch4DOverstay(state);
+  if (state.winner) return;
+  const collapse = Object.values(state.nations).some((n) => n.kind === "power" && (n.legitimacy <= 8 || n.prosperity <= 8));
+  const onlineKeepsPlaying = state.mode === "mp" && !!state.patch4d?.story && state.patch4d.story.stage !== "idle" && state.patch4d.story.stage !== "resolved";
+  if (state.turn < state.maxTurns && (!collapse || onlineKeepsPlaying)) {
     return;
   }
   if (state.era === "ufo1947") {
@@ -1533,6 +1551,7 @@ export function publicView(state: MatchState, code: string, you?: PowerId, extra
     lastWildcardReveal: you ? state.lastWildcardReveal : undefined,
     dossiers: publicDossiers(state, you),
     lastDossierDelta: you && state.lastDossierActor === you ? state.lastDossierDelta : undefined,
+    patch4d: publicPatch4D(state, you),
     market: you ? publicMarket(state, you) : null,
     govTypes: state.govSwitch ? GOV_TYPES.map((g) => ({ id: g.id, label: g.label })) : [],
     resentment: resentmentLine(state, you),
@@ -1576,6 +1595,7 @@ export function migrateMatch(state: MatchState): MatchState {
   if (state.packSeen == null) state.packSeen = [];
   if (state.lastAccountabilityTurn == null) state.lastAccountabilityTurn = -10;
   stampPatch4B(state);
+  stampPatch4D(state);
   if (!state.scenarioTrack) {
     state.scenarioTrack = resolveScenarioTrack({
       seed: state.seed,

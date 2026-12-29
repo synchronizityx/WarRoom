@@ -9,6 +9,7 @@ import {
   turnsRemaining,
 } from "./matchLength.ts";
 import { scriptedCrisisCampaign } from "./muzeTrack.ts";
+import { pickPatch4DCrisis } from "./patch4d.ts";
 
 export const CUBA_CHAIN_IDS = [
   "EXT_560", "EXT_561", "EXT_562", "EXT_563", "EXT_564", "EXT_565", "EXT_566", "EXT_567",
@@ -291,19 +292,17 @@ function maybeWildcard(state: MatchState, shownTurn: number): CrisisCard | null 
   const mayhem = !forbidden && nextRng(state) < MAYHEM_CHANCE;
   if (!forbidden && !mayhem) return null;
   if (forbidden) {
+    if (shownTurn + 1 > state.maxTurns) return null;
     const openers = FORBIDDEN_MIRRORS
       .map(([opener]) => eventById(opener))
       .filter((event): event is PackEvent => !!event && eraFitsWildcard(event, state.era) && shownTurn >= (event.minTurn || 1) && reachable(event, state.maxTurns));
     if (!openers.length) return null;
     const opener = openers[Math.floor(nextRng(state) * openers.length)];
     const twinId = FORBIDDEN_MIRRORS.find((pair) => pair[0] === opener.id)?.[1];
+    if (!twinId || shownTurn + 1 > state.maxTurns) return null;
     held.wildcardOpener = opener.id;
-    if (twinId && shownTurn + 1 <= state.maxTurns) {
-      held.wildcardTwin = twinId;
-      held.wildcardTwinTurn = shownTurn + 1;
-    } else {
-      held.wildcardDone = true;
-    }
+    held.wildcardTwin = twinId;
+    held.wildcardTwinTurn = shownTurn + 1;
     markSeen(state, twinId ? [opener.id, twinId] : [opener.id]);
     clearSeatCrises(state);
     return deal(state, opener);
@@ -371,6 +370,13 @@ function delayDueThumbs(state: MatchState, shownTurn: number) {
   held.thumbs = (held.thumbs || []).filter((row) => row.dueTurn <= state.maxTurns);
 }
 
+function delayWildcardTwin(state: MatchState, shownTurn: number) {
+  const held = bag(state);
+  if (held.wildcardTwin && (held.wildcardTwinTurn || 0) <= shownTurn) {
+    held.wildcardTwinTurn = Math.min(state.maxTurns, shownTurn + 1);
+  }
+}
+
 function dueThumbAtDeadline(state: MatchState, shownTurn: number) {
   return (bag(state).thumbs || []).some((row) => row.dueTurn <= shownTurn && shownTurn >= thumbDeadline(row));
 }
@@ -385,17 +391,30 @@ export function pickHeldCrisis(state: MatchState, shownTurn: number): CrisisCard
   const running = chainCard(state, shownTurn);
   if (running) {
     delayDueThumbs(state, shownTurn);
+    delayWildcardTwin(state, shownTurn);
     return running;
   }
   const cuba = maybeStartCuba(state, shownTurn);
   if (cuba) {
     delayDueThumbs(state, shownTurn);
+    delayWildcardTwin(state, shownTurn);
     return cuba;
   }
   const missiles = maybeStartMissiles(state, shownTurn);
   if (missiles) {
     delayDueThumbs(state, shownTurn);
+    delayWildcardTwin(state, shownTurn);
     return missiles;
+  }
+  if (shownTurn >= state.maxTurns && bag(state).wildcardTwin && (bag(state).wildcardTwinTurn || 0) <= shownTurn) {
+    const lastTwin = maybeWildcard(state, shownTurn);
+    if (lastTwin) return lastTwin;
+  }
+  const systemStory = pickPatch4DCrisis(state, shownTurn);
+  if (systemStory) {
+    delayDueThumbs(state, shownTurn);
+    delayWildcardTwin(state, shownTurn);
+    return systemStory;
   }
   const twin = maybeThumbTwin(state, shownTurn);
   if (twin) return twin;

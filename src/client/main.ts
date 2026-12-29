@@ -1021,6 +1021,18 @@ function stageFill(iso: string, era: string, d = "") {
 function rgnStamp() {
   return `<div class="rgn-stamp"><svg viewBox="0 0 28 32" width="16" height="18" aria-hidden="true"><path d="M14 1.2 25.4 6.1v8.6c0 7.4-5.2 12.8-11.4 15.1C7.8 27.5 2.6 22.1 2.6 14.7V6.1L14 1.2Z" fill="#2c3544" stroke="#b7a46a" stroke-width="1.3"/><path d="M8.2 15.4 12.2 19.3 20 11.2" fill="none" stroke="#d7c48a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><button type="button" class="rgn-r" data-rgn-r>R</button>GN <button type="button" class="rgn-s" data-rgn-s>S</button>ECURED</span></div>`;
 }
+function allegedBasisHtml() {
+  const rows = match?.patch4d?.allegedBasis || [];
+  const tally = match?.patch4d?.voteTally;
+  if (!rows.length && !tally) return "";
+  const basis = rows.length
+    ? `<div class="alleged-basis"><p class="muted">ALLEGED BASIS</p>${rows.map((row: any) => `<p>${row.title} · turn ${row.turn} · ${row.choiceLabel}</p>`).join("")}</div>`
+    : "";
+  const vote = tally
+    ? `<p class="vote-tally">VOTE TALLY: ${tally.for} for, ${tally.against} against, ${tally.abstaining} abstaining, threshold ${tally.threshold} of ${tally.chamber}.</p>`
+    : "";
+  return `${basis}${vote}`;
+}
 function barRow(label: string, value: number, tone: "gold" | "red" | "green" = "gold") {
   const n = Math.max(0, Math.min(100, Math.round(value || 0)));
   return `<div class="bar"><span>${label}</span><em><i class="${tone}" style="width:${n}%"></i></em><b>${n}</b></div>`;
@@ -2063,7 +2075,7 @@ function gameScreen() {
     ${harvestHtml()}
     ${duelHtml()}
     ${ambientHtml()}
-    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p>${crisisTitleHtml(match.crisis)}<p class="dilemma">${match.crisis.body}</p>${selected.find((o) => o.type === "choice") ? `<p class="answered">ANSWERED: ${selected.find((o) => o.type === "choice")?.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || selected.some((o) => o.type === "choice") ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
+    ${match.crisis ? `<div class="card crisiscard ${crisisFlip}" style="margin:8px 12px"><p class="muted">${String(match.crisis.id || "").startsWith("dossier-") ? "SPY DOSSIER" : "CRISIS CARD"}</p>${crisisTitleHtml(match.crisis)}<p class="dilemma">${match.crisis.body}</p>${allegedBasisHtml()}${selected.find((o) => o.type === "choice") ? `<p class="answered">ANSWERED: ${selected.find((o) => o.type === "choice")?.label}</p>` : ""}<div class="actions">${match.crisis.choices.map((c: any) => `<button class="action" data-choice="${c.id}" ${locked || selected.some((o) => o.type === "choice") ? "disabled" : ""}><b>${c.label}</b><span class="levers">${leverPills(c.hint)}</span></button>`).join("")}</div></div>` : ""}
     <div class="slots">${[0, 1, 2].map((i) => `<div class="slot ${selected[i] ? "filled" : ""}">${selected[i] ? labelOf(selected[i]) : "Order " + (i + 1)}</div>`).join("")}</div>
     ${match.winner ? `<div class="endrow"><button class="primary" id="rematch">PLAY AGAIN</button><button class="primary" id="quickRematchDeck">QUICK REMATCH</button></div>` : ""}
     <p class="muted" id="wait" style="margin:0 12px 12px">${waitCopy()}</p>

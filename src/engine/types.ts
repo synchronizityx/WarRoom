@@ -298,6 +298,30 @@ export interface MatchState {
     thumbs?: { pair: string; twinId: string; dueTurn: number; openedTurn?: number }[];
     thumbsClosed?: string[];
   };
+  patch4d?: {
+    impeachmentClaudeEnabled?: boolean;
+    impeachmentCopilotEnabled?: boolean;
+    impeachmentMode?: "alternate" | "claude" | "copilot" | "off";
+    stormy?: boolean;
+    accountabilitySystem?: "claude" | "copilot" | "off";
+    ledger?: Record<string, { cardId: string; title: string; turn: number; choiceLabel: string; effects: Record<string, number>; points: number }[]>;
+    midtermsHeld?: boolean;
+    midtermsResult?: "hold" | "split" | "wave";
+    campaignScore?: number;
+    story?: {
+      stage: string;
+      attempts: number;
+      swing: number;
+      exhibit?: { cardId: string; title: string; turn: number; choiceLabel: string; effects: Record<string, number>; points: number };
+      alleged?: { cardId: string; title: string; turn: number; choiceLabel: string; effects: Record<string, number>; points: number }[];
+      charge?: string;
+      tally?: { for: number; against: number; abstaining: number; threshold: number; chamber: number };
+      welcome?: number;
+      overstayTurns?: number;
+      caretakerUsed?: boolean;
+      waitTurn?: number;
+    };
+  };
   harvest?: {
     treasury: number;
     stability: number;
@@ -464,6 +488,13 @@ export interface PublicMatch {
   } | null;
   ambientIncident?: MatchState["ambientIncident"];
   dmMode?: MatchState["dmMode"];
+  patch4d?: {
+    accountabilitySystem?: "claude" | "copilot" | "off";
+    allegedBasis?: { cardId: string; title: string; turn: number; choiceLabel: string; points: number }[];
+    voteTally?: { for: number; against: number; abstaining: number; threshold: number; chamber: number } | null;
+    evidence?: { cardId: string; title: string; turn: number; choiceLabel: string; points: number }[];
+    midtermsHeld?: boolean;
+  };
 }
 
 export const POWERS: PowerId[] = ["usa", "prc", "eu", "rus"];

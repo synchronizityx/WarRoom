@@ -1,0 +1,613 @@
+[
+  {
+    "id": "EXT_753",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "The Middle of the Term",
+    "brief": "The midterms are coming. You are not on the ballot. Everybody voting will be thinking about you anyway.",
+    "choices": [
+      {
+        "label": "Campaign hard",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1
+        },
+        "outcome": "You shake nine thousand hands. One will not let go, and has questions about drains."
+      },
+      {
+        "label": "Stay at work",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "It is dignified. Your candidates would have liked less dignity."
+      },
+      {
+        "label": "Blame the weather",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The weather is polling better than you."
+      }
+    ]
+  },
+  {
+    "id": "EXT_754",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "Please Do Not Visit",
+    "brief": "A candidate from your own party has asked you to support her by staying very far away.",
+    "choices": [
+      {
+        "label": "Respect her wishes",
+        "effects": {
+          "diplomacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "She wins the debate. She thanks everyone except you, warmly."
+      },
+      {
+        "label": "Visit anyway",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "She is photographed looking at you as one looks at a wasp."
+      },
+      {
+        "label": "Endorse her opponent",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -2
+        },
+        "outcome": "It works immediately."
+      }
+    ]
+  },
+  {
+    "id": "EXT_755",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 9,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "The Baby Has Been Kissed",
+    "brief": "You have kissed a baby. It is now crying in every newspaper. The baby's grandmother is undecided, and influential.",
+    "choices": [
+      {
+        "label": "Call the grandmother",
+        "effects": {
+          "diplomacy": 1,
+          "intel": -1
+        },
+        "outcome": "She talks for an hour. She has a plan for the railways."
+      },
+      {
+        "label": "Kiss more babies",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1
+        },
+        "outcome": "The average falls no further. It does not rise."
+      },
+      {
+        "label": "Publish a policy",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "Eleven people read it. All eleven vote, and tell others."
+      }
+    ]
+  },
+  {
+    "id": "EXT_756",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "A Poll Has Been Found",
+    "brief": "A poll says you will win by nine. Another says you will lose by nine. They were conducted in the same pub.",
+    "choices": [
+      {
+        "label": "Trust the good one",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "The curtains are ordered."
+      },
+      {
+        "label": "Trust the bad one",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "Your volunteers knock on every door, twice, in the rain."
+      },
+      {
+        "label": "Buy the pub",
+        "effects": {
+          "budget": -1,
+          "intel": 2
+        },
+        "outcome": "The regulars are undecided. The darts are excellent."
+      }
+    ]
+  },
+  {
+    "id": "EXT_757",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "A Bridge in Every District",
+    "brief": "Your advisers suggest announcing forty bridges before the vote. Thirty-one districts have no river.",
+    "choices": [
+      {
+        "label": "Announce them all",
+        "effects": {
+          "cohesion": 2,
+          "budget": -3
+        },
+        "outcome": "The ribbon is cut on a bridge over a car park."
+      },
+      {
+        "label": "Build the nine",
+        "effects": {
+          "legitimacy": 2,
+          "budget": -1
+        },
+        "outcome": "Nine towns are grateful. Thirty-one ask what they did wrong."
+      },
+      {
+        "label": "Announce nothing",
+        "effects": {
+          "budget": 2,
+          "cohesion": -1
+        },
+        "outcome": "The treasury is delighted. The treasury has one vote."
+      }
+    ]
+  },
+  {
+    "id": "EXT_758",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "The Debate Has a Moth",
+    "brief": "During the big debate, a moth has landed on your candidate's nose. She has not moved. The nation is transfixed.",
+    "choices": [
+      {
+        "label": "Praise her calm",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "She becomes 'the one with the moth'. She wins by six."
+      },
+      {
+        "label": "Blame the venue",
+        "effects": {
+          "legitimacy": -1,
+          "intel": 1
+        },
+        "outcome": "The venue has a moth policy. It was not consulted."
+      },
+      {
+        "label": "Say nothing",
+        "effects": {
+          "legitimacy": 1,
+          "cohesion": -1
+        },
+        "outcome": "The moth receives four hundred write-in votes."
+      }
+    ]
+  },
+  {
+    "id": "EXT_759",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_campaign"
+    ],
+    "title": "The Longest Queue",
+    "brief": "One polling station has a six-hour queue. It serves people who vote against you. Your staff mention this, with a wink.",
+    "choices": [
+      {
+        "label": "Send more booths",
+        "effects": {
+          "legitimacy": 3,
+          "budget": -1
+        },
+        "outcome": "They vote in twenty minutes, mostly against you. Several nod at your portrait."
+      },
+      {
+        "label": "Wink back",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "Somebody saw the wink."
+      },
+      {
+        "label": "Bring them chairs",
+        "effects": {
+          "legitimacy": 1,
+          "diplomacy": 1,
+          "budget": -1
+        },
+        "outcome": "An old man votes against you, and thanks you for the chair."
+      }
+    ]
+  },
+  {
+    "id": "EXT_760",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_election_night"
+    ],
+    "title": "Too Close to Call",
+    "brief": "A man with a map has said 'too close to call' for five hours. He has started drawing horses.",
+    "choices": [
+      {
+        "label": "Wait it out",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You eat cold noodles with your family. It is a good night, in its way."
+      },
+      {
+        "label": "Declare victory",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "It is brave, loud and four hours early."
+      },
+      {
+        "label": "Go to bed",
+        "effects": {
+          "military": 1,
+          "intel": -1
+        },
+        "outcome": "You wake to the sound of someone choosing their words."
+      }
+    ]
+  },
+  {
+    "id": "EXT_761",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_election_night"
+    ],
+    "title": "A Box Is Late",
+    "brief": "One ballot box is coming by rowing boat, from an island of sixty voters. The whole legislature depends on it.",
+    "choices": [
+      {
+        "label": "Row to meet it",
+        "effects": {
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "The boatman lets you hold the lantern. He will not tell you how he voted."
+      },
+      {
+        "label": "Count without it",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -3
+        },
+        "outcome": "Sixty islanders arrive in person."
+      },
+      {
+        "label": "Send a warship",
+        "effects": {
+          "military": 1,
+          "diplomacy": -1,
+          "budget": -1
+        },
+        "outcome": "The box is saluted. It contains fifty-nine votes and a recipe."
+      }
+    ]
+  },
+  {
+    "id": "EXT_762",
+    "era": "open",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_result",
+      "result_wave"
+    ],
+    "title": "The Wave",
+    "brief": "You have lost both houses. Your successor's friends are measuring rooms. A junior aide is crying, because he believed your speech.",
+    "choices": [
+      {
+        "label": "Accept the verdict",
+        "effects": {
+          "legitimacy": 3,
+          "cohesion": -1
+        },
+        "outcome": "You sit with the aide for a while. Then you both go back to work."
+      },
+      {
+        "label": "Fight every seat",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -2,
+          "budget": -1
+        },
+        "outcome": "The recount finds eleven votes. Six are for them."
+      },
+      {
+        "label": "Offer to share",
+        "effects": {
+          "diplomacy": 3,
+          "cohesion": -2
+        },
+        "outcome": "They had prepared for war, and need a minute."
+      }
+    ]
+  },
+  {
+    "id": "EXT_763",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_result",
+      "result_split"
+    ],
+    "title": "One House Each",
+    "brief": "You have kept one house and lost the other. Nothing can now pass without a miracle, a crisis or a buffet.",
+    "choices": [
+      {
+        "label": "Order the buffet",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1
+        },
+        "outcome": "A tax bill is agreed beside the prawns."
+      },
+      {
+        "label": "Govern alone",
+        "effects": {
+          "military": 1,
+          "cohesion": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Your pen gets tired. The courts get busy."
+      },
+      {
+        "label": "Wait for a crisis",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "You do not wait long."
+      }
+    ]
+  },
+  {
+    "id": "EXT_764",
+    "era": "open",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_result",
+      "result_hold"
+    ],
+    "title": "Against All Custom",
+    "brief": "Leaders almost always lose the midterms. You have not. Nobody prepared for this, including your speechwriter.",
+    "choices": [
+      {
+        "label": "Be humble",
+        "effects": {
+          "legitimacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "You thank the voters in one sentence. It is the most popular thing you ever say."
+      },
+      {
+        "label": "Be unbearable",
+        "effects": {
+          "cohesion": 3,
+          "diplomacy": -2
+        },
+        "outcome": "It is a very long evening for everybody else."
+      },
+      {
+        "label": "Spend it fast",
+        "effects": {
+          "legitimacy": 1,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "You pass three big things in a month. Two of them work."
+      }
+    ]
+  },
+  {
+    "id": "EXT_765",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_midterm_after"
+    ],
+    "title": "The New Class Arrives",
+    "brief": "The new lawmakers have arrived. The youngest has already found the secret staircase. The oldest is still looking for it.",
+    "choices": [
+      {
+        "label": "Welcome them all",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -1
+        },
+        "outcome": "The young one asks what the job is like. You tell her the truth."
+      },
+      {
+        "label": "Meet your own",
+        "effects": {
+          "cohesion": 1,
+          "diplomacy": -1
+        },
+        "outcome": "They have questions about the bridges."
+      },
+      {
+        "label": "Seal the staircase",
+        "effects": {
+          "intel": 1,
+          "legitimacy": -1
+        },
+        "outcome": "It was the only quick way to the toilets."
+      }
+    ]
+  },
+  {
+    "id": "EXT_766",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_midterm_after",
+      "result_wave"
+    ],
+    "title": "They Have Found the Gavel",
+    "brief": "The new majority has a gavel, a grudge and a list of forty inquiries. Number seven is about the raccoon.",
+    "choices": [
+      {
+        "label": "Open the archives",
+        "effects": {
+          "legitimacy": 2,
+          "intel": -2
+        },
+        "outcome": "Thirty-nine are dropped. The raccoon hearing is standing room only."
+      },
+      {
+        "label": "Fight all forty",
+        "effects": {
+          "cohesion": 1,
+          "legitimacy": -1,
+          "budget": -1
+        },
+        "outcome": "Your lawyers send their children to very good schools."
+      },
+      {
+        "label": "Trade a bill",
+        "effects": {
+          "diplomacy": 2,
+          "cohesion": -2
+        },
+        "outcome": "Twelve inquiries vanish, and a hospital appears."
+      }
+    ]
+  },
+  {
+    "id": "EXT_767",
+    "era": "open",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "ext",
+      "midterm",
+      "system_only",
+      "stage_midterm_after"
+    ],
+    "title": "The Defeated Send a Card",
+    "brief": "Forty of your members lost their seats. They have sent one signed card. It says, 'We voted for it anyway.'",
+    "choices": [
+      {
+        "label": "Visit each one",
+        "effects": {
+          "legitimacy": 2,
+          "military": -1
+        },
+        "outcome": "It takes three weeks. Nobody asks you for anything."
+      },
+      {
+        "label": "Find them jobs",
+        "effects": {
+          "cohesion": 2,
+          "legitimacy": -1,
+          "budget": -1
+        },
+        "outcome": "There are now forty ambassadors to small, sunny places."
+      },
+      {
+        "label": "Pin up the card",
+        "effects": {
+          "cohesion": 1,
+          "intel": -1
+        },
+        "outcome": "You see it each time you are about to ask somebody for a vote."
+      }
+    ]
+  }
+]

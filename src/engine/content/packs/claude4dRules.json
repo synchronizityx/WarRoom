@@ -1,0 +1,1566 @@
+{
+  "version": 2,
+  "note": "Merged 4D rules for 12-turn matches. All chances are proposals; tune by playtest. system_only cards never enter normal draws.",
+  "evidence": {
+    "lookbackTurns": 6,
+    "record": "id, title, turn, chosen label, effects, points",
+    "points": {
+      "legitimacy_-2_or_worse": 1,
+      "heat_+2_or_more": 1,
+      "any_stat_at_-3": 1
+    },
+    "pickExhibit": "highest points, then most recent",
+    "chargeByWorstEffect": {
+      "budget": "misuse of public money",
+      "legitimacy": "abuse of office",
+      "diplomacy": "betrayal of allies",
+      "cohesion": "sowing public disorder",
+      "intel": "compromising state secrets",
+      "military": "neglect of defence",
+      "heat": "reckless endangerment of peace",
+      "fallback": "conduct in high office"
+    },
+    "maxEntries": 8,
+    "showUpTo": 3,
+    "needsEntries": 2,
+    "label": "ALLEGED BASIS"
+  },
+  "impeachment": {
+    "earliestTurn": 4,
+    "needsPoints": 2,
+    "triggerBase": 0.05,
+    "triggerPerPoint": 0.03,
+    "triggerCap": 0.16,
+    "maxAttemptsPerGame": 1,
+    "cooldownTurns": 0,
+    "fizzle": {
+      "rumble": 0.4,
+      "inquiry": 0.4
+    },
+    "fizzlePerSwing": -0.05,
+    "house": {
+      "base": 0.35,
+      "perSwing": 0.06,
+      "min": 0.05,
+      "max": 0.8
+    },
+    "trial": {
+      "base": 0.175,
+      "perSwing": 0.04,
+      "min": 0.03,
+      "max": 0.5
+    },
+    "lastStartTurn": 9,
+    "turnsPerStage": 1
+  },
+  "stormyPreset": {
+    "triggerBase": 0.15,
+    "triggerPerPoint": 0.1,
+    "triggerCap": 0.5,
+    "houseBase": 0.55,
+    "trialBase": 0.45,
+    "maxAttemptsPerGame": 2
+  },
+  "midterms": {
+    "oncePerGame": true,
+    "approval": "legitimacy meter scaled 0-100",
+    "incumbentPenalty": -6,
+    "approvalWeight": 0.35,
+    "perCampaignPoint": 1.5,
+    "luck": 6,
+    "holdAt": 0,
+    "splitAt": -10,
+    "effectOnHouse": {
+      "hold": -0.1,
+      "split": 0.05,
+      "wave": 0.2
+    },
+    "effectOnTrial": {
+      "hold": -0.05,
+      "split": 0.0,
+      "wave": 0.12
+    },
+    "turn": 8,
+    "campaignTurns": [
+      6,
+      7
+    ],
+    "resultTurn": 8,
+    "setHeldFlagBeforeResolving": true
+  },
+  "overstay": {
+    "welcomeStart": 4,
+    "welcomeMax": 6,
+    "lossPerTurn": 1,
+    "legitimacyPerTurn": -1,
+    "cardEveryTurns": 1,
+    "minimumTurnsBeforeExit": 3,
+    "decks": {
+      "welcome_3": [
+        4,
+        6
+      ],
+      "welcome_2": [
+        3,
+        3
+      ],
+      "welcome_1": [
+        1,
+        2
+      ],
+      "welcome_0": [
+        0,
+        0
+      ]
+    },
+    "atZero": "play both welcome_0 cards, then a polite exit",
+    "ifMatchEndsFirst": "CONSTITUTIONAL CRISIS UNRESOLVED",
+    "noForce": true
+  },
+  "decks": {
+    "rumble": [
+      "EXT_654",
+      "EXT_655",
+      "EXT_656",
+      "EXT_657",
+      "EXT_658",
+      "EXT_659",
+      "EXT_660",
+      "EXT_661",
+      "EXT_662",
+      "EXT_663",
+      "EXT_664",
+      "EXT_665",
+      "EXT_666",
+      "EXT_667",
+      "EXT_668",
+      "EXT_669",
+      "EXT_670",
+      "EXT_671"
+    ],
+    "inquiry": [
+      "EXT_672",
+      "EXT_673",
+      "EXT_674",
+      "EXT_675",
+      "EXT_676",
+      "EXT_677",
+      "EXT_678",
+      "EXT_679",
+      "EXT_680",
+      "EXT_681",
+      "EXT_682",
+      "EXT_683",
+      "EXT_684",
+      "EXT_685",
+      "EXT_686",
+      "EXT_687",
+      "EXT_688",
+      "EXT_689"
+    ],
+    "vote": [
+      "EXT_690",
+      "EXT_691",
+      "EXT_692",
+      "EXT_693",
+      "EXT_694",
+      "EXT_695",
+      "EXT_696",
+      "EXT_697",
+      "EXT_698",
+      "EXT_700",
+      "EXT_701",
+      "EXT_702",
+      "EXT_703"
+    ],
+    "impeachedCard": "EXT_704",
+    "trial": [
+      "EXT_705",
+      "EXT_706",
+      "EXT_707",
+      "EXT_708",
+      "EXT_709",
+      "EXT_710",
+      "EXT_711",
+      "EXT_712",
+      "EXT_713",
+      "EXT_714",
+      "EXT_715",
+      "EXT_716"
+    ],
+    "survived": [
+      "EXT_717",
+      "EXT_718",
+      "EXT_719",
+      "EXT_720",
+      "EXT_721",
+      "EXT_722",
+      "EXT_723",
+      "EXT_724",
+      "EXT_725",
+      "EXT_726"
+    ],
+    "convicted": [
+      "EXT_727",
+      "EXT_728",
+      "EXT_729",
+      "EXT_730"
+    ],
+    "overstay": [
+      "EXT_731",
+      "EXT_732",
+      "EXT_733",
+      "EXT_734",
+      "EXT_735",
+      "EXT_736",
+      "EXT_737",
+      "EXT_738",
+      "EXT_739",
+      "EXT_740",
+      "EXT_741",
+      "EXT_742"
+    ],
+    "campaign": [
+      "EXT_753",
+      "EXT_754",
+      "EXT_755",
+      "EXT_756",
+      "EXT_757",
+      "EXT_758",
+      "EXT_759"
+    ],
+    "electionNight": [
+      "EXT_760",
+      "EXT_761"
+    ],
+    "resultHold": [
+      "EXT_764"
+    ],
+    "resultSplit": [
+      "EXT_763"
+    ],
+    "resultWave": [
+      "EXT_762"
+    ],
+    "afterMidterms": [
+      "EXT_765",
+      "EXT_766",
+      "EXT_767"
+    ]
+  },
+  "variants": {
+    "uk": "EXT_743",
+    "canada": "EXT_744",
+    "prc": "EXT_745",
+    "rus": "EXT_746",
+    "eu": "EXT_747",
+    "jpn": "EXT_748",
+    "india": "EXT_749",
+    "isr": "EXT_750",
+    "era_1776": "EXT_751",
+    "coldwar_usa_trial": "EXT_752"
+  },
+  "needsTokens": [
+    "EXT_657",
+    "EXT_661",
+    "EXT_669",
+    "EXT_672",
+    "EXT_673",
+    "EXT_683",
+    "EXT_690",
+    "EXT_699",
+    "EXT_705",
+    "EXT_715",
+    "EXT_726",
+    "EXT_727"
+  ],
+  "modernOnly": [
+    "EXT_687",
+    "EXT_701"
+  ],
+  "choiceRules": {
+    "EXT_654": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_655": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_656": [
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_657": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_658": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_659": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_660": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_661": [
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_662": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_663": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_664": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_665": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_666": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_667": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_668": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_669": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_670": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_671": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_672": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_673": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_674": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_675": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_676": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_677": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_678": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_679": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_680": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_681": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_682": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_683": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_684": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_685": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_686": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_687": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_688": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_689": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_690": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_691": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_692": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_693": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_694": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_695": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_696": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_697": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_698": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_699": [
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_700": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_701": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_702": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_703": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_704": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_705": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_706": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_707": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_708": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_709": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_710": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_711": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_712": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_713": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_714": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_715": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_716": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_717": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_718": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_719": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_720": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_721": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_722": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_723": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_724": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_725": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_726": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_727": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "result": "overstay"
+      },
+      {
+        "result": "caretaker"
+      }
+    ],
+    "EXT_728": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "result": "overstay"
+      },
+      {
+        "result": "caretaker"
+      }
+    ],
+    "EXT_729": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "result": "overstay"
+      },
+      {
+        "result": "overstay"
+      }
+    ],
+    "EXT_730": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "result": "overstay"
+      },
+      {
+        "result": "caretaker"
+      }
+    ],
+    "EXT_731": [
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 0
+      }
+    ],
+    "EXT_732": [
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 0
+      }
+    ],
+    "EXT_733": [
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": -1
+      }
+    ],
+    "EXT_734": [
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": 1
+      }
+    ],
+    "EXT_735": [
+      {
+        "welcome": 1
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 0
+      }
+    ],
+    "EXT_736": [
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 1
+      }
+    ],
+    "EXT_737": [
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 1
+      }
+    ],
+    "EXT_738": [
+      {
+        "welcome": 1
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": -1
+      }
+    ],
+    "EXT_739": [
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": -1
+      },
+      {
+        "welcome": 0
+      }
+    ],
+    "EXT_740": [
+      {
+        "welcome": 1
+      },
+      {
+        "result": "stand_down"
+      },
+      {
+        "welcome": 1
+      }
+    ],
+    "EXT_741": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "welcome": 0
+      },
+      {
+        "result": "stand_down"
+      }
+    ],
+    "EXT_742": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "welcome": 0
+      },
+      {
+        "welcome": 0
+      }
+    ],
+    "EXT_743": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_744": [
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_745": [
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "result": "stand_down"
+      }
+    ],
+    "EXT_746": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_747": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_748": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": -1
+      }
+    ],
+    "EXT_749": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_750": [
+      {
+        "swing": 1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 0
+      }
+    ],
+    "EXT_751": [
+      {
+        "swing": -1
+      },
+      {
+        "swing": -1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_752": [
+      {
+        "result": "stand_down"
+      },
+      {
+        "swing": 1
+      },
+      {
+        "swing": 1
+      }
+    ],
+    "EXT_753": [
+      {
+        "campaign": 2
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": -1
+      }
+    ],
+    "EXT_754": [
+      {
+        "campaign": 1
+      },
+      {
+        "campaign": -1
+      },
+      {
+        "campaign": 2
+      }
+    ],
+    "EXT_755": [
+      {
+        "campaign": 1
+      },
+      {
+        "campaign": -1
+      },
+      {
+        "campaign": 1
+      }
+    ],
+    "EXT_756": [
+      {
+        "campaign": -1
+      },
+      {
+        "campaign": 2
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_757": [
+      {
+        "campaign": 2
+      },
+      {
+        "campaign": 1
+      },
+      {
+        "campaign": -1
+      }
+    ],
+    "EXT_758": [
+      {
+        "campaign": 2
+      },
+      {
+        "campaign": -1
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_759": [
+      {
+        "campaign": -1
+      },
+      {
+        "campaign": 1
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_760": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_761": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_762": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_763": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_764": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_765": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_766": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ],
+    "EXT_767": [
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      },
+      {
+        "campaign": 0
+      }
+    ]
+  },
+  "match": {
+    "assumedTurns": 12,
+    "confirmInRepo": true
+  },
+  "enabledModes": {
+    "modern": true,
+    "open": true,
+    "fixedHistoricalCampaigns": false
+  },
+  "postVerdict": {
+    "choices": [
+      "stand_down",
+      "overstay",
+      "caretaker"
+    ],
+    "caretaker": "Bargain for time: Welcome +1 once, legitimacy -1, and a promised leaving turn"
+  },
+  "multiplayer": {
+    "serverAuthoritative": true,
+    "seeded": true,
+    "publicVoteTally": true,
+    "evidencePrivateToOwner": true,
+    "convictedPlayerKeepsPlaying": true
+  },
+  "reserved": {
+    "EXT_699": "second story only (stormy preset)",
+    "EXT_752": "Cold War sandbox only",
+    "EXT_751": "1776 sandbox only"
+  }
+}

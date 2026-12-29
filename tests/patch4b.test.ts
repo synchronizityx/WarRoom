@@ -241,8 +241,9 @@ describe("Patch 4B term limits and thumbs", () => {
         vsAi: true,
       });
       const ids: string[] = [];
-      for (let i = 0; i < 14 && !match.winner; i++) {
+      for (let i = 0; i < 14; i++) {
         if (match.crisis?.id) ids.push(match.crisis.id);
+        if (match.winner || match.phase === "over") break;
         passTurn(match);
       }
       for (const pair of THUMB_PAIRS) {

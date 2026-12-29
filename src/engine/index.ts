@@ -50,6 +50,7 @@ export * from "./content/packLoader.ts";
 export * from "./matchLength.ts";
 export * from "./muzeTrack.ts";
 export * from "./patch4b.ts";
+export * from "./patch4d.ts";
 export * from "./content/pickEvent.ts";
 export * from "./southernHarvest.ts";
 export * from "./longNegotiation.ts";

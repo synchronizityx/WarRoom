@@ -12,6 +12,10 @@ function isTermLimitsCard(event: { tags?: string[] }) {
   return (event.tags || []).some((tag) => String(tag).toLowerCase() === "term_limits");
 }
 
+export function isSystemOnlyCard(event: { tags?: string[] }) {
+  return (event.tags || []).some((tag) => String(tag).toLowerCase() === "system_only");
+}
+
 const THUMB_IDS = new Set(Array.from({ length: 26 }, (_, i) => `EXT_${841 + i}`));
 
 export function isOpposingThumbsCard(event: { id?: string; tags?: string[] }) {
@@ -163,7 +167,7 @@ function eraDeck(era: string) {
   const cached = ERA_DECKS.get(era);
   if (cached) return cached;
   const deck = allPackEvents()
-    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)))
+    .filter((event) => eraFits(event, era) && !isHeld4BCard(event) && !isTermLimitsCard(event) && !isSystemOnlyCard(event) && !(era !== "openworld" && isOpposingThumbsCard(event)))
     .map((event) => ({
       ...event,
       tags: (event.tags || []).map((t) => t.toLowerCase()),
@@ -233,7 +237,7 @@ export function pickPackCrisis(state: MatchState, shownTurn = state.turn): Crisi
   const standard = reachableDeck(state, eraDeck(state.era), shownTurn);
   let pick: (PackEvent & Card) | undefined;
   if (matchOnMuzeTrack(state)) {
-    const muze = reachableDeck(state, asDeck(muzeTrackEvents()), shownTurn);
+    const muze = reachableDeck(state, asDeck(muzeTrackEvents().filter((event) => !isSystemOnlyCard(event))), shownTurn);
     const anchors = reachableDeck(
       state,
       asDeck(allPackEvents().filter((event) => (MUST_REMAIN_MODERN_ANCHORS as readonly string[]).includes(event.id))),

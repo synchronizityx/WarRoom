@@ -7,7 +7,7 @@ import tradeTickers from "../src/engine/content/packs/longNegotiationTickers.jso
 
 describe("Ashline content packs", () => {
   it("loads 1598 unique scenario cards and labeled ticker blurbs", () => {
-    expect(packEventCount()).toBe(1598);
+    expect(packEventCount()).toBe(1811);
     const ids = allPackEvents().map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(TICKER_BLURBS.length).toBeGreaterThanOrEqual(500);
@@ -17,7 +17,7 @@ describe("Ashline content packs", () => {
   });
 
   it("showcases a deep nation tag about 35-45% of the time", () => {
-    const deck = allPackEvents().map((e) => ({
+    const deck = allPackEvents().filter((e) => !(e.tags || []).some((tag) => String(tag).toLowerCase() === "system_only")).map((e) => ({
       id: e.id,
       tags: (e.tags || []).map((t) => t.toLowerCase()),
       minTurn: e.minTurn || 1,

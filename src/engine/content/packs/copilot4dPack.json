@@ -1,0 +1,4621 @@
+[
+  {
+    "id": "NS_IMP_001",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Emergency Tender",
+    "brief": "Auditors challenge an emergency contract awarded without competitive bids.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Unseal the tender file",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "The bid log goes public; auditors circle every handwritten margin note."
+      },
+      {
+        "label": "Freeze the vendor payout",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Payments halt pending review; contractors threaten to walk off site."
+      },
+      {
+        "label": "Stand by the waiver",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The emergency exemption holds; opposition whips start drafting subpoenas."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_002",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Missing Invoice",
+    "brief": "A committee cannot reconcile the invoices for your flagship infrastructure project.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Hand over raw receipts",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Boxes of freight slips reach the panel; two line items still refuse to add up."
+      },
+      {
+        "label": "Bring in outside accountants",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Forensic auditors take the floor; coalition partners watch the clock."
+      },
+      {
+        "label": "Blame legacy bookkeeping",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The cabinet cites an old ledger format; the press prints the blank column."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_003",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Preferred Supplier",
+    "brief": "Opponents allege that a supplier received unusually favorable treatment.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Rebid the whole package",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The contract reopens to rivals; the flagship schedule slips by a season."
+      },
+      {
+        "label": "Disclose the vetting notes",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Scoring sheets hit the docket; critics question the final tie-breaker."
+      },
+      {
+        "label": "Back the chosen vendor",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Delivery stays on track; rivals turn the supplier's logo into a slogan."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_004",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Midnight Extension",
+    "brief": "A major contract was renewed hours before an oversight deadline.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Cancel the late renewal",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "The midnight ink dries void; agency heads scramble for a bridge deal."
+      },
+      {
+        "label": "Send it to committee",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Lawmakers get a retroactive hearing; the contractor bills for standby hours."
+      },
+      {
+        "label": "Keep the extension live",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Operations never blink; the ethics clerk opens a fresh red folder."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_005",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Empty Warehouse",
+    "brief": "Paid emergency supplies cannot be located in the expected depot.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Order a depot sweep",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Inspectors count every pallet; half the shipment turns up in another province."
+      },
+      {
+        "label": "Claw back the payment",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Treasury freezes the vendor's escrow; lawyers file before noon."
+      },
+      {
+        "label": "Classify the stock list",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Depot numbers stay sealed for security; rumors fill the empty shelves."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_006",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Consultant Carousel",
+    "brief": "Several advisory contracts appear to duplicate the same work.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Cancel duplicate retainers",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Three advisory firms lose their badges; the ministry writes its own memo."
+      },
+      {
+        "label": "Publish every deliverable",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "The slide decks go online; reporters spot the same chart in four fonts."
+      },
+      {
+        "label": "Defend parallel advice",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Cabinet argues second opinions save money; taxpayers check the invoice."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_007",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Bridge Guarantee",
+    "brief": "Your cabinet guaranteed an expensive project despite written warnings.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Cap the state guarantee",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Exposure shrinks on paper; lenders immediately raise the project's rate."
+      },
+      {
+        "label": "Release the warning memos",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The engineers' letters hit the wire; the minister calls them routine caution."
+      },
+      {
+        "label": "Honor the full backing",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Steel keeps rising over the river; the treasury absorbs the quiet risk."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_008",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Auction Exception",
+    "brief": "A public asset was sold under an unexplained exception.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Nullify the private sale",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "The asset returns to the state registry; buyers demand a break fee."
+      },
+      {
+        "label": "Open the valuation model",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Appraisal spreadsheets go public; economists argue over the discount rate."
+      },
+      {
+        "label": "Certify the closing deed",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Cash hits the treasury account; critics call it a fire sale."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_009",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Defense Receipt",
+    "brief": "Legislators question why procurement records were withheld.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Declassify the price tags",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Redactions lift on unit costs; generals grumble about showing their hand."
+      },
+      {
+        "label": "Brief chairs in closed room",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Cleared lawmakers see the ledger; backbenchers still demand a floor vote."
+      },
+      {
+        "label": "Keep defense books sealed",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Procurement stays opaque; the oversight chair schedules a public stunt."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_010",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Regional Grant",
+    "brief": "A development grant appears to favor a politically useful district.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Redraw the grant formula",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Funds spread across six districts; your own regional whips fume in private."
+      },
+      {
+        "label": "Publish the scoring rubric",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Selection criteria appear online; rival towns still claim the map was tilted."
+      },
+      {
+        "label": "Disburse the district funds",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Shovels hit the ground on time; the opposition books ads in neighboring seats."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_011",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "procurement",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Procurement Clock",
+    "brief": "The government missed a mandatory review date on a large purchase.",
+    "angles": [
+      "Auditors: public spending needs a traceable record.",
+      "Cabinet: emergencies demand decisions before perfect paperwork."
+    ],
+    "choices": [
+      {
+        "label": "Pause for late compliance",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "The purchase freezes for thirty days; field offices ration what they have."
+      },
+      {
+        "label": "File a formal apology",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A procedural waiver passes committee; the clerk logs a formal reprimand."
+      },
+      {
+        "label": "Push the order through",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Hardware ships on schedule; oversight lawyers bookmark the missed date."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_012",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Extended Emergency",
+    "brief": "Your government extended exceptional powers after the original crisis faded.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Let the courts weigh in",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Judges take the emergency statute; ministers spend the week in briefs."
+      },
+      {
+        "label": "Trim the decree's scope",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Half the special powers expire tonight; neither side calls it a win."
+      },
+      {
+        "label": "Renew the full decree",
+        "effects": {
+          "heat": 1,
+          "military": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Order holds across the provinces; civil groups file an urgent writ."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_013",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Closed Checkpoint",
+    "brief": "An internal review disputes the legal basis for prolonged restrictions.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Submit the legal opinion",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Lawyers inspect the checkpoint memo; two paragraphs draw sharp red ink."
+      },
+      {
+        "label": "Reopen the main crossings",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Barriers lift at dawn; security chiefs warn of blind spots."
+      },
+      {
+        "label": "Keep checkpoints staffed",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Traffic stays vetted; commuters turn the wait into a nightly broadcast."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_014",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Quiet Surveillance Order",
+    "brief": "A committee discovers surveillance approvals with incomplete records.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Turn over the warrant log",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Incomplete folders reach the bench; the agency promises better forms."
+      },
+      {
+        "label": "Halt unlogged intercepts",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Taps go dark pending signatures; analysts complain of missing chatter."
+      },
+      {
+        "label": "Protect agency methods",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "The surveillance shield holds; lawmakers draft a sharper subpoena."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_015",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Missing Sunset Clause",
+    "brief": "An emergency directive contains no clear expiration date.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Invite a bench ruling",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Constitutional judges review the open-ended clause; hearings fill the calendar."
+      },
+      {
+        "label": "Insert a ninety-day cap",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "An expiration date joins the text; hawks grumble about the countdown."
+      },
+      {
+        "label": "Leave the clause open",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Executive flexibility survives; editorial boards print the calendar in bold."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_016",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Detention Review",
+    "brief": "Judges question delays in reviewing security-related detentions.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Fast-track every docket",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Special magistrates clear the backlog; prosecutors scramble to file."
+      },
+      {
+        "label": "Release low-risk detainees",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Bail orders sign before dusk; security hawks predict a backlash."
+      },
+      {
+        "label": "Maintain holding rules",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Custody protocols stay firm; appellate judges issue a terse warning."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_017",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Border Command Memo",
+    "brief": "An ambiguous command memo has become a legislative controversy.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Clarify the memo in court",
+        "effects": {
+          "intel": 1,
+          "military": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Legal counsel walks through every line; the press quotes the vaguest phrase."
+      },
+      {
+        "label": "Issue a tighter directive",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A rewritten order replaces the memo; field commanders ask which rule applies."
+      },
+      {
+        "label": "Back the field command",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Officers keep broad discretion; the opposition calls for a floor inquiry."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_018",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Civilian Access Order",
+    "brief": "Emergency restrictions kept civilian services closed longer than expected.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Review closures with judges",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A tribunal checks each shuttered office; clerks unlock half the doors."
+      },
+      {
+        "label": "Restore municipal hours",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Civic desks reopen by Monday; security liaisons lose their veto."
+      },
+      {
+        "label": "Hold the restricted status",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Perimeter rules remain intact; local mayors send an open protest."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_019",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Secret Classification",
+    "brief": "Officials dispute whether routine documents were overclassified.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Run a judicial declass",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "A panel strips stamps from routine memos; embarrassing typos make print."
+      },
+      {
+        "label": "Rewrite stamp guidelines",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Clerks get stricter secrecy rules; archives brace for a flood of requests."
+      },
+      {
+        "label": "Uphold the secrecy stamps",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Files stay in the vault; whistleblowers whisper to the morning papers."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_020",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Unreported Deployment",
+    "brief": "Lawmakers learn of an operation through a budget adjustment.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Brief the defense panel",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Lawmakers see the mission map; the budget line finally has a name."
+      },
+      {
+        "label": "Cap the mission mandate",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Deployment shrinks to a fixed window; commanders trim the patrol arc."
+      },
+      {
+        "label": "Cite operational security",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Details stay inside the war room; appropriators threaten to freeze funds."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_021",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Protest Permit",
+    "brief": "A disputed public-assembly restriction draws legal challenges.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Let magistrates set rules",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "The court drafts a neutral march route; police adjust the barricades."
+      },
+      {
+        "label": "Approve the plaza permit",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Marchers fill the square peacefully; cabinet hawks fret over the optics."
+      },
+      {
+        "label": "Enforce the assembly ban",
+        "effects": {
+          "heat": 1,
+          "military": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Streets stay clear of crowds; legal challenges stack at the courthouse."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_022",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "security",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Chain of Command",
+    "brief": "Conflicting instructions leave responsibility for a security decision unclear.",
+    "angles": [
+      "Civil rights office: exceptional powers need strict limits.",
+      "Security cabinet: a rushed retreat can expose the public."
+    ],
+    "choices": [
+      {
+        "label": "Produce the signal logs",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Time-stamped orders enter the record; two ministries point at each other."
+      },
+      {
+        "label": "Name one clear chain",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A single command charter passes; sidelined deputies nurse quiet grudges."
+      },
+      {
+        "label": "Shield command deliberations",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Internal cables stay private; the committee calls the silence an answer."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_023",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Unapproved Accord",
+    "brief": "A foreign agreement was announced before required legislative consultation.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Table the full accord",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Every clause hits the parliamentary floor; foreign envoys wince at the glare."
+      },
+      {
+        "label": "Ask for a floor vote",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Ratification opens in earnest; coalition whips price their loyalty."
+      },
+      {
+        "label": "Keep talks executive",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The deal stays in force by decree; lawmakers draft a censure motion."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_024",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Quiet Concession",
+    "brief": "Opponents allege that private negotiations traded away a public commitment.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Release the side letters",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Back-channel notes go public; critics circle the quiet trade-off."
+      },
+      {
+        "label": "Reopen the disputed clause",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Envoys return to the table; the neighbor's price goes up overnight."
+      },
+      {
+        "label": "Deny any secret bargain",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The ministry insists the text is whole; leaks keep dripping anyway."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_025",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Embassy Expense",
+    "brief": "An overseas diplomatic initiative exceeded its approved allocation.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Itemize the mission tab",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Every banquet and charter flight prints out; columnists feast for a week."
+      },
+      {
+        "label": "Submit a supplemental bill",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Lawmakers debate the overrun; ambassadors trim the reception menu."
+      },
+      {
+        "label": "Cover it from contingency",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The embassy stays open and lavish; auditors tag the transfer."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_026",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Border Promise",
+    "brief": "Your cabinet promised a neighbor terms that legislators never reviewed.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Publish the border pledge",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Neighbors read the same text as lawmakers; border mayors demand a seat."
+      },
+      {
+        "label": "Seek chamber endorsement",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The promise goes to a formal vote; amendments pile up by midnight."
+      },
+      {
+        "label": "Treat it as informal",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Cabinet calls it non-binding talk; the foreign capital looks unamused."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_027",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Unrecorded Meeting",
+    "brief": "The foreign ministry cannot produce minutes of a sensitive meeting.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Reconstruct the summary",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Aides sign sworn recollections; skeptics note what no one remembers."
+      },
+      {
+        "label": "Allow envoy testimony",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The diplomat answers committee questions; sensitive phrasing stays delicate."
+      },
+      {
+        "label": "Invoke diplomatic privilege",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The room stays off the record; speculation outruns the facts."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_028",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Trade Waiver",
+    "brief": "A controversial trade exemption was granted without full explanation.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Print the waiver rationale",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Economic models hit the press desk; domestic producers still protest."
+      },
+      {
+        "label": "Put tariffs to a vote",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "The chamber takes up the exemption; trade lobbyists pack the gallery."
+      },
+      {
+        "label": "Leave the waiver standing",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Cargo clears the port on time; rivals accuse the cabinet of favorites."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_029",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Sanctions Reversal",
+    "brief": "A sudden policy reversal triggers questions about who approved it.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Name the sign-off chain",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "The approval trail goes public; one deputy minister takes the heat."
+      },
+      {
+        "label": "Freeze the lift for review",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Sanctions pause in limbo while lawmakers debate; banks hate the fog."
+      },
+      {
+        "label": "Stand by the pivot",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The reversal holds; allies ask whether your word lasts a season."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_030",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Coalition Communique",
+    "brief": "Your allies dispute the meaning of a joint statement.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Issue a plain-text gloss",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "A joint footnote clarifies the stance; both capitals claim they won."
+      },
+      {
+        "label": "Bring allies to committee",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Parliamentary liaisons compare notes; the communique gets a quiet edit."
+      },
+      {
+        "label": "Let the ambiguity sit",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Diplomatic fog buys time; every side quotes the sentence it likes."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_031",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Diplomatic Appointment",
+    "brief": "A rushed appointment bypassed customary review.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Release the vetting dossier",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Background notes reach the chamber; one old board seat draws raised brows."
+      },
+      {
+        "label": "Hold a confirmation hearing",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "The nominee sits under bright lights; the embassy waits another month."
+      },
+      {
+        "label": "Swear the envoy in now",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "The post fills before the summit; senators log a procedural protest."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_032",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Secret Arbitration",
+    "brief": "An international dispute was submitted to arbitration without notice.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Unseal the arbitration brief",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Legal filings appear in the gazette; corporate lawyers adjust their pitch."
+      },
+      {
+        "label": "Ask chamber consent",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Legislators debate the tribunal's remit; the docket pauses for weeks."
+      },
+      {
+        "label": "Proceed behind closed doors",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Arbitrators keep working quietly; critics call it justice in a broom closet."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_033",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "diplomacy",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Ambassador Recall",
+    "brief": "An abrupt recall sparks accusations of political retaliation.",
+    "angles": [
+      "Foreign office: diplomacy requires discretion and speed.",
+      "Legislators: international commitments require accountability."
+    ],
+    "choices": [
+      {
+        "label": "Publish the recall cables",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Performance memos enter the record; the envoy's friends push back hard."
+      },
+      {
+        "label": "Offer a neutral posting",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A lateral transfer softens the blow; the committee still asks why now."
+      },
+      {
+        "label": "Affirm executive prerogative",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The recall stands without comment; foreign service morale dips."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_034",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Budget Transfer",
+    "brief": "Funds were moved between departments without a clear public explanation.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Open the transfer ledger",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Every shifted account appears in print; the sidelined ministry fumes."
+      },
+      {
+        "label": "Negotiate a midyear bill",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Appropriators split the difference; two pet projects survive the knife."
+      },
+      {
+        "label": "Defend cabinet reallocation",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The funds stay where you moved them; budget hawks draft a formal rebuke."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_035",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Reserve Withdrawal",
+    "brief": "Emergency reserves were spent earlier than the published plan allowed.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Post the drawdown schedule",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Citizens see where the rainy-day cash went; the vault looks thinner."
+      },
+      {
+        "label": "Agree to a replenishment cap",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Lawmakers lock in a payback plan; next quarter's budget tightens."
+      },
+      {
+        "label": "Justify the early spend",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The treasury stands pat; rating analysts add a cautious footnote."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_036",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Debt Office Warning",
+    "brief": "Treasury officials say their written warnings were ignored.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Release the debt memos",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Treasury cautions hit the front page; bond desks widen the spread."
+      },
+      {
+        "label": "Trim borrowing targets",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A leaner fiscal path passes; ministers lose their favorite ribbon-cuttings."
+      },
+      {
+        "label": "Dismiss the alarmists",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Growth forecasts stay rosy; the debt office keeps a dated copy."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_037",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Revenue Forecast",
+    "brief": "A legislative panel challenges an optimistic fiscal projection.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Publish raw tax models",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Independent economists rerun the math; the gap shrinks to a polite argument."
+      },
+      {
+        "label": "Adopt a cautious baseline",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Spending trims to match lower numbers; coalition partners grumble."
+      },
+      {
+        "label": "Stand by the upbeat line",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The forecast stays printed in ink; Q3 receipts will judge it."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_038",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Subsidy Extension",
+    "brief": "An expensive subsidy survived after its scheduled review.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Audit every subsidy check",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Beneficiary lists go public; three giant firms look awkwardly comfortable."
+      },
+      {
+        "label": "Phase it out over two years",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A sunset schedule calms the floor; industry groups lobby for extensions."
+      },
+      {
+        "label": "Keep the subsidy whole",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Factories keep humming; fiscal hawks add another line to the dossier."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_039",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Hidden Liability",
+    "brief": "Auditors discover a guarantee missing from the public balance sheet.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Restate the balance sheet",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "The hidden guarantee joins the main table; markets digest the honesty."
+      },
+      {
+        "label": "Set up a reserve cushion",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Cash sets aside to cover the risk; other agencies tighten their belts."
+      },
+      {
+        "label": "Call it off-book routine",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Accountants defend the footnote; auditors sharpen their pencils."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_040",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Currency Directive",
+    "brief": "A financial directive was issued without the usual consultations.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Explain the currency move",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A white paper lays out the logic; traders settle after a noisy morning."
+      },
+      {
+        "label": "Consult the monetary panel",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Central bankers get a formal seat; the directive softens at the edges."
+      },
+      {
+        "label": "Hold the directive firm",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The exchange rate steadies by force; exporters complain of whiplash."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_041",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Public Dividend",
+    "brief": "A politically popular payout left a critical program underfunded.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Show the program shortfall",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "The true trade-off hits the news; voters like the check but want the clinic."
+      },
+      {
+        "label": "Backfill the core service",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Emergency cuts elsewhere patch the hole; ministries trade quiet blame."
+      },
+      {
+        "label": "Champion the payout",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Households cash the dividend; opposition charts track the waiting lists."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_042",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Tax Exemption",
+    "brief": "A narrow tax benefit draws allegations of favoritism.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Name every beneficiary",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "The exemption list prints in full; two donors suddenly avoid cameras."
+      },
+      {
+        "label": "Broaden the relief bracket",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "More firms qualify for a smaller break; treasury swallows the cost."
+      },
+      {
+        "label": "Defend targeted relief",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The narrow carve-out stays; ethics watchdogs cite it in their brief."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_043",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Pension Transfer",
+    "brief": "Pension reserves were temporarily used for unrelated expenses.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Disclose the pension bridge",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Retiree unions read the exact figure; trust takes a bruised week."
+      },
+      {
+        "label": "Lock a repayment statute",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Interest-bearing payback becomes law; cash flow narrows elsewhere."
+      },
+      {
+        "label": "Call it standard cash sweep",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Treasury insists pensions are safe; retirees check their statements twice."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_044",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "finance",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Emergency Loan",
+    "brief": "A foreign loan contains conditions lawmakers say were concealed.",
+    "angles": [
+      "Treasury: financial flexibility protects critical services.",
+      "Budget committee: flexibility cannot erase oversight."
+    ],
+    "choices": [
+      {
+        "label": "Publish the loan covenants",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Every lender condition goes online; nationalists bristle at page twelve."
+      },
+      {
+        "label": "Renegotiate the tightest term",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Creditors soften one clause for a fee; lawmakers still glare."
+      },
+      {
+        "label": "Keep lender terms private",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Liquidity arrives on time; the opposition calls it a secret mortgage."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_045",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Unanswered Summons",
+    "brief": "A senior official ignored a legislative request for testimony.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Compel the official to sit",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Your deputy takes the witness chair; answers stay careful and dry."
+      },
+      {
+        "label": "Appoint a neutral mediator",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Written questions replace the spectacle; both sides claim half a win."
+      },
+      {
+        "label": "Assert executive immunity",
+        "effects": {
+          "heat": 1,
+          "intel": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The chair stays empty; the committee drafts a contempt citation."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_046",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Redacted Paragraph",
+    "brief": "A report contains extensive redactions that investigators dispute.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Lift non-sensitive blackouts",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Half the black bars vanish; reporters race to read what was underneath."
+      },
+      {
+        "label": "Let a judge inspect ink",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A retired jurist checks every redaction; most hold, three do not."
+      },
+      {
+        "label": "Defend the blacked-out text",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The report stays heavily inked; critics hold it up to the cameras."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_047",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Missing Minutes",
+    "brief": "Cabinet minutes for a controversial decision cannot be located.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Turn over aides' notebooks",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Handwritten notes fill the gap; two recollections subtly disagree."
+      },
+      {
+        "label": "Commission an archive hunt",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "An outside archivist audits the vault; a misfiled folder turns up late."
+      },
+      {
+        "label": "Stand on cabinet secrecy",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Minutes stay privileged; the missing date becomes a punchline."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_048",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Inspector Dismissal",
+    "brief": "An inspector was removed during an active review.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Reinstate the review team",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "The inspector's deputies finish the probe; the final draft stays sharp."
+      },
+      {
+        "label": "Pick a consensus successor",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A respected outsider takes the post; the inquiry resumes with fresh eyes."
+      },
+      {
+        "label": "Stand by the dismissal",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "The firing holds; the committee adds obstruction to its talking points."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_049",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Delayed Audit",
+    "brief": "A mandatory audit was postponed for a third time.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Set a hard audit date",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Inspectors get an unmovable calendar; departments scramble to prep."
+      },
+      {
+        "label": "Bring in a provincial auditor",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "An outside office takes the ledger; delays end, pride stings."
+      },
+      {
+        "label": "Cite workload for the slip",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The postponement stands; critics print a giant stopwatch."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_050",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Witness Calendar",
+    "brief": "Several witnesses say hearings were scheduled to prevent attendance.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Reopen the witness docket",
+        "effects": {
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Every skipped witness gets a fresh slot; hearings stretch another week."
+      },
+      {
+        "label": "Allow sworn video testimony",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Remote depositions enter the record; theatrics fade, facts remain."
+      },
+      {
+        "label": "Keep the tight schedule",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The calendar closes on time; absent witnesses hold a press conference."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_051",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Records Retention",
+    "brief": "A records policy deleted messages relevant to an inquiry.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Recover the backup tapes",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "IT pulls archived threads from cold storage; the inquiry gets its timestamps."
+      },
+      {
+        "label": "Freeze all auto-deletes",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A preservation rule locks every inbox; staff suddenly write shorter memos."
+      },
+      {
+        "label": "Stand by routine purging",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The policy holds as standard IT hygiene; investigators stay skeptical."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_052",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Independent Counsel",
+    "brief": "Legislators dispute the independence of a newly appointed reviewer.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Expand the counsel's remit",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "The reviewer gains subpoena power; both caucuses watch closely."
+      },
+      {
+        "label": "Add a co-counsel seat",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A cross-party deputy joins the desk; reports take twice as long."
+      },
+      {
+        "label": "Keep the original pick",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The counsel stays in charge; critics label every finding pre-baked."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_053",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Oversight Budget",
+    "brief": "Funding for an investigative office was reduced mid-inquiry.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Restore the office budget",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Full funding returns before Friday; investigators rehire two analysts."
+      },
+      {
+        "label": "Ring-fence inquiry funds",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A dedicated line protects the probe; other administrative desks trim down."
+      },
+      {
+        "label": "Hold the austerity trim",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The cut stands across the board; the committee calls it starving the referee."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_054",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Confidential Annex",
+    "brief": "An annex cited in a policy decision is missing from the archive.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Locate and file the annex",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "A dusty copy surfaces in legal; lawmakers read the fine print aloud."
+      },
+      {
+        "label": "Have an archivist certify it",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A sworn chain-of-custody report closes the gap; embarrassment lingers."
+      },
+      {
+        "label": "Treat the annex as draft",
+        "effects": {
+          "heat": 1,
+          "intel": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Cabinet calls the missing pages superseded; critics ask superseded by what."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_055",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "oversight",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Committee Lockout",
+    "brief": "A legislative committee loses access to its document portal.",
+    "angles": [
+      "Investigators: independent review protects institutional trust.",
+      "Cabinet counsel: inquiries must respect due process."
+    ],
+    "choices": [
+      {
+        "label": "Restore portal access now",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Logins reactivate within the hour; IT blames a mistimed certificate."
+      },
+      {
+        "label": "Hand over offline drives",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Encrypted disks reach the committee desk; auditors check the file dates."
+      },
+      {
+        "label": "Audit the portal first",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Access waits for a security sweep; lawmakers stage a photo-op at locked doors."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_056",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Coalition Defection",
+    "brief": "A governing partner threatens to support an impeachment inquiry.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Grant partner policy planks",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "The junior bloc stays in coalition; its manifesto grows three chapters."
+      },
+      {
+        "label": "Offer a deputy ministry",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A cabinet reshuffle calms the revolt; sidelined loyalists mutter."
+      },
+      {
+        "label": "Dare them to walk",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You call their bluff on the floor; the margin shrinks to a razor."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_057",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Confidence Bargain",
+    "brief": "A confidence vote becomes entangled with an ethics investigation.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Separate the two votes",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Confidence and ethics split onto different days; tempers cool slightly."
+      },
+      {
+        "label": "Pledge an ethics charter",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A new conduct bill buys backbench votes; whips work past midnight."
+      },
+      {
+        "label": "Tie survival to loyalty",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The confidence whip holds; nervous moderates check their polling."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_058",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Party Whip",
+    "brief": "Party leaders face allegations of pressuring undecided legislators.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Reign in the whip desk",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "A public memo bans heavy-handed calls; backbenchers exhale."
+      },
+      {
+        "label": "Rotate the chief whip",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A calmer negotiator takes the clipboard; coalition discipline softens."
+      },
+      {
+        "label": "Back firm party discipline",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The whip stays tough; two wavering lawmakers leak their voicemails."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_059",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Cabinet Walkout",
+    "brief": "Several ministers leave a meeting over disputed accountability rules.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Invite ministers back in",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A revised accountability memo brings them to the table; scars remain."
+      },
+      {
+        "label": "Accept two resignations",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Fresh technocrats take the empty chairs; the press counts the turnover."
+      },
+      {
+        "label": "Govern with the loyal core",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "The slimmed cabinet presses on; coalition partners watch from the doorway."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_060",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Surprise Resignation",
+    "brief": "A minister resigns and requests a public inquiry.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Welcome a focused probe",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "The former minister testifies calmly; the scope stays narrowly drawn."
+      },
+      {
+        "label": "Name a successor fast",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A respected moderate takes the portfolio; the news cycle turns a page."
+      },
+      {
+        "label": "Question the timing",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Cabinet paints the exit as ambition; the ex-minister books evening interviews."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_061",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Floor Crossing",
+    "brief": "A lawmaker switches sides during a sensitive committee vote.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Court the remaining center",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Targeted concessions keep other moderates in line; the bill survives."
+      },
+      {
+        "label": "Rebalance committee seats",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A procedural trade restores the ratio; the speaker looks exhausted."
+      },
+      {
+        "label": "Expel the defector loudly",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The party base cheers the rebuke; swing voters see a feud."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_062",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Regional Caucus",
+    "brief": "Regional legislators threaten to withhold support for your budget.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Fund the regional rail",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "The caucus signs the budget; treasury trims a national pet project."
+      },
+      {
+        "label": "Seat regional chairs",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Province leaders get a monthly table; cabinet meetings run longer."
+      },
+      {
+        "label": "Push a bare-majority bill",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The budget squeaks through by two votes; regional papers fume."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_063",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Committee Chair",
+    "brief": "A key chair refuses to delay hearings at the cabinet’s request.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Work with the chair's dates",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Hearings proceed without drama; your calm tone wins quiet points."
+      },
+      {
+        "label": "Offer early written briefs",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Advance memos shorten the public grillings; the chair keeps the gavel."
+      },
+      {
+        "label": "Challenge the chair's bias",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "The procedural fight grabs headlines; the hearings happen anyway."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_064",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Coalition Ultimatum",
+    "brief": "A junior partner demands reforms before the next vote.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Sign the reform protocol",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Coalition harmony returns on paper; your executive elbow room shrinks."
+      },
+      {
+        "label": "Trade half the demands",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A sunset clause bridges the gap; both leaders claim restraint."
+      },
+      {
+        "label": "Reject the ultimatum",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "You hold the line on executive authority; the next vote looks stormy."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_065",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Leadership Petition",
+    "brief": "Members of your own party seek a formal leadership review.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Open a caucus town hall",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Grievances air behind closed doors; the petition stalls short of quorum."
+      },
+      {
+        "label": "Share leadership duties",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A deputy chair joins the strategy table; rivals calm down for now."
+      },
+      {
+        "label": "Force an immediate vote",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You win the internal ballot cleanly; the losers keep their tally sheet."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_066",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "coalition",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Abstention List",
+    "brief": "A leaked whip count shows unexpected abstentions.",
+    "angles": [
+      "Coalition leaders: unity keeps government functioning.",
+      "Backbenchers: loyalty cannot replace scrutiny."
+    ],
+    "choices": [
+      {
+        "label": "Meet every abstainer",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "One-on-one talks win back half the list; concessions add up."
+      },
+      {
+        "label": "Delay the floor bill",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Extra days let tempers cool; the legislative calendar compresses."
+      },
+      {
+        "label": "Call the roll anyway",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The vote passes on a narrow margin; the abstention list goes viral."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_067",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Approval Slide",
+    "brief": "A public survey shows confidence falling after a disputed policy.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Give a candid address",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "You own the hard trade-offs on air; polls steady without surging."
+      },
+      {
+        "label": "Release the policy math",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Underlying briefings hit the web; wonks approve, talk radio shrugs."
+      },
+      {
+        "label": "Tour the wavering towns",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Listening stops fill community halls; local grievances get loud microphones."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_068",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Broken Promise",
+    "brief": "Opponents replay a campaign pledge contradicted by your recent orders.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Explain what changed",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "A plainspoken speech cites new realities; critics replay the old clip."
+      },
+      {
+        "label": "Publish the crisis dossier",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Raw briefing papers back your pivot; voters split down the middle."
+      },
+      {
+        "label": "Roll out a make-good bill",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "A targeted relief measure softens the sting; treasury pays the tab."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_069",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Press Conference",
+    "brief": "A cabinet briefing raises more questions than it answers.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Hold a follow-up Q&A",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You answer every lingering question yourself; the headline cools down."
+      },
+      {
+        "label": "Post the full transcript",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Annotated facts clarify the slip; two phrases still haunt the clips."
+      },
+      {
+        "label": "Send ministers to regions",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Local interviews bypass the capital press; message discipline frays."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_070",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Public Records Day",
+    "brief": "A scheduled disclosure reveals inconsistencies in official explanations.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Issue a side-by-side errata",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Corrected dates go live with a note; transparency earns grudging respect."
+      },
+      {
+        "label": "Open the supporting vault",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Full appendices back the main claim; reporters still hunt for typos."
+      },
+      {
+        "label": "Host civic briefing rooms",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Open forums walk citizens through the file; skeptics bring highlighters."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_071",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Civil Society Letter",
+    "brief": "Professional associations demand a transparent review of your decision.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Seat civic observers",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Bar and trade leaders sit in on the review; credibility ticks upward."
+      },
+      {
+        "label": "Answer every point in print",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A detailed reply addresses the letter; associations promise to monitor."
+      },
+      {
+        "label": "Fund regional roundtables",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Local chapters debate the policy directly; consensus stays elusive."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_072",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Neighborhood Hearing",
+    "brief": "Residents confront lawmakers over the cost of emergency measures.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Appear at the hall",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "You take unscripted questions from residents; tense clips earn respect."
+      },
+      {
+        "label": "Publish local cost sheets",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "District-by-district numbers show where funds went; some towns want more."
+      },
+      {
+        "label": "Grant emergency rebates",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Utility relief calms the neighborhood; the budget absorbs another dent."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_073",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Newspaper Correction",
+    "brief": "An official statement requires a major public correction.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Print a direct retraction",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A short, clear correction kills the three-day story; ego takes a bruise."
+      },
+      {
+        "label": "Share the source memo",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Showing the bad draft shifts blame to a clerk; editors note the sign-off."
+      },
+      {
+        "label": "Hold a press-club forum",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Direct talks with editors cool the feud; columnists keep their edge."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_074",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Hotline Backlog",
+    "brief": "A complaints office reports thousands of unresolved submissions.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Surge staff to the desk",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Temporary clerks halve the queue in two weeks; overtime bills climb."
+      },
+      {
+        "label": "Publish weekly queue stats",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Live dashboards show real progress; the backlog stays visible every Friday."
+      },
+      {
+        "label": "Route cases to local halls",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Municipal offices absorb the overflow; standards vary by zip code."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_075",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Petition Threshold",
+    "brief": "A civic petition reaches the threshold for committee consideration.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Grant a formal hearing",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Petition organizers address the chamber; the process looks fair."
+      },
+      {
+        "label": "Publish a policy response",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A written rebuttal enters the gazette; signatories demand more than ink."
+      },
+      {
+        "label": "Meet organizers in districts",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Regional talks defuse the sharpest slogans; hardliners stay unconvinced."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_076",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Student Assembly",
+    "brief": "University representatives demand answers about government surveillance.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Debate on campus live",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A spirited town hall airs the privacy rules; students clip every answer."
+      },
+      {
+        "label": "Release oversight metrics",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Annual surveillance tallies go public; legal scholars parse the footnotes."
+      },
+      {
+        "label": "Create a youth advisory seat",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Student delegates join the digital board; security aides roll their eyes."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_077",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "public_trust",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Polling Surprise",
+    "brief": "A governing stronghold reports unusually low confidence in the cabinet.",
+    "angles": [
+      "Communications office: confidence requires a clear explanation.",
+      "Civic groups: explanations must match the records."
+    ],
+    "choices": [
+      {
+        "label": "Visit the stronghold personally",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Straight talk steadies loyal voters; turnout pledges tick back up."
+      },
+      {
+        "label": "Publish the district scorecard",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Completed projects get a glossy mailer; commuters still point at potholes."
+      },
+      {
+        "label": "Redirect local grants",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Quick street repairs cheer the base; rival districts cry foul."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_078",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Midterm Countdown",
+    "brief": "Late-game midterms approach as the legislature debates your record.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Run on crisis steadiness",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "Your tour stresses calm hands in rough seas; undecideds weigh the record."
+      },
+      {
+        "label": "Unveil an oversight pledge",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A clean-government plank wins editorials; hardliners want fewer rules."
+      },
+      {
+        "label": "Mobilize local captains",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Ground game ramps up in every ward; favors promised now come due later."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_079",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Swing Districts",
+    "brief": "Several close districts could decide control of the lower chamber.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Pitch security and growth",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "Swing-district rallies pack gymnasiums; polls tighten to a coin flip."
+      },
+      {
+        "label": "Back independent ethics",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A bipartisan watchdog bill plays well in suburbs; party purists grumble."
+      },
+      {
+        "label": "Cut district-level deals",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Local endorsements stack up fast; coalition unity gets pricier."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_080",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Opposition Platform",
+    "brief": "Rivals campaign on stronger oversight of your emergency decisions.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Defend every hard call",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Your ads argue hesitation would have cost more; voters debate the math."
+      },
+      {
+        "label": "Propose joint war-powers",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Offering shared oversight blunts the attack; hawks warn of red tape."
+      },
+      {
+        "label": "Rally allied mayors",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "Municipal endorsements flood local radio; party headquarters foots the bill."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_081",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Coalition Ballot",
+    "brief": "Your governing partners disagree on a joint electoral platform.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Forge a lean joint slate",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A three-point common banner holds the ticket; fringe planks get shelved."
+      },
+      {
+        "label": "Allow separate local planks",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Partners campaign their own way in safe seats; messaging splits."
+      },
+      {
+        "label": "Lean on party stalwarts",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Your core banner leads the ballot; junior partners nurse quiet resentment."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_082",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Campaign Audit",
+    "brief": "Campaign finance inspectors request records from multiple parties.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Open your party books",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Inspectors clear your filings early; donors grumble at the spotlight."
+      },
+      {
+        "label": "Back uniform donor caps",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A clean-finance pledge wins headlines; war chests shrink overnight."
+      },
+      {
+        "label": "Let lawyers handle filings",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Technical extensions buy campaign weeks; rivals call it stalling."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_083",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Election Night Desk",
+    "brief": "Early returns suggest a divided legislature.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Claim a working mandate",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "You frame the split as a call for steadiness; anchors check the seat map."
+      },
+      {
+        "label": "Signal openness to deals",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A conciliatory speech calms markets; opposition leaders test your price."
+      },
+      {
+        "label": "Lock in allied seats first",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Early phone calls secure key independents; concessions pile up by dawn."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_084",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Narrow Majority",
+    "brief": "Your coalition may survive with little room for defections.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Trim the agenda to essentials",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "A focused docket keeps every vote alive; big ambitions wait."
+      },
+      {
+        "label": "Offer committee vice-chairs",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Power-sharing calms nervous backbenchers; oversight gains sharper teeth."
+      },
+      {
+        "label": "Enforce strict floor attendance",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Whips account for every seat; one missed train could sink a bill."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_085",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Opposition Chamber",
+    "brief": "A new legislative majority promises aggressive hearings.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Prepare a disciplined defense",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Cabinet briefs every minister for tough chairs; stamina holds."
+      },
+      {
+        "label": "Propose a bipartisan truce",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Shared infrastructure bills soften the new majority; probes still proceed."
+      },
+      {
+        "label": "Rally loyal provinces",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Regional allies push back against capital hearings; polarization deepens."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_086",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Hung Assembly",
+    "brief": "No bloc appears capable of passing a budget alone.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Draft a confidence-supply pact",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Small blocs trade budget votes for targeted bills; stability returns slowly."
+      },
+      {
+        "label": "Form a grand-reform table",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Cross-party talks unlock a caretaker budget; nobody gets their wish list."
+      },
+      {
+        "label": "Govern bill by bill",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Ad-hoc coalitions pass the essentials; every Tuesday feels like a cliff."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_087",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The Concession Speech",
+    "brief": "Party leaders disagree over what the election result means.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Give a brisk unity speech",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "You move straight to governing; pundits still argue the mandate."
+      },
+      {
+        "label": "Invite rival leaders over",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A televised handshake lowers the temperature; talks stay guarded."
+      },
+      {
+        "label": "Hold a base-first rally",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Your supporters stay energized; the chamber opens in a fighting mood."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_088",
+    "era": "modern",
+    "tier": "major",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "midterms",
+      "governance",
+      "system_only"
+    ],
+    "title": "The First New Session",
+    "brief": "The post-election chamber chooses its first oversight agenda.",
+    "angles": [
+      "Campaign staff: defend the governing record in public.",
+      "Election administrators: process integrity outranks partisan urgency."
+    ],
+    "choices": [
+      {
+        "label": "Submit a proactive calendar",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "You hand the new chamber a constructive bill stack; hearings share the stage."
+      },
+      {
+        "label": "Negotiate inquiry guardrails",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Agreed timelines keep oversight orderly; both sides sign the schedule."
+      },
+      {
+        "label": "Contest the opening docket",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Procedural motions slow the first gavel; the session starts loud."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_089",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Articles Draft",
+    "brief": "Opposition lawyers circulate proposed articles of impeachment.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "File a point-by-point brief",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Constitutional counsel answers every article; undecided lawmakers read closely."
+      },
+      {
+        "label": "Offer a formal censure deal",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A lesser rebuke floats in the corridors; hardliners reject the off-ramp."
+      },
+      {
+        "label": "Move to strike the draft",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A motion to dismiss tests the floor; the clerk counts every raised hand."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_090",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Committee Referral",
+    "brief": "A committee votes on whether to refer an allegation to the chamber.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Send counsel to the panel",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "Legal arguments narrow the referral; two weakest counts drop off."
+      },
+      {
+        "label": "Accept a narrow stipulation",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Agreed facts skip the circus; the core dispute still heads to the floor."
+      },
+      {
+        "label": "Challenge committee quorum",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "A rules objection delays the gavel; the referral lands a day later."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_091",
+    "era": "modern",
+    "tier": "medium",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Floor Calendar",
+    "brief": "The speaker must decide when an impeachment motion is heard.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Request a full debate slot",
+        "effects": {
+          "intel": 1,
+          "cohesion": -2,
+          "legitimacy": 2
+        },
+        "outcome": "Unrushed floor time lets your defenders speak; cameras stay rolling."
+      },
+      {
+        "label": "Agree to a brisk timetable",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A compact schedule limits the bleed; both whips lock their counts."
+      },
+      {
+        "label": "Petition to table the date",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "A calendar motion buys breathing room; pressure builds in the lobby."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_092",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Supermajority Question",
+    "brief": "Legal advisers dispute the threshold required for removal.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Seek a high-court opinion",
+        "effects": {
+          "budget": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Jurists affirm the supermajority bar; the threshold climbs out of easy reach."
+      },
+      {
+        "label": "Accept a two-thirds pact",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Both caucuses codify the threshold; nobody can cry rigged rules."
+      },
+      {
+        "label": "Argue the strict reading",
+        "effects": {
+          "budget": 2,
+          "cohesion": -2,
+          "heat": 1
+        },
+        "outcome": "Your lawyers press the toughest bar; opponents call it moving the posts."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_093",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Procedural Appeal",
+    "brief": "The government challenges the procedure used to advance the case.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Present the procedural case",
+        "effects": {
+          "budget": -2,
+          "legitimacy": 3
+        },
+        "outcome": "Appellate clerks review the record; one defective notice gets corrected."
+      },
+      {
+        "label": "Trade appeal for fair rules",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You drop the challenge in exchange for equal witness time; balance holds."
+      },
+      {
+        "label": "Press every rules motion",
+        "effects": {
+          "cohesion": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "Point-of-order delays stretch the evening; patience wears thin on both sides."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_094",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Acquittal Motion",
+    "brief": "Supporters argue that the evidence does not justify removal.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Rest on the thin record",
+        "effects": {
+          "diplomacy": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "Your closing argument highlights gaps in proof; swing votes nod quietly."
+      },
+      {
+        "label": "Pair acquittal with reforms",
+        "effects": {
+          "diplomacy": -1,
+          "cohesion": -1,
+          "legitimacy": 2
+        },
+        "outcome": "A voluntary safeguard bill gives moderates cover to vote no."
+      },
+      {
+        "label": "Call an immediate division",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "You force the acquittal motion early; the tally is close enough to echo."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_095",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 11,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Final Roll Call",
+    "brief": "The chamber prepares for a high-stakes impeachment vote.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Deliver a calm closing plea",
+        "effects": {
+          "intel": 2,
+          "budget": -2,
+          "cohesion": 1
+        },
+        "outcome": "A measured final statement steadies wavering seats as the bell rings."
+      },
+      {
+        "label": "Pledge post-vote healing",
+        "effects": {
+          "intel": -1,
+          "budget": -1,
+          "legitimacy": 2
+        },
+        "outcome": "You promise institutional renewal win or lose; the gallery hushes."
+      },
+      {
+        "label": "Hold the floor till midnight",
+        "effects": {
+          "heat": 1,
+          "cohesion": 2,
+          "legitimacy": -2
+        },
+        "outcome": "Last-minute whip calls flip two abstentions; the clerk begins the roll."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_096",
+    "era": "openworld",
+    "tier": "major",
+    "minTurn": 3,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Office Dispute",
+    "brief": "A successful vote creates disagreement about the transition timetable.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Ask courts to set the clock",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "intel": -1
+        },
+        "outcome": "A judicial timetable calms the corridors; agencies keep running."
+      },
+      {
+        "label": "Sign a phased handover",
+        "effects": {
+          "cohesion": -1,
+          "heat": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Orderly briefings protect state files; pride yields to continuity."
+      },
+      {
+        "label": "Contest the effective date",
+        "effects": {
+          "budget": 2,
+          "legitimacy": -2
+        },
+        "outcome": "You stay at the desk while lawyers argue; clerks double-check every memo."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_097",
+    "era": "modern",
+    "tier": "normal",
+    "minTurn": 5,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Defiant Statement",
+    "brief": "Your executive rejects calls to leave despite an adverse vote.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Issue a legal-appeal notice",
+        "effects": {
+          "cohesion": -2,
+          "intel": 1,
+          "legitimacy": 2
+        },
+        "outcome": "You frame staying put as awaiting final review; diplomats watch quietly."
+      },
+      {
+        "label": "Propose a cooling-off week",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "A brief pause lets elders mediate; the stalemate softens slightly."
+      },
+      {
+        "label": "Hold the executive desk",
+        "effects": {
+          "heat": 1,
+          "legitimacy": 1
+        },
+        "outcome": "You refuse to budge an inch; civil servants suddenly misplace the stapler."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_098",
+    "era": "openworld",
+    "tier": "normal",
+    "minTurn": 8,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Caretaker Offer",
+    "brief": "Coalition leaders propose a negotiated transfer of responsibilities.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Publish the caretaker terms",
+        "effects": {
+          "budget": -2,
+          "diplomacy": 1,
+          "legitimacy": 2
+        },
+        "outcome": "Transparent guardrails reassure allies; the interim clock begins."
+      },
+      {
+        "label": "Name a neutral steward",
+        "effects": {
+          "intel": 2,
+          "cohesion": -1,
+          "legitimacy": -1
+        },
+        "outcome": "A respected elder takes day-to-day pens; the crisis lowers its voice."
+      },
+      {
+        "label": "Keep veto on core files",
+        "effects": {
+          "cohesion": 2,
+          "budget": -1,
+          "legitimacy": -1
+        },
+        "outcome": "You yield ceremonies while guarding key desks; coalition partners squint."
+      }
+    ]
+  },
+  {
+    "id": "NS_IMP_099",
+    "era": "openworld",
+    "tier": "medium",
+    "minTurn": 10,
+    "tags": [
+      "accountability",
+      "constitutional",
+      "impeachment",
+      "system_only"
+    ],
+    "title": "The Constitutional Reset",
+    "brief": "A compromise promises new safeguards after the political crisis.",
+    "angles": [
+      "Constitutional counsel: legal thresholds must be respected.",
+      "Opposition: serious allegations deserve a recorded vote."
+    ],
+    "choices": [
+      {
+        "label": "Co-sign the charter bill",
+        "effects": {
+          "cohesion": 2,
+          "budget": -2,
+          "legitimacy": 1
+        },
+        "outcome": "New oversight rules pass with broad applause; the chapter closes cleanly."
+      },
+      {
+        "label": "Form a constitutional panel",
+        "effects": {
+          "cohesion": -1,
+          "intel": -1,
+          "legitimacy": 2
+        },
+        "outcome": "Legal scholars draft lasting fixes; both camps claim stewardship."
+      },
+      {
+        "label": "Preserve core executive tools",
+        "effects": {
+          "budget": 2,
+          "heat": 1,
+          "legitimacy": -2
+        },
+        "outcome": "The reset passes with your red lines intact; future cabinets take note."
+      }
+    ]
+  }
+]
